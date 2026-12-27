@@ -83,6 +83,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { UndoToast } from './components/UndoToast';
 import { AuthGate } from './components/AuthGate';
 import { PullToRefresh } from './components/PullToRefresh';
+import { MobileNavDrawer } from './components/MobileNavDrawer';
 import { PWAManager } from './components/PWAManager';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -1585,19 +1586,21 @@ export default function App() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileNavOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/55 animate-backdrop-in"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setMobileNavOpen(false);
-          }}
-        >
-          <aside className="w-[272px] max-w-[84vw] h-full bg-white dark:bg-[#001e2b] classic:bg-white border-r border-slate-200/80 dark:border-[#163948] surface-elevated">
-            {renderSidebarNav(false, true)}
-          </aside>
-        </div>
-      )}
+      {/* Mobile Drawer with left-to-right swipe open & right-to-left swipe close */}
+      <MobileNavDrawer
+        open={mobileNavOpen}
+        disabled={
+          modalOpen ||
+          walletManagerOpen ||
+          onboardingOpen ||
+          Boolean(overviewRecordingRule) ||
+          commandOpen
+        }
+        onOpen={() => setMobileNavOpen(true)}
+        onClose={() => setMobileNavOpen(false)}
+      >
+        {renderSidebarNav(false, true)}
+      </MobileNavDrawer>
 
       {/* Main Content Pane (col 2, row 2) — uses all remaining space next to sidebar */}
       <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-300/70 lg:dark:border-[#163948] classic:lg:border-[#e5e7eb] lg:bg-[#eaf0f6]/68 lg:dark:bg-[#001e2b]/62 classic:lg:bg-[#eff0f5]/68 scrollbar-subtle min-w-0 min-h-0 w-full">
