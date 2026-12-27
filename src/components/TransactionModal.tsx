@@ -568,14 +568,24 @@ export function TransactionModal({
               >
                 {t.fieldAmount}
               </label>
-              {hasOperator && parsedAmount !== null && (
+              {hasOperator && parsedAmount !== null ? (
                 <span className="text-xs font-mono tabular-nums font-medium text-teal-700 dark:text-teal-400">
                   {t.calcResultLabel} = {formatMoney(parsedAmount, settings.currency)}
+                </span>
+              ) : (
+                <span className="text-[11px] font-sans font-normal text-slate-400 dark:text-slate-500">
+                  {settings.language === 'bn'
+                    ? 'হিসাব লিখতে পারেন: ১২০+৮০'
+                    : 'Math works: 120+80'}
                 </span>
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-mono font-medium text-slate-400 dark:text-slate-500">
+              <span
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-medium text-slate-400 dark:text-slate-500 ${
+                  settings.language === 'bn' ? 'font-sans' : 'font-mono'
+                }`}
+              >
                 {symbol}
               </span>
               <input
@@ -585,12 +595,10 @@ export function TransactionModal({
                 autoFocus
                 value={formatDigitsForLanguage(amountExpr, settings.language)}
                 onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
-                placeholder={
-                  settings.language === 'bn'
-                    ? '০  (যেমন: ১২০+৮০)'
-                    : '0  (e.g. 120+80)'
-                }
-                className="w-full pl-10 pr-4 py-3 text-2xl font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:shadow-none transition-colors"
+                placeholder={settings.language === 'bn' ? '০' : '0'}
+                className={`w-full pl-10 pr-4 py-3 text-2xl tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:shadow-none transition-colors ${
+                  settings.language === 'bn' ? 'font-sans' : 'font-mono'
+                }`}
               />
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
