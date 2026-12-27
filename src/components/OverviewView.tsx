@@ -125,8 +125,8 @@ function CashFlowTooltip({
   const expense = payload.find((p) => p.dataKey === 'expense')?.value ?? 0;
   const net = income - expense;
   return (
-    <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 surface-elevated px-3.5 py-2.5 text-xs space-y-1.5 min-w-[168px]">
-      <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-100 dark:border-slate-800">
+    <div className="rounded-xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated px-3.5 py-2.5 text-xs space-y-1.5 min-w-[168px]">
+      <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-100 dark:border-[#163948]">
         {label}
       </p>
       <div className="flex items-center justify-between gap-4">
@@ -219,8 +219,8 @@ export function OverviewView({
     avgDailyExpense: 0,
   };
 
-  const chartGridColor = isDark ? '#1A2233' : '#EEF2F6';
-  const chartTextColor = isDark ? '#94A3B8' : '#64748B';
+  const chartGridColor = isDark ? '#163948' : '#E5ECEA';
+  const chartTextColor = isDark ? '#829EAE' : '#5C6B73';
 
   const topCategories = (analytics?.categoryBreakdown ?? []).slice(0, 6);
   const totalCategorySpend = topCategories.reduce((sum, c) => sum + c.amount, 0);
@@ -247,18 +247,18 @@ export function OverviewView({
   if (loading && !analytics) {
     return (
       <div className="space-y-5">
-        <div className="h-56 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
+        <div className="h-56 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse"
+              className="h-24 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse"
             />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
-          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
+          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
+          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
         </div>
       </div>
     );
@@ -294,7 +294,7 @@ export function OverviewView({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Flagship Executive Command Hero */}
-      <section className="rounded-2xl surface-card surface-hero bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-7 space-y-6">
+      <section className="rounded-2xl surface-card surface-hero amanah-card-emerald bg-white dark:bg-[#001e2b] border p-5 sm:p-7 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           {/* Primary focal KPI */}
           <div className="min-w-0 space-y-2">
@@ -373,10 +373,10 @@ export function OverviewView({
 
         {/* Proportional Monthly Allocation Track with Pace Marker */}
         <div className="space-y-2.5">
-          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-visible flex">
+          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-[#082b39] overflow-visible flex">
             <div className="w-full h-full rounded-full overflow-hidden flex">
               <div
-                className="h-full bg-teal-600 dark:bg-teal-500"
+                className="h-full bg-emerald-600 dark:bg-[#00ed64]"
                 style={{ width: `${spentPct}%` }}
               />
               <div
@@ -427,8 +427,8 @@ export function OverviewView({
         {/* Sleek Inline Natural-Language Quick-Log Bar */}
         {onQuickCreate && (
           <form onSubmit={handleQuickSubmit} className="space-y-2 pt-0.5">
-            <div className="flex items-center gap-2.5 rounded-xl bg-slate-50/90 dark:bg-[#080C15] border border-slate-200/90 dark:border-slate-800 focus-within:border-teal-600 dark:focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/15 px-3.5 py-1.5 transition-colors">
-              <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200/90 dark:border-[#163948] focus-within:border-emerald-600 dark:focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-600/15 px-3.5 py-1.5 transition-colors">
+              <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <input
                 type="text"
                 value={quickText}
@@ -439,7 +439,7 @@ export function OverviewView({
               <button
                 type="submit"
                 disabled={!parsedQuick || quickSaving}
-                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-35"
+                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-35"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
                 {t.quickLogBtn}
@@ -500,10 +500,10 @@ export function OverviewView({
           settings.monthlyIncomeGoal > 0) && (
           <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {settings.monthlyIncomeGoal > 0 && (
-              <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 space-y-2">
+              <div className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#001e2b] border p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                    <Target className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                    <Target className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     {settings.language === 'bn' ? 'মাসিক আয়ের লক্ষ্য' : 'Income goal pace'}
                   </span>
                   <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
@@ -539,7 +539,7 @@ export function OverviewView({
                 onClick={() =>
                   onDrillDown?.({ category: analytics.insights.topExpenseCategory })
                 }
-                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-teal-400/70 dark:hover:border-teal-600/70 p-4 text-left space-y-1 transition-colors cursor-pointer"
+                className="rounded-2xl surface-card amanah-card-rose bg-white dark:bg-[#001e2b] border hover:border-rose-400/70 dark:hover:border-rose-500/60 p-4 text-left space-y-1 transition-colors cursor-pointer"
               >
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {settings.language === 'bn' ? 'সর্বোচ্চ একক খরচ' : 'Largest expense'}
@@ -568,7 +568,7 @@ export function OverviewView({
                     category: analytics.insights.fastestGrowingCategory!.category,
                   })
                 }
-                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-amber-400/70 dark:hover:border-amber-600/70 p-4 text-left space-y-1 transition-colors cursor-pointer"
+                className="rounded-2xl surface-card amanah-card-amber bg-white dark:bg-[#001e2b] border hover:border-amber-400/70 dark:hover:border-amber-500/60 p-4 text-left space-y-1 transition-colors cursor-pointer"
               >
                 <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -604,7 +604,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={onOpenTransfer}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-teal-700 dark:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/35 hover:border-teal-300 dark:hover:border-teal-700/80 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/35 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
                 {t.quickTransferBtn}
@@ -624,7 +624,7 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className="group min-w-[168px] lg:min-w-0 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-teal-400/80 dark:hover:border-teal-600/80 active:scale-[0.99] p-4 shrink-0 text-left transition-colors cursor-pointer"
+                  className="group min-w-[168px] lg:min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-4 shrink-0 text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -662,7 +662,7 @@ export function OverviewView({
 
       {/* Primary Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 flex flex-col min-w-0">
+        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border p-5 sm:p-6 flex flex-col min-w-0">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
@@ -689,11 +689,11 @@ export function OverviewView({
               >
                 <defs>
                   <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0F766E" stopOpacity={isDark ? 0.3 : 0.18} />
-                    <stop offset="100%" stopColor="#0F766E" stopOpacity={0} />
+                    <stop offset="0%" stopColor={isDark ? '#00ed64' : '#059669'} stopOpacity={isDark ? 0.28 : 0.2} />
+                    <stop offset="100%" stopColor={isDark ? '#00ed64' : '#059669'} stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E11D48" stopOpacity={isDark ? 0.24 : 0.13} />
+                    <stop offset="0%" stopColor="#E11D48" stopOpacity={isDark ? 0.24 : 0.14} />
                     <stop offset="100%" stopColor="#E11D48" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -718,7 +718,7 @@ export function OverviewView({
                 />
                 <Tooltip
                   cursor={{
-                    stroke: isDark ? '#334155' : '#CBD5E1',
+                    stroke: isDark ? '#2b586b' : '#CBD5E1',
                     strokeWidth: 1,
                     strokeDasharray: '4 4',
                   }}
@@ -733,9 +733,9 @@ export function OverviewView({
                 <Area
                   type="monotone"
                   dataKey="income"
-                  stroke={isDark ? '#14B8A6' : '#0F766E'}
-                  strokeWidth={2.2}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#0D121D' : '#FFFFFF' }}
+                  stroke={isDark ? '#00ed64' : '#059669'}
+                  strokeWidth={2.25}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
                   fill="url(#incomeGrad)"
                   isAnimationActive={false}
                 />
@@ -764,7 +764,7 @@ export function OverviewView({
         </div>
 
         {/* Category Donut with Center Total */}
-        <div className="lg:col-span-4 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 flex flex-col">
+        <div className="lg:col-span-4 rounded-2xl surface-card amanah-card-sky bg-white dark:bg-[#001e2b] border p-5 sm:p-6 flex flex-col">
           <div className="mb-3">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
               {t.categorySplitTitle}
@@ -856,7 +856,7 @@ export function OverviewView({
 
       {/* Bottom Split: Recent Activity + Budget Pace & Upcoming Bills */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
+        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border overflow-hidden">
           <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
@@ -968,7 +968,7 @@ export function OverviewView({
 
         {/* Right Stack */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6">
+          <div className="rounded-2xl surface-card amanah-card-indigo bg-white dark:bg-[#001e2b] border p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
@@ -1050,7 +1050,7 @@ export function OverviewView({
             )}
           </div>
 
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6">
+          <div className="rounded-2xl surface-card amanah-card-amber bg-white dark:bg-[#001e2b] border p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-3.5">
               <div className="flex items-center gap-2 min-w-0">
                 <CalendarClock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />

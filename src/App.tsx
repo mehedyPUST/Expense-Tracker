@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
   ChevronLeft,
@@ -11,7 +13,6 @@ import {
   Home,
   ListOrdered,
   LogOut,
-  Moon,
   MoreHorizontal,
   PieChart,
   Plus,
@@ -21,7 +22,6 @@ import {
   Settings,
   Shield,
   ShoppingBag,
-  Sun,
   Target,
   Wallet,
   X,
@@ -62,6 +62,20 @@ import { CommandPalette } from './components/CommandPalette';
 import { UndoToast } from './components/UndoToast';
 import { AuthGate } from './components/AuthGate';
 import { PullToRefresh } from './components/PullToRefresh';
+import { PWAManager } from './components/PWAManager';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
+import {
+  applyThemeModeToDom,
+  getTabFromPathname,
+  isTabKey,
+  readStoredThemeMode,
+  saveThemeMode,
+  TAB_PATHS,
+  type AppThemeMode,
+  type TabKey,
+} from './lib/routes';
 import {
   countsFromSnapshot,
   getDriveAutoBackupPref,
@@ -76,18 +90,6 @@ import {
   signOutGoogle,
   type GoogleUser,
 } from './lib/googleAuth';
-
-type TabKey =
-  | 'overview'
-  | 'transactions'
-  | 'analytics'
-  | 'budgets'
-  | 'goals'
-  | 'recurring'
-  | 'debts'
-  | 'shopping'
-  | 'settings'
-  | 'admin';
 
 const PROFILE_AVATAR = '/images/user_profile_avatar.jpg';
 
@@ -114,8 +116,22 @@ const FALLBACK_SETTINGS: AppSettings = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabKey>('overview');
+  const pathname = usePathname();
+  const router = useRouter();
+  const activeTab: TabKey = getTabFromPathname(pathname);
+  const navigateToTab = useCallback(
+    (tab: TabKey) => {
+      const target = TAB_PATHS[tab];
+      if (pathname !== target) {
+        router.push(target);
+      }
+    },
+    [pathname, router]
+  );
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [themeMode, setThemeMode] = useState<AppThemeMode>('light');
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
   const [analyticsRange, setAnalyticsRange] = useState<6 | 12>(6);
 
@@ -196,16 +212,59 @@ export default function App() {
     setToastState(null);
   }, []);
 
-  // Apply Tailwind v4 `.dark` class and <html lang>
+  // Restore stored 3-way theme mode and sidebar collapse preference
   useEffect(() => {
-    const root = document.documentElement;
-    if (settings.theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    const stored = readStoredThemeMode('light');
+    setThemeMode(stored);
+    applyThemeModeToDom(stored);
+    try {
+      if (window.localStorage.getItem('wafir_sidebar_collapsed') === 'true') {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // ignore storage errors
     }
-    root.lang = settings.language;
-  }, [settings.theme, settings.language]);
+  }, []);
+
+  // Apply Tailwind v4 `.dark` / `.classic` classes, theme-color meta, and <html lang>
+  useEffect(() => {
+    applyThemeModeToDom(themeMode);
+    document.documentElement.lang = settings.language;
+  }, [themeMode, settings.language]);
+
+  const toggleSidebarCollapse = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('wafir_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  // Handle legacy ?tab= and PWA shortcut ?action=add query params once on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    const actionParam = params.get('action');
+    if (tabParam && isTabKey(tabParam)) {
+      params.delete('tab');
+      const nextSearch = params.toString();
+      const target = TAB_PATHS[tabParam] + (nextSearch ? `?${nextSearch}` : '');
+      router.replace(target);
+    }
+    if (actionParam === 'add') {
+      setEditingTx(null);
+      setModalInitialType('expense');
+      setModalOpen(true);
+      params.delete('action');
+      const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+      window.history.replaceState({}, '', cleanUrl);
+    }
+  }, [router]);
 
   const loadAll = useCallback(async () => {
     setError('');
@@ -232,6 +291,9 @@ export default function App() {
         api.listShopping(),
       ]);
       setSettings(loadedSettings);
+      const storedTheme = readStoredThemeMode(loadedSettings.theme);
+      setThemeMode(storedTheme);
+      applyThemeModeToDom(storedTheme);
       setHealth(loadedHealth);
       setAnalytics(loadedAnalytics);
       setRecentTx(loadedTx.items);
@@ -409,12 +471,12 @@ export default function App() {
     setAccountRole('user');
     setGoogleUser(null);
     setNeedsAuth(true);
-    setActiveTab('overview');
+    navigateToTab('overview');
     setMobileNavOpen(false);
     setModalOpen(false);
     setEditingTx(null);
     setCommandOpen(false);
-  }, []);
+  }, [navigateToTab]);
 
   // Keyboard shortcuts: Ctrl/Cmd+K for Command Palette, N to quickly log an expense
   useEffect(() => {
@@ -503,7 +565,7 @@ export default function App() {
       category: filter.category ?? 'all',
       account: filter.account ?? 'all',
     });
-    setActiveTab('transactions');
+    navigateToTab('transactions');
   };
 
   const handleUpdateTx = async (
@@ -731,6 +793,27 @@ export default function App() {
     setSettings(next);
   };
 
+  const handleSelectThemeMode = useCallback(
+    async (nextMode: AppThemeMode) => {
+      setThemeMode(nextMode);
+      saveThemeMode(nextMode);
+      applyThemeModeToDom(nextMode);
+      // Persist only 'light' or 'dark' to Firestore to stay strictly valid with firestore.rules
+      const firestoreTheme: 'light' | 'dark' = nextMode === 'dark' ? 'dark' : 'light';
+      if (!needsAuth && settings.theme !== firestoreTheme) {
+        try {
+          const next = await api.updateSettings({ theme: firestoreTheme });
+          setSettings(next);
+        } catch {
+          // keep local theme applied even if remote sync waits for reconnect
+        }
+      } else {
+        setSettings((prev) => ({ ...prev, theme: firestoreTheme }));
+      }
+    },
+    [needsAuth, settings.theme]
+  );
+
   const isSuper = isVerifiedAdmin(googleUser);
   const isAdmin = isSuper || accountRole === 'admin';
   const adminLabel = settings.language === 'bn' ? 'অ্যাডমিন প্যানেল' : 'Admin Panel';
@@ -795,150 +878,182 @@ export default function App() {
     activeTab !== 'settings' &&
     activeTab !== 'admin';
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
-      {/* Brand */}
-      <div className="flex items-center justify-between px-5 h-16 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 dark:from-teal-500 dark:to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Wallet className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none whitespace-nowrap">
-              {t.brand}
-            </span>
-            <span className="block text-[10px] font-medium text-slate-400 dark:text-slate-500 mt-1 truncate">
-              {t.brandTag}
-            </span>
-          </div>
+  const renderSidebarNav = (collapsed: boolean, isMobile = false) => (
+    <div className="flex flex-col h-full min-h-0">
+      {isMobile && (
+        <div className="flex items-center justify-between px-4 h-16 shrink-0 border-b border-slate-200/70 dark:border-[#163948]">
+          <Link
+            href="/"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex items-center gap-2.5 min-w-0"
+          >
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-500 dark:to-teal-600 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Wallet className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-none whitespace-nowrap">
+                {t.brand}
+              </span>
+              <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 truncate">
+                {t.brandTag}
+              </span>
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
+            aria-label={t.close}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileNavOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-          aria-label={t.close}
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
+      )}
 
       {/* Compact Command Trigger */}
-      <div className="px-3.5 pb-2 shrink-0">
+      <div className={`px-3 pt-3 pb-2 shrink-0 ${collapsed ? 'flex justify-center' : ''}`}>
         <button
           type="button"
           onClick={() => {
             setMobileNavOpen(false);
             setCommandOpen(true);
           }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
+          title={settings.language === 'bn' ? 'দ্রুত খুঁজুন (Ctrl+K)' : 'Quick jump (Ctrl+K)'}
+          className={`flex items-center rounded-xl bg-slate-100/90 dark:bg-[#082b39]/80 classic:bg-[#f5f5f5] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-emerald-500/40 dark:hover:border-emerald-400/40 transition-colors cursor-pointer ${
+            collapsed ? 'w-10 h-10 justify-center p-0' : 'w-full justify-between gap-2 px-3 py-2'
+          }`}
         >
           <span className="inline-flex items-center gap-2 truncate">
             <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">
-              {settings.language === 'bn' ? 'দ্রুত খুঁজুন...' : 'Quick jump...'}
-            </span>
+            {!collapsed && (
+              <span className="truncate">
+                {settings.language === 'bn' ? 'দ্রুত খুঁজুন...' : 'Quick jump...'}
+              </span>
+            )}
           </span>
-          <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
-            ⌘K
-          </kbd>
+          {!collapsed && (
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] text-slate-500 dark:text-slate-400 shrink-0">
+              ⌘K
+            </kbd>
+          )}
         </button>
       </div>
 
-      {/* Grouped Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-5 overflow-y-auto" aria-label="Primary">
+      {/* Grouped Navigation with unique URL Links */}
+      <nav
+        className="flex-1 px-2.5 py-1.5 space-y-4 overflow-y-auto scrollbar-subtle"
+        aria-label="Primary"
+      >
         {navGroups.map((group) => (
           <div key={group.label} className="space-y-0.5">
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
-              {group.label}
-            </p>
+            {!collapsed && (
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
+                {group.label}
+              </p>
+            )}
             {group.items.map(({ key, label, icon: Icon }) => {
               const active = activeTab === key;
               return (
-                <button
+                <Link
                   key={key}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(key);
-                    setMobileNavOpen(false);
-                  }}
-                  className={`relative w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] transition-colors whitespace-nowrap cursor-pointer ${
+                  href={TAB_PATHS[key]}
+                  onClick={() => setMobileNavOpen(false)}
+                  title={collapsed ? label : undefined}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative w-full flex items-center rounded-xl text-[13.5px] transition-colors whitespace-nowrap ${
+                    collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
+                  } ${
                     active
-                      ? 'bg-teal-600/[0.09] dark:bg-teal-400/[0.11] text-teal-800 dark:text-teal-200 font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/55'
+                      ? 'bg-emerald-600/12 dark:bg-emerald-400/14 classic:bg-[#fff5ef] text-emerald-800 dark:text-emerald-300 classic:text-[#c43c00] font-bold ring-1 ring-emerald-600/15 dark:ring-emerald-400/20 classic:ring-[#f85606]/25'
+                      : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-[#082b39]/75 classic:hover:bg-[#f5f5f5]'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'
+                      active
+                        ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
+                        : 'text-slate-400 dark:text-slate-500'
                     }`}
                   />
-                  <span className="truncate">{label}</span>
-                </button>
+                  {!collapsed && <span className="truncate">{label}</span>}
+                </Link>
               );
             })}
           </div>
         ))}
       </nav>
 
-      {/* Bottom Profile + Quick controls */}
-      <div className="p-3.5 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2.5 shrink-0">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() =>
-              void handleUpdateSettings({
-                language: settings.language === 'bn' ? 'en' : 'bn',
-              })
-            }
-            className="flex-1 min-w-0 py-1.5 px-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap truncate cursor-pointer"
-          >
-            {settings.language === 'bn' ? 'English' : 'বাংলা'}
-          </button>
-          <button
-            type="button"
-            onClick={togglePrivacy}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
-            aria-label={privacyMode ? t.privacyShow : t.privacyHide}
-            title={privacyMode ? t.privacyShow : t.privacyHide}
-          >
-            {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleManualRefresh()}
-            disabled={isRefreshing}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
-            aria-label={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
-            title={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
-          >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              void handleUpdateSettings({
-                theme: settings.theme === 'dark' ? 'light' : 'dark',
-              })
-            }
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
-            aria-label={settings.theme === 'dark' ? t.lightMode : t.darkMode}
-          >
-            {settings.theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+      {/* Bottom PWA Install, Theme Cycle, Profile & Quick Controls */}
+      <div className="p-3 border-t border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb] space-y-2 shrink-0">
+        <PWAInstallButton
+          language={settings.language}
+          variant="sidebar"
+          collapsed={collapsed}
+          uid={googleUser?.uid}
+        />
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('settings');
-              setMobileNavOpen(false);
-            }}
-            className="flex-1 min-w-0 flex items-center gap-3 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left cursor-pointer"
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-1.5">
+            <ThemeSwitcher
+              mode={themeMode}
+              language={settings.language}
+              variant="icon"
+              onChange={(next) => void handleSelectThemeMode(next)}
+            />
+          </div>
+        ) : (
+          <>
+            <ThemeSwitcher
+              mode={themeMode}
+              language={settings.language}
+              variant="labeled"
+              fullWidth
+              showDots
+              onChange={(next) => void handleSelectThemeMode(next)}
+            />
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  void handleUpdateSettings({
+                    language: settings.language === 'bn' ? 'en' : 'bn',
+                  })
+                }
+                className="flex-1 min-w-0 py-1.5 px-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors whitespace-nowrap truncate cursor-pointer"
+              >
+                {settings.language === 'bn' ? 'English' : 'বাংলা'}
+              </button>
+              <button
+                type="button"
+                onClick={togglePrivacy}
+                className="p-1.5 rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors shrink-0 cursor-pointer"
+                aria-label={privacyMode ? t.privacyShow : t.privacyHide}
+                title={privacyMode ? t.privacyShow : t.privacyHide}
+              >
+                {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleManualRefresh()}
+                disabled={isRefreshing}
+                className="p-1.5 rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
+                aria-label={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
+                title={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
+              >
+                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </>
+        )}
+
+        <div className={`flex items-center ${collapsed ? 'flex-col gap-1.5' : 'gap-1.5'}`}>
+          <Link
+            href={TAB_PATHS.settings}
+            onClick={() => setMobileNavOpen(false)}
+            title={googleUser?.displayName || settings.profileName}
+            className={`min-w-0 flex items-center rounded-xl hover:bg-slate-100 dark:hover:bg-[#082b39]/80 transition-colors ${
+              collapsed ? 'p-1 justify-center' : 'flex-1 gap-2.5 p-1.5'
+            }`}
           >
             {(googleUser?.photoURL || PROFILE_AVATAR) && !avatarFailed ? (
               <img
@@ -946,28 +1061,30 @@ export default function App() {
                 alt={googleUser?.displayName || settings.profileName}
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarFailed(true)}
-                className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-[#163948] shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-teal-700 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-emerald-700 dark:bg-emerald-500 classic:bg-[#f85606] text-white dark:text-[#001118] text-xs font-bold flex items-center justify-center shrink-0">
                 {(googleUser?.displayName || settings.profileName).slice(0, 1).toUpperCase()}
               </div>
             )}
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                {googleUser?.displayName || settings.profileName}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                {googleUser?.email || t.brandTag}
-              </p>
-            </div>
-          </button>
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {googleUser?.displayName || settings.profileName}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {googleUser?.email || t.brandTag}
+                </p>
+              </div>
+            )}
+          </Link>
           <button
             type="button"
             onClick={() => void handleGoogleSignOut()}
             aria-label={settings.language === 'bn' ? 'সাইন আউট' : 'Sign out'}
             title={settings.language === 'bn' ? 'সাইন আউট' : 'Sign out'}
-            className="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -978,33 +1095,35 @@ export default function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F7F9] dark:bg-[#070A11]">
-        <div className="w-7 h-7 rounded-full border-2 border-teal-700/20 border-t-teal-700 dark:border-teal-400/20 dark:border-t-teal-400 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5]">
+        <div className="w-7 h-7 rounded-full border-2 border-emerald-700/20 border-t-emerald-700 dark:border-emerald-400/20 dark:border-t-emerald-400 animate-spin" />
       </div>
     );
   }
 
   if (needsAuth) {
     return (
-      <AuthGate
-        language={settings.language}
-        theme={settings.theme}
-        isSigningIn={isSigningIn}
-        notice={authNotice}
-        onSignIn={() => void handleGoogleSignIn()}
-        onToggleLanguage={() =>
-          setSettings((prev) => ({
-            ...prev,
-            language: prev.language === 'bn' ? 'en' : 'bn',
-          }))
-        }
-        onToggleTheme={() =>
-          setSettings((prev) => ({
-            ...prev,
-            theme: prev.theme === 'dark' ? 'light' : 'dark',
-          }))
-        }
-      />
+      <>
+        <PWAManager uid={null} />
+        <AuthGate
+          language={settings.language}
+          theme={themeMode === 'dark' ? 'dark' : 'light'}
+          isSigningIn={isSigningIn}
+          notice={authNotice}
+          onSignIn={() => void handleGoogleSignIn()}
+          onToggleLanguage={() =>
+            setSettings((prev) => ({
+              ...prev,
+              language: prev.language === 'bn' ? 'en' : 'bn',
+            }))
+          }
+          onToggleTheme={() =>
+            void handleSelectThemeMode(
+              themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'classic' : 'light'
+            )
+          }
+        />
+      </>
     );
   }
 
@@ -1040,16 +1159,184 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F6F7F9] dark:bg-[#070A11] text-slate-900 dark:text-slate-100">
+    <div
+      className={`min-h-dvh lg:h-dvh lg:overflow-hidden bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-[#e8f1f2] classic:text-[#212121] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 transition-[grid-template-columns] duration-200 ${
+        sidebarCollapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[252px_minmax(0,1fr)]'
+      }`}
+    >
+      <PWAManager
+        uid={googleUser?.uid}
+        onOnlineSync={(cleared) => {
+          void loadAll();
+          if (cleared > 0) {
+            showToast(
+              settings.language === 'bn'
+                ? `${cleared}টি অফলাইন পরিবর্তন সিঙ্ক হয়েছে।`
+                : `Synced ${cleared} offline change${cleared === 1 ? '' : 's'}.`
+            );
+          }
+        }}
+      />
+
       <PullToRefresh
         language={settings.language}
         disabled={modalOpen || commandOpen || mobileNavOpen}
         onRefresh={handleManualRefresh}
       />
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0B0F1A] border-r border-slate-200/75 dark:border-slate-800/80 z-30">
-        {sidebarContent}
+      {/* Desktop Floating Brand Tile (col 1, row 1) */}
+      <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] px-3.5 h-[60px] surface-card relative group">
+        <Link
+          href="/"
+          className={`flex items-center min-w-0 ${sidebarCollapsed ? 'justify-center' : 'gap-2.5 w-full'}`}
+        >
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-500 dark:to-teal-600 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Wallet className="w-4 h-4" />
+          </div>
+          {!sidebarCollapsed && (
+            <div className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-none whitespace-nowrap">
+                {t.brand}
+              </span>
+              <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 truncate">
+                {t.brandTag}
+              </span>
+            </div>
+          )}
+        </Link>
+        <button
+          type="button"
+          onClick={toggleSidebarCollapse}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white dark:bg-[#082b39] border border-slate-300 dark:border-[#163948] text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 flex items-center justify-center shadow-xs opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity z-20 cursor-pointer"
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="w-3.5 h-3.5" />
+          ) : (
+            <ChevronLeft className="w-3.5 h-3.5" />
+          )}
+        </button>
+      </div>
+
+      {/* Header Bar (col 2, row 1 on desktop, sticky on mobile) */}
+      <header className="sticky top-0 lg:static z-20 h-14 lg:h-[60px] px-3.5 sm:px-5 flex items-center justify-between gap-3 bg-white/95 dark:bg-[#001e2b]/95 classic:bg-white/95 border-b lg:border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] lg:rounded-2xl surface-card">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+          <Link
+            href="/"
+            className="lg:hidden w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-700 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0"
+          >
+            <Wallet className="w-3.5 h-3.5" />
+          </Link>
+          <span className="hidden lg:inline text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+            {t.brand} /
+          </span>
+          <h1 className="text-[15px] sm:text-[17px] font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+            {pageTitle}
+          </h1>
+          {showMonthSelector && (
+            <span className="hidden xl:inline-flex items-center text-xs text-slate-400 dark:text-slate-500 font-medium pl-1 whitespace-nowrap">
+              <span aria-hidden="true" className="mr-2">·</span>
+              {selectedMonth === 'all' ? t.allTime : formatMonthLabel(selectedMonth, settings.language)}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 no-print">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label={t.commandPlaceholder}
+            title="Ctrl+K"
+            className="lg:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={togglePrivacy}
+            aria-label={privacyMode ? t.privacyShow : t.privacyHide}
+            title={privacyMode ? t.privacyShow : t.privacyHide}
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
+          >
+            {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleManualRefresh()}
+            disabled={isRefreshing}
+            aria-label={settings.language === 'bn' ? 'রিফ্রেশ' : 'Refresh'}
+            title={settings.language === 'bn' ? 'রিফ্রেশ' : 'Refresh'}
+            className="hidden sm:flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+          {showMonthSelector && (
+            <div className="hidden sm:flex items-center rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => stepMonth(-1)}
+                disabled={monthOptions.indexOf(selectedMonth) >= monthOptions.length - 1}
+                aria-label="Previous month"
+                className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#163948]/60 disabled:opacity-30 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <select
+                aria-label={t.monthLabel}
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="px-2 py-2 text-xs font-semibold bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              >
+                {monthOptions.map((m) => (
+                  <option key={m} value={m} className="bg-white dark:bg-[#001e2b]">
+                    {formatMonthLabel(m, settings.language)}
+                  </option>
+                ))}
+                <option value="all" className="bg-white dark:bg-[#001e2b]">
+                  {t.allTime}
+                </option>
+              </select>
+              <button
+                type="button"
+                onClick={() => stepMonth(1)}
+                disabled={selectedMonth === 'all' || monthOptions.indexOf(selectedMonth) <= 0}
+                aria-label="Next month"
+                className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#163948]/60 disabled:opacity-30 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-4 text-[13px] font-bold text-white dark:text-[#001118] bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] classic:text-white rounded-xl shadow-xs active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t.addEntry}</span>
+          </button>
+          {showMonthSelector && (
+            <select
+              aria-label={t.monthLabel}
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="sm:hidden min-h-[38px] max-w-[118px] px-2 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-700 dark:text-slate-200 truncate"
+            >
+              {monthOptions.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonthLabel(m, settings.language)}
+                </option>
+              ))}
+              <option value="all">{t.allTime}</option>
+            </select>
+          )}
+        </div>
+      </header>
+
+      {/* Desktop Floating Rounded Sidebar (col 1, row 2) */}
+      <aside className="hidden lg:flex lg:flex-col rounded-3xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] overflow-hidden min-h-0 surface-card">
+        {renderSidebarNav(sidebarCollapsed, false)}
       </aside>
 
       {/* Mobile Drawer */}
@@ -1060,113 +1347,15 @@ export default function App() {
             if (e.target === e.currentTarget) setMobileNavOpen(false);
           }}
         >
-          <aside className="w-[264px] max-w-[82vw] h-full bg-white dark:bg-[#0B0F1A] border-r border-slate-200/80 dark:border-slate-800/80 surface-elevated">
-            {sidebarContent}
+          <aside className="w-[272px] max-w-[84vw] h-full bg-white dark:bg-[#001e2b] classic:bg-white border-r border-slate-200/80 dark:border-[#163948] surface-elevated">
+            {renderSidebarNav(false, true)}
           </aside>
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex-1 lg:pl-[248px] flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 h-14 lg:h-16 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-[#F6F7F9]/98 dark:bg-[#070A11]/98 border-b border-slate-200/70 dark:border-slate-800/70">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-            <div className="lg:hidden w-7 h-7 rounded-lg bg-gradient-to-br from-teal-600 to-teal-800 text-white flex items-center justify-center shrink-0">
-              <Wallet className="w-3.5 h-3.5" />
-            </div>
-            <h1 className="text-[15px] sm:text-[18px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate">
-              {pageTitle}
-            </h1>
-            {showMonthSelector && (
-              <span className="hidden xl:inline-flex items-center text-xs text-slate-400 dark:text-slate-500 font-medium pl-1 whitespace-nowrap">
-                <span aria-hidden="true" className="mr-2">·</span>
-                {selectedMonth === 'all' ? t.allTime : formatMonthLabel(selectedMonth, settings.language)}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 no-print">
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              aria-label={t.commandPlaceholder}
-              title="Ctrl+K"
-              className="lg:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={togglePrivacy}
-              aria-label={privacyMode ? t.privacyShow : t.privacyHide}
-              title={privacyMode ? t.privacyShow : t.privacyHide}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
-            >
-              {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-            {showMonthSelector && (
-              <div className="hidden sm:flex items-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => stepMonth(-1)}
-                  disabled={monthOptions.indexOf(selectedMonth) >= monthOptions.length - 1}
-                  aria-label="Previous month"
-                  className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-30 transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <select
-                  aria-label={t.monthLabel}
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="px-2 py-2 text-xs font-medium bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-                >
-                  {monthOptions.map((m) => (
-                    <option key={m} value={m} className="bg-white dark:bg-slate-900">
-                      {formatMonthLabel(m, settings.language)}
-                    </option>
-                  ))}
-                  <option value="all" className="bg-white dark:bg-slate-900">
-                    {t.allTime}
-                  </option>
-                </select>
-                <button
-                  type="button"
-                  onClick={() => stepMonth(1)}
-                  disabled={selectedMonth === 'all' || monthOptions.indexOf(selectedMonth) <= 0}
-                  aria-label="Next month"
-                  className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-30 transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-4 text-[13px] font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t.addEntry}</span>
-            </button>
-            {showMonthSelector && (
-              <select
-                aria-label={t.monthLabel}
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="sm:hidden min-h-[38px] max-w-[122px] px-2 py-1.5 text-xs font-medium rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 truncate"
-              >
-                {monthOptions.map((m) => (
-                  <option key={m} value={m}>
-                    {formatMonthLabel(m, settings.language)}
-                  </option>
-                ))}
-                <option value="all">{t.allTime}</option>
-              </select>
-            )}
-          </div>
-        </header>
-
-        <main className="flex-1 px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-24 lg:pb-10 max-w-[1380px] w-full mx-auto min-w-0">
+      {/* Main Content Pane (col 2, row 2) */}
+      <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-300/70 lg:dark:border-[#163948] classic:lg:border-[#e5e7eb] lg:bg-[#eaf0f6]/68 lg:dark:bg-[#001e2b]/62 classic:lg:bg-[#eff0f5]/68 scrollbar-subtle min-w-0 min-h-0">
+        <div className="px-3.5 sm:px-6 lg:px-7 pt-4 sm:pt-6 pb-24 lg:pb-8 max-w-[1380px] w-full mx-auto min-w-0">
 
           {error && (
             <div className="mb-5 rounded-lg px-4 py-3 text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
@@ -1201,7 +1390,7 @@ export default function App() {
                 if (tab === 'transactions') {
                   setTxDrill({ category: 'all', account: 'all' });
                 }
-                setActiveTab(tab);
+                navigateToTab(tab);
               }}
               onDrillDown={handleDrillDown}
             />
@@ -1301,6 +1490,8 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsView
               settings={settings}
+              themeMode={themeMode}
+              onChangeThemeMode={(next) => void handleSelectThemeMode(next)}
               health={health}
               googleUser={googleUser}
               onRequireReauth={() => void handleGoogleSignIn()}
@@ -1322,44 +1513,44 @@ export default function App() {
             />
           )}
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
 
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white dark:bg-[#0B0F1A] border-t border-slate-200/80 dark:border-slate-800/80 pb-safe"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/96 dark:bg-[#001e2b]/96 classic:bg-white/96 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] pb-safe"
       >
         <div className="grid grid-cols-5 items-center h-14 px-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('overview')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+          <Link
+            href={TAB_PATHS.overview}
+            aria-current={activeTab === 'overview' ? 'page' : undefined}
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
               activeTab === 'overview'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             <Home className="w-5 h-5" />
-            <span className="text-[11px] font-medium leading-none truncate max-w-full px-0.5">
+            <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
               {t.navHomeShort}
             </span>
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('transactions')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+          <Link
+            href={TAB_PATHS.transactions}
+            aria-current={activeTab === 'transactions' ? 'page' : undefined}
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
               activeTab === 'transactions'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             <ListOrdered className="w-5 h-5" />
-            <span className="text-[11px] font-medium leading-none truncate max-w-full px-0.5">
+            <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
               {t.navTransactions}
             </span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -1367,25 +1558,25 @@ export default function App() {
             aria-label={t.addEntry}
             className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-full bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+            <span className="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform">
               <Plus className="w-5 h-5" />
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('budgets')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+          <Link
+            href={TAB_PATHS.budgets}
+            aria-current={activeTab === 'budgets' ? 'page' : undefined}
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
               activeTab === 'budgets'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             <PieChart className="w-5 h-5" />
-            <span className="text-[11px] font-medium leading-none truncate max-w-full px-0.5">
+            <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
               {t.navBudgets}
             </span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -1400,17 +1591,19 @@ export default function App() {
               activeTab === 'shopping' ||
               activeTab === 'settings' ||
               activeTab === 'admin'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             <MoreHorizontal className="w-5 h-5" />
-            <span className="text-[11px] font-medium leading-none truncate max-w-full px-0.5">
+            <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
               {t.navMore}
             </span>
           </button>
         </div>
       </nav>
+
+      <OfflineIndicator language={settings.language} uid={googleUser?.uid} />
 
       {/* Command Palette (Ctrl+K / Cmd+K) */}
       <CommandPalette
@@ -1419,7 +1612,7 @@ export default function App() {
         privacyMode={privacyMode}
         transactions={recentTx}
         onClose={() => setCommandOpen(false)}
-        onNavigate={(tab) => setActiveTab(tab)}
+        onNavigate={(tab) => navigateToTab(tab)}
         onAddEntry={handleOpenAdd}
         onOpenTransfer={handleOpenTransfer}
         onQuickCreate={handleQuickCreate}
@@ -1432,9 +1625,9 @@ export default function App() {
         onEditTx={handleOpenEdit}
         onTogglePrivacy={togglePrivacy}
         onToggleTheme={() =>
-          void handleUpdateSettings({
-            theme: settings.theme === 'dark' ? 'light' : 'dark',
-          })
+          void handleSelectThemeMode(
+            themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'classic' : 'light'
+          )
         }
         onToggleLanguage={() =>
           void handleUpdateSettings({

@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Database,
   Download,
-  Moon,
   Plus,
   RefreshCw,
-  Sun,
   Trash2,
   Upload,
   X,
@@ -15,15 +13,19 @@ import type {
   CurrencyCode,
   HealthStatus,
   Language,
-  ThemeMode,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { api } from '../lib/api';
 import type { GoogleUser } from '../lib/googleAuth';
+import type { AppThemeMode } from '../lib/routes';
 import { GoogleDriveBackupCard } from './GoogleDriveBackupCard';
+import { PWAInstallButton } from './PWAInstallButton';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface SettingsViewProps {
   settings: AppSettings;
+  themeMode?: AppThemeMode;
+  onChangeThemeMode?: (next: AppThemeMode) => void;
   health: HealthStatus | null;
   googleUser?: GoogleUser | null;
   onRequireReauth?: () => void;
@@ -42,6 +44,8 @@ const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
 
 export function SettingsView({
   settings,
+  themeMode,
+  onChangeThemeMode,
   health,
   googleUser = null,
   onRequireReauth,
@@ -49,6 +53,7 @@ export function SettingsView({
   onUpdateSettings,
   onDataChanged,
 }: SettingsViewProps) {
+  const effectiveThemeMode: AppThemeMode = themeMode ?? settings.theme;
   const t = COPY[settings.language];
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -185,6 +190,12 @@ export function SettingsView({
         </div>
       )}
 
+      <PWAInstallButton
+        language={settings.language}
+        variant="card"
+        uid={googleUser?.uid}
+      />
+
       {googleUser && onRequireReauth && onSignOut && (
         <GoogleDriveBackupCard
           language={settings.language}
@@ -197,25 +208,43 @@ export function SettingsView({
       )}
 
       {/* Preferences */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-6">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-6 space-y-6">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
           {t.preferencesTitle}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="space-y-2.5">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+            {t.themeLabel}
+          </label>
+          <ThemeSwitcher
+            mode={effectiveThemeMode}
+            language={settings.language}
+            variant="selector"
+            onChange={(next) => {
+              if (onChangeThemeMode) {
+                onChangeThemeMode(next);
+              } else {
+                void onUpdateSettings({ theme: next === 'dark' ? 'dark' : 'light' });
+              }
+            }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-200/70 dark:border-[#163948]">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
               {t.languageLabel}
             </label>
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39]">
               {(['bn', 'en'] as Language[]).map((lang) => (
                 <button
                   key={lang}
                   type="button"
                   onClick={() => onUpdateSettings({ language: lang })}
-                  className={`py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`py-2 px-3 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     settings.language === lang
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                      ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -226,30 +255,7 @@ export function SettingsView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-              {t.themeLabel}
-            </label>
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-              {(['light', 'dark'] as ThemeMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => onUpdateSettings({ theme: mode })}
-                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    settings.theme === mode
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {mode === 'light' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                  {mode === 'light' ? t.lightMode : t.darkMode}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="pref-currency" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            <label htmlFor="pref-currency" className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
               {t.currencyLabel}
             </label>
             <select

@@ -39,6 +39,12 @@ import {
 } from './analytics';
 import { createDemoSeedSnapshot, DEFAULT_SETTINGS, makeId } from './demoSeed';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  clearOfflineUserCache,
+  isBrowserOnline,
+  loadOfflineSnapshot,
+  saveOfflineSnapshot,
+} from './offlineCache';
 
 export interface CloudBackupCounts {
   transactions: number;
@@ -282,6 +288,32 @@ let inflightLoad: { uid: string; promise: Promise<StoreSnapshot> } | null = null
 export function clearFirestoreCache(): void {
   cache = null;
   inflightLoad = null;
+  clearOfflineUserCache();
+}
+
+async function execFirestoreWrite(
+  op: () => Promise<void>,
+  errType: OperationType,
+  docPath: string
+): Promise<boolean> {
+  if (!isBrowserOnline()) {
+    // Queue in Firestore IndexedDB persistence without blocking offline UI
+    void op().catch(() => {
+      // Firestore replays queued mutations on reconnect
+    });
+    return false;
+  }
+  try {
+    await op();
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, errType, docPath);
+    return false;
+  }
+}
+
+function syncSnapshot(uid: string, snapshot: StoreSnapshot, synced: boolean): void {
+  saveOfflineSnapshot(uid, snapshot, synced ? { synced: true } : { incrementPending: true });
 }
 
 async function ensureUserAnchor(uid: string, email: string, displayName: string): Promise<void> {
@@ -329,8 +361,26 @@ async function ensureLoaded(forceRefresh = false): Promise<{ uid: string; snapsh
     return { uid, snapshot };
   }
 
+  // Serve cached offline snapshot immediately when disconnected
+  if (!isBrowserOnline()) {
+    const offlineSnap = loadOfflineSnapshot(uid);
+    if (offlineSnap) {
+      cache = { uid, snapshot: offlineSnap };
+      return { uid, snapshot: offlineSnap };
+    }
+  }
+
   const promise = (async (): Promise<StoreSnapshot> => {
-    await ensureUserAnchor(uid, email, displayName);
+    try {
+      await ensureUserAnchor(uid, email, displayName);
+    } catch (anchorErr) {
+      const offlineSnap = loadOfflineSnapshot(uid);
+      if (offlineSnap) {
+        cache = { uid, snapshot: offlineSnap };
+        return offlineSnap;
+      }
+      throw anchorErr;
+    }
 
     const settingsRef = doc(db, 'users', uid, 'settings', 'default');
     const txQ = query(
@@ -401,8 +451,14 @@ async function ensureLoaded(forceRefresh = false): Promise<{ uid: string; snapsh
       };
 
       cache = { uid, snapshot };
+      saveOfflineSnapshot(uid, snapshot, { synced: true });
       return snapshot;
     } catch (error) {
+      const offlineSnap = loadOfflineSnapshot(uid);
+      if (offlineSnap) {
+        cache = { uid, snapshot: offlineSnap };
+        return offlineSnap;
+      }
       handleFirestoreError(error, OperationType.LIST, `users/${uid}`);
     } finally {
       inflightLoad = null;
@@ -469,11 +525,11 @@ export const firestoreStore = {
     };
     if (toAccount) payload.toAccount = toAccount;
 
-    try {
-      await setDoc(doc(db, 'users', uid, 'transactions', id), payload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => setDoc(doc(db, 'users', uid, 'transactions', id), payload),
+      OperationType.CREATE,
+      docPath
+    );
 
     const created: Transaction = {
       id,
@@ -489,6 +545,7 @@ export const firestoreStore = {
       updatedAt: nowIso,
     };
     snapshot.transactions = sortTransactionsDesc([created, ...snapshot.transactions]);
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
@@ -528,11 +585,11 @@ export const firestoreStore = {
       toAccount: nextToAccount ? nextToAccount : deleteField(),
     };
 
-    try {
-      await updateDoc(doc(db, 'users', uid, 'transactions', id), updatePayload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => updateDoc(doc(db, 'users', uid, 'transactions', id), updatePayload),
+      OperationType.UPDATE,
+      docPath
+    );
 
     const updated: Transaction = {
       ...existing,
@@ -553,18 +610,20 @@ export const firestoreStore = {
     snapshot.transactions = sortTransactionsDesc(
       snapshot.transactions.map((t) => (t.id === id ? updated : t))
     );
+    syncSnapshot(uid, snapshot, synced);
     return updated;
   },
 
   async deleteTransaction(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/transactions/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'transactions', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'transactions', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.transactions = snapshot.transactions.filter((t) => t.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -592,50 +651,55 @@ export const firestoreStore = {
 
     if (existing) {
       const docPath = `users/${uid}/budgets/${existing.id}`;
-      try {
-        await updateDoc(doc(db, 'users', uid, 'budgets', existing.id), {
-          category,
-          limit: limitVal,
-          month,
-          updatedAt: serverTimestamp(),
-        });
-      } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, docPath);
-      }
+      const synced = await execFirestoreWrite(
+        () =>
+          updateDoc(doc(db, 'users', uid, 'budgets', existing.id), {
+            category,
+            limit: limitVal,
+            month,
+            updatedAt: serverTimestamp(),
+          }),
+        OperationType.UPDATE,
+        docPath
+      );
       const next: Budget = { ...existing, limit: limitVal };
       snapshot.budgets = snapshot.budgets.map((b) => (b.id === existing.id ? next : b));
+      syncSnapshot(uid, snapshot, synced);
       return next;
     }
 
     const id = makeId('bdg');
     const docPath = `users/${uid}/budgets/${id}`;
-    try {
-      await setDoc(doc(db, 'users', uid, 'budgets', id), {
-        id,
-        ownerUid: uid,
-        category,
-        limit: limitVal,
-        month,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        setDoc(doc(db, 'users', uid, 'budgets', id), {
+          id,
+          ownerUid: uid,
+          category,
+          limit: limitVal,
+          month,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.CREATE,
+      docPath
+    );
     const created: Budget = { id, category, limit: limitVal, month };
     snapshot.budgets = [...snapshot.budgets, created];
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
   async deleteBudget(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/budgets/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'budgets', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'budgets', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.budgets = snapshot.budgets.filter((b) => b.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -655,22 +719,23 @@ export const firestoreStore = {
     const note = clampStr(data.note, 500, '');
     const docPath = `users/${uid}/goals/${id}`;
 
-    try {
-      await setDoc(doc(db, 'users', uid, 'goals', id), {
-        id,
-        ownerUid: uid,
-        title,
-        targetAmount,
-        savedAmount,
-        deadline,
-        category,
-        note,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        setDoc(doc(db, 'users', uid, 'goals', id), {
+          id,
+          ownerUid: uid,
+          title,
+          targetAmount,
+          savedAmount,
+          deadline,
+          category,
+          note,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.CREATE,
+      docPath
+    );
 
     const created: SavingsGoal = {
       id,
@@ -683,6 +748,7 @@ export const firestoreStore = {
       createdAt: new Date().toISOString(),
     };
     snapshot.goals = [created, ...snapshot.goals];
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
@@ -706,19 +772,20 @@ export const firestoreStore = {
     const note = clampStr(patch.note ?? existing.note, 500, '');
 
     const docPath = `users/${uid}/goals/${id}`;
-    try {
-      await updateDoc(doc(db, 'users', uid, 'goals', id), {
-        title,
-        targetAmount,
-        savedAmount,
-        deadline,
-        category,
-        note,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        updateDoc(doc(db, 'users', uid, 'goals', id), {
+          title,
+          targetAmount,
+          savedAmount,
+          deadline,
+          category,
+          note,
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.UPDATE,
+      docPath
+    );
 
     const updated: SavingsGoal = {
       ...existing,
@@ -730,18 +797,20 @@ export const firestoreStore = {
       note,
     };
     snapshot.goals = snapshot.goals.map((g) => (g.id === id ? updated : g));
+    syncSnapshot(uid, snapshot, synced);
     return updated;
   },
 
   async deleteGoal(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/goals/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'goals', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'goals', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.goals = snapshot.goals.filter((g) => g.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -764,24 +833,25 @@ export const firestoreStore = {
     const active = Boolean(data.active);
 
     const docPath = `users/${uid}/recurring/${id}`;
-    try {
-      await setDoc(doc(db, 'users', uid, 'recurring', id), {
-        id,
-        ownerUid: uid,
-        title,
-        amount,
-        type,
-        category,
-        account,
-        frequency,
-        nextDueDate,
-        active,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        setDoc(doc(db, 'users', uid, 'recurring', id), {
+          id,
+          ownerUid: uid,
+          title,
+          amount,
+          type,
+          category,
+          account,
+          frequency,
+          nextDueDate,
+          active,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.CREATE,
+      docPath
+    );
 
     const created: RecurringRule = {
       id,
@@ -795,6 +865,7 @@ export const firestoreStore = {
       active,
     };
     snapshot.recurring = sortRecurring([...snapshot.recurring, created]);
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
@@ -829,11 +900,11 @@ export const firestoreStore = {
     }
 
     const docPath = `users/${uid}/recurring/${id}`;
-    try {
-      await updateDoc(doc(db, 'users', uid, 'recurring', id), updatePayload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => updateDoc(doc(db, 'users', uid, 'recurring', id), updatePayload),
+      OperationType.UPDATE,
+      docPath
+    );
 
     const updated: RecurringRule = {
       ...existing,
@@ -850,6 +921,7 @@ export const firestoreStore = {
     snapshot.recurring = sortRecurring(
       snapshot.recurring.map((r) => (r.id === id ? updated : r))
     );
+    syncSnapshot(uid, snapshot, synced);
     return updated;
   },
 
@@ -864,30 +936,32 @@ export const firestoreStore = {
     const nextDueDate = advanceDueDate(rule.nextDueDate, rule.frequency);
     const note = `Recurring (${rule.frequency})`;
 
-    try {
-      const batch = writeBatch(db);
-      batch.set(doc(db, 'users', uid, 'transactions', txId), {
-        id: txId,
-        ownerUid: uid,
-        title: rule.title.slice(0, 160),
-        amount: rule.amount,
-        type: rule.type,
-        category: rule.category.slice(0, 64),
-        account: rule.account.slice(0, 64),
-        date: txDate,
-        note,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      batch.update(doc(db, 'users', uid, 'recurring', rule.id), {
-        nextDueDate,
-        lastRecordedAt: nowIso.slice(0, 40),
-        updatedAt: serverTimestamp(),
-      });
-      await batch.commit();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${uid}/recurring/${rule.id}`);
-    }
+    const synced = await execFirestoreWrite(
+      async () => {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'users', uid, 'transactions', txId), {
+          id: txId,
+          ownerUid: uid,
+          title: rule.title.slice(0, 160),
+          amount: rule.amount,
+          type: rule.type,
+          category: rule.category.slice(0, 64),
+          account: rule.account.slice(0, 64),
+          date: txDate,
+          note,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        batch.update(doc(db, 'users', uid, 'recurring', rule.id), {
+          nextDueDate,
+          lastRecordedAt: nowIso.slice(0, 40),
+          updatedAt: serverTimestamp(),
+        });
+        await batch.commit();
+      },
+      OperationType.WRITE,
+      `users/${uid}/recurring/${rule.id}`
+    );
 
     const transaction: Transaction = {
       id: txId,
@@ -910,18 +984,20 @@ export const firestoreStore = {
     snapshot.recurring = sortRecurring(
       snapshot.recurring.map((r) => (r.id === id ? recurring : r))
     );
+    syncSnapshot(uid, snapshot, synced);
     return { transaction, recurring };
   },
 
   async deleteRecurring(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/recurring/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'recurring', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'recurring', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.recurring = snapshot.recurring.filter((r) => r.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -964,11 +1040,11 @@ export const firestoreStore = {
     if (dueDate) payload.dueDate = dueDate;
 
     const docPath = `users/${uid}/debts/${id}`;
-    try {
-      await setDoc(doc(db, 'users', uid, 'debts', id), payload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => setDoc(doc(db, 'users', uid, 'debts', id), payload),
+      OperationType.CREATE,
+      docPath
+    );
 
     const created: DebtEntry = {
       id,
@@ -984,6 +1060,7 @@ export const firestoreStore = {
       updatedAt: nowIso,
     };
     snapshot.debts = sortDebts([created, ...snapshot.debts]);
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
@@ -1000,15 +1077,16 @@ export const firestoreStore = {
     const settled = paidAmount >= existing.amount;
     const docPath = `users/${uid}/debts/${id}`;
 
-    try {
-      await updateDoc(doc(db, 'users', uid, 'debts', id), {
-        paidAmount,
-        settled,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        updateDoc(doc(db, 'users', uid, 'debts', id), {
+          paidAmount,
+          settled,
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.UPDATE,
+      docPath
+    );
 
     const updated: DebtEntry = {
       ...existing,
@@ -1017,18 +1095,20 @@ export const firestoreStore = {
       updatedAt: new Date().toISOString(),
     };
     snapshot.debts = sortDebts(snapshot.debts.map((d) => (d.id === id ? updated : d)));
+    syncSnapshot(uid, snapshot, synced);
     return updated;
   },
 
   async deleteDebt(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/debts/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'debts', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'debts', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.debts = snapshot.debts.filter((d) => d.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -1052,20 +1132,21 @@ export const firestoreStore = {
     const estimatedPrice = clampNum(data.estimatedPrice, 0, 0);
     const docPath = `users/${uid}/shoppingList/${id}`;
 
-    try {
-      await setDoc(doc(db, 'users', uid, 'shoppingList', id), {
-        id,
-        ownerUid: uid,
-        name,
-        quantity,
-        estimatedPrice,
-        checked: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        setDoc(doc(db, 'users', uid, 'shoppingList', id), {
+          id,
+          ownerUid: uid,
+          name,
+          quantity,
+          estimatedPrice,
+          checked: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.CREATE,
+      docPath
+    );
 
     const created: ShoppingItem = {
       id,
@@ -1076,6 +1157,7 @@ export const firestoreStore = {
       createdAt: new Date().toISOString(),
     };
     snapshot.shoppingList = sortShopping([created, ...snapshot.shoppingList]);
+    syncSnapshot(uid, snapshot, synced);
     return created;
   },
 
@@ -1093,22 +1175,24 @@ export const firestoreStore = {
     const checked = patch.checked ?? existing.checked;
     const docPath = `users/${uid}/shoppingList/${id}`;
 
-    try {
-      await updateDoc(doc(db, 'users', uid, 'shoppingList', id), {
-        name,
-        quantity,
-        estimatedPrice,
-        checked,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        updateDoc(doc(db, 'users', uid, 'shoppingList', id), {
+          name,
+          quantity,
+          estimatedPrice,
+          checked,
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.UPDATE,
+      docPath
+    );
 
     const updated: ShoppingItem = { ...existing, name, quantity, estimatedPrice, checked };
     snapshot.shoppingList = sortShopping(
       snapshot.shoppingList.map((i) => (i.id === id ? updated : i))
     );
+    syncSnapshot(uid, snapshot, synced);
     return updated;
   },
 
@@ -1130,28 +1214,30 @@ export const firestoreStore = {
     const date = clampDate(data.date);
     const note = checkedItems.map((i) => i.name).join(', ').slice(0, 500);
 
-    try {
-      const batch = writeBatch(db);
-      batch.set(doc(db, 'users', uid, 'transactions', txId), {
-        id: txId,
-        ownerUid: uid,
-        title,
-        amount,
-        type: 'expense',
-        category,
-        account,
-        date,
-        note,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      for (const item of checkedItems) {
-        batch.delete(doc(db, 'users', uid, 'shoppingList', item.id));
-      }
-      await batch.commit();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${uid}/shoppingList`);
-    }
+    const synced = await execFirestoreWrite(
+      async () => {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'users', uid, 'transactions', txId), {
+          id: txId,
+          ownerUid: uid,
+          title,
+          amount,
+          type: 'expense',
+          category,
+          account,
+          date,
+          note,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        for (const item of checkedItems) {
+          batch.delete(doc(db, 'users', uid, 'shoppingList', item.id));
+        }
+        await batch.commit();
+      },
+      OperationType.WRITE,
+      `users/${uid}/shoppingList`
+    );
 
     const transaction: Transaction = {
       id: txId,
@@ -1167,18 +1253,20 @@ export const firestoreStore = {
     };
     snapshot.transactions = sortTransactionsDesc([transaction, ...snapshot.transactions]);
     snapshot.shoppingList = snapshot.shoppingList.filter((i) => !i.checked);
+    syncSnapshot(uid, snapshot, synced);
     return { transaction, removedCount: checkedItems.length };
   },
 
   async deleteShoppingItem(id: string): Promise<{ ok: boolean }> {
     const { uid, snapshot } = await ensureLoaded();
     const docPath = `users/${uid}/shoppingList/${id}`;
-    try {
-      await deleteDoc(doc(db, 'users', uid, 'shoppingList', id));
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () => deleteDoc(doc(db, 'users', uid, 'shoppingList', id)),
+      OperationType.DELETE,
+      docPath
+    );
     snapshot.shoppingList = snapshot.shoppingList.filter((i) => i.id !== id);
+    syncSnapshot(uid, snapshot, synced);
     return { ok: true };
   },
 
@@ -1194,15 +1282,17 @@ export const firestoreStore = {
     };
     const next = normalizeSettings({ ...snapshot.settings, ...patch }, displayName);
     const docPath = `users/${uid}/settings/default`;
-    try {
-      await updateDoc(doc(db, 'users', uid, 'settings', 'default'), {
-        ...next,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, docPath);
-    }
+    const synced = await execFirestoreWrite(
+      () =>
+        updateDoc(doc(db, 'users', uid, 'settings', 'default'), {
+          ...next,
+          updatedAt: serverTimestamp(),
+        }),
+      OperationType.UPDATE,
+      docPath
+    );
     snapshot.settings = next;
+    syncSnapshot(uid, snapshot, synced);
     return { ...next };
   },
 
