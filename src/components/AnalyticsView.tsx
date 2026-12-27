@@ -198,7 +198,7 @@ export function AnalyticsView({
           {formatShortDate(getTodayDate(), settings.language)}
         </p>
         {analytics && (
-          <div className="flex gap-8 mt-3 text-sm font-mono tabular-nums">
+          <div className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-sm font-mono tabular-nums">
             <span>
               {t.kpiTotalIncome}: {money(analytics.summary.totalIncome, { decimals: 0 })}
             </span>

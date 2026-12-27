@@ -597,7 +597,7 @@ export function TransactionsView({
                           className={`hidden sm:flex w-4.5 h-4.5 rounded border items-center justify-center shrink-0 transition-colors cursor-pointer ${
                             checked
                               ? 'bg-teal-700 border-teal-700 text-white'
-                              : 'border-slate-300 dark:border-slate-700 opacity-0 group-hover:opacity-100 focus:opacity-100'
+                              : 'border-slate-300 dark:border-slate-700 opacity-50 group-hover:opacity-100 focus:opacity-100'
                           }`}
                         >
                           {checked && <Check className="w-3 h-3" />}
@@ -638,7 +638,7 @@ export function TransactionsView({
                                   signed: true,
                                 })}
                           </span>
-                          <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                             <button
                               type="button"
                               onClick={() => onEditEntry(tx)}

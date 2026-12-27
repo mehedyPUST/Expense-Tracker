@@ -788,19 +788,17 @@ export function OverviewView({
                       <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                         {tx.title}
                       </p>
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                        <span>{translateCategory(tx.category, settings.language)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {tx.type === 'transfer' && tx.toAccount
-                            ? `${translateAccount(tx.account, settings.language)} → ${translateAccount(tx.toAccount, settings.language)}`
-                            : translateAccount(tx.account, settings.language)}
-                        </span>
-                        <span aria-hidden="true">·</span>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {translateCategory(tx.category, settings.language)}
+                        <span aria-hidden="true"> · </span>
+                        {tx.type === 'transfer' && tx.toAccount
+                          ? `${translateAccount(tx.account, settings.language)} → ${translateAccount(tx.toAccount, settings.language)}`
+                          : translateAccount(tx.account, settings.language)}
+                        <span aria-hidden="true"> · </span>
                         <span className="font-mono tabular-nums">
                           {formatShortDate(tx.date, settings.language)}
                         </span>
-                      </div>
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 sm:gap-3 shrink-0">

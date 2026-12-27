@@ -169,8 +169,8 @@ export function BudgetsView({
                 className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                       {translateCategory(b.category, settings.language)}
                     </h3>
                     <p

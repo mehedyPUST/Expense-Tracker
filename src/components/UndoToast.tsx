@@ -40,7 +40,7 @@ export function UndoToast({
       className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:min-w-[300px] sm:max-w-sm z-50 rounded-xl bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-950 surface-elevated border border-slate-800 dark:border-slate-200 overflow-hidden no-print animate-panel-in"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <span className="text-sm font-medium truncate">{message}</span>
+        <span className="text-sm font-medium leading-snug break-words min-w-0">{message}</span>
         <div className="flex items-center gap-1.5 shrink-0">
           {onUndo && (
             <button

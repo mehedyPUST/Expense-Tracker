@@ -230,7 +230,7 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.commandPlaceholder}
-            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none"
+            className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none"
           />
           <button
             type="button"
@@ -242,7 +242,7 @@ export function CommandPalette({
           </button>
         </div>
 
-        <div className="max-h-[58vh] overflow-y-auto p-2 space-y-3">
+        <div className="max-h-[58vh] overflow-y-auto overscroll-contain p-2 space-y-3">
           {!hasResults ? (
             <div className="py-10 text-center space-y-1">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">

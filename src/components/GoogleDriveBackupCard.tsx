@@ -645,7 +645,7 @@ export function GoogleDriveBackupCard({
             if (e.target === e.currentTarget && !busy) setConfirmState(null);
           }}
         >
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 p-6 space-y-4 animate-modal-in">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 p-6 space-y-4 animate-modal-in">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {confirmState.kind === 'drive-overwrite'
                 ? bn

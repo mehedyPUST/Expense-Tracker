@@ -159,7 +159,7 @@ export function ShoppingView({
                   >
                     {item.checked && <Check className="w-3.5 h-3.5" />}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-medium truncate ${
                         item.checked
@@ -198,7 +198,7 @@ export function ShoppingView({
       {/* Checkout to real expense bar */}
       {items.length > 0 && (
         <div className="rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0">
             <p className="text-xs font-medium text-teal-900 dark:text-teal-200">
               {t.shoppingCheckedTotal} ({checkedItems.length}/{items.length})
             </p>

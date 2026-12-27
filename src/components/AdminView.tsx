@@ -717,7 +717,7 @@ export function AdminView({
             if (e.target === e.currentTarget && !busyUid) setConfirmState(null);
           }}
         >
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-slate-800 p-5 space-y-4 animate-modal-in">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-slate-800 p-5 space-y-4 animate-modal-in">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div
