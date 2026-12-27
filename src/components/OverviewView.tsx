@@ -14,6 +14,7 @@ import {
 import {
   ArrowLeftRight,
   ArrowRight,
+  ArrowUpRight,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -56,14 +57,106 @@ interface OverviewViewProps {
   onDrillDown?: (filter: { category?: string; account?: string }) => void;
 }
 
-function WalletIcon({ account }: { account: string }) {
+function getWalletMeta(account: string) {
   const lower = account.toLowerCase();
-  if (lower.includes('bank')) return <Building2 className="w-3.5 h-3.5" />;
-  if (lower.includes('card')) return <CreditCard className="w-3.5 h-3.5" />;
-  if (lower.includes('bkash') || lower.includes('nagad') || lower.includes('rocket')) {
-    return <Smartphone className="w-3.5 h-3.5" />;
+  if (lower.includes('bank')) {
+    return {
+      icon: Building2,
+      accent: 'text-sky-600 dark:text-sky-400',
+      bar: 'bg-sky-500/80 dark:bg-sky-400/80',
+    };
   }
-  return <Wallet className="w-3.5 h-3.5" />;
+  if (lower.includes('card')) {
+    return {
+      icon: CreditCard,
+      accent: 'text-indigo-600 dark:text-indigo-400',
+      bar: 'bg-indigo-500/80 dark:bg-indigo-400/80',
+    };
+  }
+  if (lower.includes('bkash')) {
+    return {
+      icon: Smartphone,
+      accent: 'text-pink-600 dark:text-pink-400',
+      bar: 'bg-pink-500/80 dark:bg-pink-400/80',
+    };
+  }
+  if (lower.includes('nagad') || lower.includes('rocket')) {
+    return {
+      icon: Smartphone,
+      accent: 'text-orange-600 dark:text-orange-400',
+      bar: 'bg-orange-500/80 dark:bg-orange-400/80',
+    };
+  }
+  return {
+    icon: Wallet,
+    accent: 'text-teal-600 dark:text-teal-400',
+    bar: 'bg-teal-600/80 dark:bg-teal-400/80',
+  };
+}
+
+interface CustomTooltipPayloadItem {
+  name?: string;
+  value?: number;
+  dataKey?: string;
+  color?: string;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: CustomTooltipPayloadItem[];
+  label?: string;
+  formatValue: (v: number) => string;
+  incomeLabel: string;
+  expenseLabel: string;
+}
+
+function CashFlowTooltip({
+  active,
+  payload,
+  label,
+  formatValue,
+  incomeLabel,
+  expenseLabel,
+}: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const income = payload.find((p) => p.dataKey === 'income')?.value ?? 0;
+  const expense = payload.find((p) => p.dataKey === 'expense')?.value ?? 0;
+  const net = income - expense;
+  return (
+    <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 surface-elevated px-3.5 py-2.5 text-xs space-y-1.5 min-w-[168px]">
+      <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-100 dark:border-slate-800">
+        {label}
+      </p>
+      <div className="flex items-center justify-between gap-4">
+        <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
+          {incomeLabel}
+        </span>
+        <span className="font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400">
+          {formatValue(income)}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <span className="w-2 h-2 rounded-full bg-rose-500" />
+          {expenseLabel}
+        </span>
+        <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
+          {formatValue(expense)}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-slate-800">
+        <span className="text-slate-500 dark:text-slate-400">Net</span>
+        <span
+          className={`font-mono tabular-nums font-semibold ${
+            net >= 0 ? 'text-teal-700 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'
+          }`}
+        >
+          {formatValue(net)}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export function OverviewView({
@@ -124,10 +217,11 @@ export function OverviewView({
     avgDailyExpense: 0,
   };
 
-  const chartGridColor = isDark ? '#1E293B' : '#F1F5F9';
+  const chartGridColor = isDark ? '#1A2233' : '#EEF2F6';
   const chartTextColor = isDark ? '#94A3B8' : '#64748B';
 
   const topCategories = (analytics?.categoryBreakdown ?? []).slice(0, 6);
+  const totalCategorySpend = topCategories.reduce((sum, c) => sum + c.amount, 0);
   const topBudgets = budgets.slice(0, 4);
 
   const renderDelta = (pct: number, invert = false) => {
@@ -139,7 +233,7 @@ export function OverviewView({
     return (
       <span
         className={`text-[11px] font-mono tabular-nums font-medium ${
-          good ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
+          good ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
         }`}
       >
         {isPositive ? '↑' : '↓'}
@@ -151,18 +245,18 @@ export function OverviewView({
   if (loading && !analytics) {
     return (
       <div className="space-y-5">
-        <div className="h-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 animate-pulse" />
+        <div className="h-56 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-20 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 animate-pulse"
+              className="h-24 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse"
             />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 animate-pulse" />
-          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 animate-pulse" />
+          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
+          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/70 dark:border-slate-800/80 animate-pulse" />
         </div>
       </div>
     );
@@ -197,122 +291,148 @@ export function OverviewView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Unified Executive Financial Hero (Mercury + PocketGuard + Copilot) */}
-      <section className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 space-y-5">
+      {/* Flagship Executive Command Hero */}
+      <section className="rounded-2xl surface-card surface-hero bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-7 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          {/* Primary focal figure */}
-          <div className="min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+          {/* Primary focal KPI */}
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               <span>{t.safeToSpendLabel}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
                 {daysElapsed}/{daysInMonth} {settings.language === 'bn' ? 'দিন' : 'days'}
               </span>
-            </div>
-            <p
-              className={`text-3xl sm:text-4xl lg:text-[42px] leading-none font-mono tabular-nums font-bold tracking-tight truncate ${
-                safeToSpend < 0
-                  ? 'text-rose-700 dark:text-rose-400'
-                  : 'text-slate-900 dark:text-slate-50'
-              }`}
-            >
-              {money(safeToSpend, { signed: safeToSpend < 0, decimals: 0 })}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-              {t.safePerDayLabel}:{' '}
-              <strong className="text-teal-700 dark:text-teal-400">
-                {money(dailySafeAllowance, { decimals: 0 })}
-              </strong>
-              {analytics?.insights && summary.totalExpense > 0 && (
+              {summary.totalExpense > 0 && analytics?.insights && (
                 <>
-                  <span aria-hidden="true"> · </span>
-                  {t.projectedSpendLabel}:{' '}
-                  <span className="text-slate-700 dark:text-slate-300">
-                    {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {t.projectedSpendLabel}:{' '}
+                    <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
+                    </span>
                   </span>
                 </>
               )}
-            </p>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p
+                className={`text-3xl sm:text-4xl lg:text-[46px] leading-[1.05] font-mono tabular-nums font-bold tracking-tight ${
+                  safeToSpend < 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-900 dark:text-slate-50'
+                }`}
+              >
+                {money(safeToSpend, { signed: safeToSpend < 0, decimals: 0 })}
+              </p>
+              <span className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {t.safePerDayLabel}{' '}
+                <strong className="font-semibold text-teal-700 dark:text-teal-400">
+                  {money(dailySafeAllowance, { decimals: 0 })}
+                </strong>
+              </span>
+            </div>
           </div>
 
-          {/* 3 Clean Integrated Secondary Metrics */}
-          <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-8 border-slate-100 dark:border-slate-800 shrink-0">
-            <div>
+          {/* Integrated Secondary Financial Columns */}
+          <div className="grid grid-cols-3 gap-4 sm:gap-9 pt-5 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-slate-800/80 shrink-0">
+            <div className="space-y-1">
               <div className="flex items-center gap-1.5">
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                   {t.kpiTotalIncome}
                 </p>
                 {renderDelta(summary.incomeDeltaPct)}
               </div>
-              <p className="mt-1 text-base sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                 {money(summary.totalIncome, { decimals: 0 })}
               </p>
             </div>
-            <div>
+            <div className="space-y-1">
               <div className="flex items-center gap-1.5">
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                   {t.kpiTotalExpense}
                 </p>
                 {renderDelta(summary.expenseDeltaPct, true)}
               </div>
-              <p className="mt-1 text-base sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50">
                 {money(summary.totalExpense, { decimals: 0 })}
               </p>
             </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="space-y-1">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                 {t.kpiSavingsRate}
               </p>
-              <p className="mt-1 text-base sm:text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
                 {privacyMode ? '••%' : `${summary.savingsRate.toFixed(1)}%`}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Proportional Monthly Allocation Bar */}
-        <div className="space-y-2">
-          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-            <div
-              className="h-full bg-teal-600 dark:bg-teal-500 transition-all duration-500"
-              style={{ width: `${spentPct}%` }}
-            />
-            <div
-              className="h-full bg-amber-400 dark:bg-amber-500/90 transition-all duration-500"
-              style={{ width: `${billsPct}%` }}
-            />
-            <div
-              className="h-full bg-emerald-200/70 dark:bg-emerald-900/50 transition-all duration-500"
-              style={{ width: `${remainPct}%` }}
+        {/* Proportional Monthly Allocation Track with Pace Marker */}
+        <div className="space-y-2.5">
+          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-visible flex">
+            <div className="w-full h-full rounded-full overflow-hidden flex">
+              <div
+                className="h-full bg-teal-600 dark:bg-teal-500"
+                style={{ width: `${spentPct}%` }}
+              />
+              <div
+                className="h-full bg-amber-400 dark:bg-amber-500"
+                style={{ width: `${billsPct}%` }}
+              />
+              <div
+                className="h-full bg-emerald-200/80 dark:bg-emerald-900/50"
+                style={{ width: `${remainPct}%` }}
+              />
+            </div>
+            <span
+              className="absolute -top-1 -bottom-1 w-[2px] bg-slate-800/55 dark:bg-white/65 rounded-full pointer-events-none"
+              style={{ left: `${monthPacePct}%` }}
+              title={`${t.paceTodayLabel}: ${monthPacePct}%`}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-1 rounded-xs bg-teal-600 dark:bg-teal-500" />
-              {t.spent} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(summary.totalExpense, { decimals: 0 })}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-1 rounded-xs bg-amber-400 dark:bg-amber-500" />
-              {t.safeUpcomingLabel} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(upcomingBillsTotal, { decimals: 0 })}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-1 rounded-xs bg-emerald-300 dark:bg-emerald-700" />
-              {t.remaining} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(Math.max(0, safeToSpend), { decimals: 0 })}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-1 rounded-xs bg-teal-600 dark:bg-teal-500" />
+                {t.spent}{' '}
+                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  {money(summary.totalExpense, { decimals: 0 })}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-1 rounded-xs bg-amber-400 dark:bg-amber-500" />
+                {t.safeUpcomingLabel}{' '}
+                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  {money(upcomingBillsTotal, { decimals: 0 })}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-1 rounded-xs bg-emerald-300 dark:bg-emerald-700" />
+                {t.remaining}{' '}
+                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  {money(Math.max(0, safeToSpend), { decimals: 0 })}
+                </span>
+              </span>
+            </div>
+            <span className="hidden sm:inline font-mono tabular-nums text-slate-400 dark:text-slate-500">
+              {t.paceTodayLabel} {monthPacePct}%
             </span>
           </div>
         </div>
 
-        {/* Instant Natural-Language Quick-Log Bar */}
+        {/* Sleek Inline Natural-Language Quick-Log Bar */}
         {onQuickCreate && (
-          <form onSubmit={handleQuickSubmit} className="space-y-2 pt-1">
-            <div className="flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 focus-within:border-teal-600 dark:focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/15 px-3.5 py-1.5 transition-all">
+          <form onSubmit={handleQuickSubmit} className="space-y-2 pt-0.5">
+            <div className="flex items-center gap-2.5 rounded-xl bg-slate-50/90 dark:bg-[#080C15] border border-slate-200/90 dark:border-slate-800 focus-within:border-teal-600 dark:focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/15 px-3.5 py-1.5 transition-colors">
               <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
               <input
                 type="text"
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder={t.quickLogPlaceholder}
-                className="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none"
+                className="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none"
               />
               <button
                 type="submit"
@@ -324,7 +444,7 @@ export function OverviewView({
               </button>
             </div>
             {parsedQuick && (
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-slate-600 dark:text-slate-300 animate-panel-in">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {parsedQuick.title}
                 </span>
@@ -341,7 +461,7 @@ export function OverviewView({
                       ? 'text-emerald-700 dark:text-emerald-400'
                       : parsedQuick.type === 'transfer'
                         ? 'text-teal-700 dark:text-teal-400'
-                        : 'text-rose-700 dark:text-rose-400'
+                        : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {formatMoney(parsedQuick.amount, settings.currency, { decimals: 0 })}
@@ -352,9 +472,9 @@ export function OverviewView({
         )}
       </section>
 
-      {/* Sleek Wallet Cards Strip */}
+      {/* Tactile Wallet Balances Strip */}
       {(analytics?.walletBalances ?? []).length > 0 && (
-        <section className="space-y-2.5">
+        <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 px-0.5">
             <div className="flex items-baseline gap-2.5 min-w-0">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -368,15 +488,17 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={onOpenTransfer}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:border-teal-300 dark:hover:border-teal-700 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-teal-700 dark:text-teal-400 hover:bg-teal-50/70 dark:hover:bg-teal-950/35 hover:border-teal-300 dark:hover:border-teal-700/80 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
                 {t.quickTransferBtn}
               </button>
             )}
           </div>
-          <div className="flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-1">
+          <div className="flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-1 no-scrollbar">
             {analytics!.walletBalances.map((w) => {
+              const meta = getWalletMeta(w.account);
+              const Icon = meta.icon;
               const sharePct =
                 totalLiquid > 0 && w.balance > 0
                   ? Math.min(100, (w.balance / totalLiquid) * 100)
@@ -386,30 +508,34 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className="group min-w-[162px] lg:min-w-0 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-400 dark:hover:border-teal-600 hover:-translate-y-[1px] active:translate-y-0 p-4 shrink-0 text-left transition-all duration-150 cursor-pointer"
+                  className="group min-w-[168px] lg:min-w-0 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-teal-400/80 dark:hover:border-teal-600/80 active:scale-[0.99] p-4 shrink-0 text-left transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
-                    <span className="text-xs font-medium truncate">
-                      {translateAccount(w.account, settings.language)}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${meta.accent}`} />
+                      <span className="truncate">{translateAccount(w.account, settings.language)}</span>
                     </span>
-                    <span className="text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors shrink-0">
-                      <WalletIcon account={w.account} />
-                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors shrink-0" />
                   </div>
                   <p
-                    className={`mt-2 text-lg font-mono tabular-nums font-semibold tracking-tight truncate ${
+                    className={`mt-2.5 text-lg font-mono tabular-nums font-semibold tracking-tight truncate ${
                       w.balance < 0
-                        ? 'text-rose-700 dark:text-rose-400'
-                        : 'text-slate-900 dark:text-slate-100'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-slate-900 dark:text-slate-50'
                     }`}
                   >
                     {money(w.balance, { decimals: 0 })}
                   </p>
-                  <div className="mt-2.5 h-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-teal-600/80 dark:bg-teal-500/80"
-                      style={{ width: `${sharePct}%` }}
-                    />
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="flex-1 h-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${meta.bar}`}
+                        style={{ width: `${sharePct}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
+                      {privacyMode ? '••%' : `${sharePct.toFixed(0)}%`}
+                    </span>
                   </div>
                 </button>
               );
@@ -418,12 +544,12 @@ export function OverviewView({
         </section>
       )}
 
-      {/* Charts row */}
+      {/* Primary Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 flex flex-col min-w-0">
-          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
+        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 flex flex-col min-w-0">
+          <div className="flex items-start justify-between gap-4 mb-5">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                 {t.cashFlowTitle}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
@@ -433,26 +559,26 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('analytics')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer min-h-[36px]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer min-h-[32px]"
             >
               {t.navAnalytics}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="flex-1 min-h-[230px]">
-            <ResponsiveContainer width="100%" height={240}>
+          <div className="flex-1 min-h-[240px]">
+            <ResponsiveContainer width="100%" height={248}>
               <AreaChart
                 data={analytics?.monthlySeries ?? []}
-                margin={{ top: 8, right: 4, left: -8, bottom: 0 }}
+                margin={{ top: 8, right: 6, left: -8, bottom: 0 }}
               >
                 <defs>
                   <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0F766E" stopOpacity={0.2} />
-                    <stop offset="100%" stopColor="#0F766E" stopOpacity={0.01} />
+                    <stop offset="0%" stopColor="#0F766E" stopOpacity={isDark ? 0.3 : 0.18} />
+                    <stop offset="100%" stopColor="#0F766E" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#DC2626" stopOpacity={0.14} />
-                    <stop offset="100%" stopColor="#DC2626" stopOpacity={0.01} />
+                    <stop offset="0%" stopColor="#E11D48" stopOpacity={isDark ? 0.24 : 0.13} />
+                    <stop offset="100%" stopColor="#E11D48" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} vertical={false} />
@@ -462,6 +588,7 @@ export function OverviewView({
                   tick={{ fill: chartTextColor, fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
+                  dy={6}
                 />
                 <YAxis
                   stroke={chartTextColor}
@@ -474,52 +601,56 @@ export function OverviewView({
                   width={60}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                    boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
-                    color: isDark ? '#F1F5F9' : '#0F172A',
+                  cursor={{
+                    stroke: isDark ? '#334155' : '#CBD5E1',
+                    strokeWidth: 1,
+                    strokeDasharray: '4 4',
                   }}
-                  formatter={(value: unknown, name: unknown) => [
-                    money(Number(value ?? 0)),
-                    name === 'income' ? t.income : t.expense,
-                  ]}
+                  content={
+                    <CashFlowTooltip
+                      formatValue={(v) => money(v, { decimals: 0 })}
+                      incomeLabel={t.income}
+                      expenseLabel={t.expense}
+                    />
+                  }
                 />
                 <Area
                   type="monotone"
                   dataKey="income"
-                  stroke="#0F766E"
+                  stroke={isDark ? '#14B8A6' : '#0F766E'}
                   strokeWidth={2.2}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#0D121D' : '#FFFFFF' }}
                   fill="url(#incomeGrad)"
+                  isAnimationActive={false}
                 />
                 <Area
                   type="monotone"
                   dataKey="expense"
-                  stroke="#DC2626"
+                  stroke="#E11D48"
                   strokeWidth={2}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#0D121D' : '#FFFFFF' }}
                   fill="url(#expenseGrad)"
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex items-center gap-6 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-teal-700 dark:bg-teal-500 rounded-full" />
+              <span className="w-3 h-0.5 bg-teal-600 dark:bg-teal-400 rounded-full" />
               {t.income}
             </span>
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-rose-600 rounded-full" />
+              <span className="w-3 h-0.5 bg-rose-600 dark:bg-rose-500 rounded-full" />
               {t.expense}
             </span>
           </div>
         </div>
 
-        {/* Category Donut */}
-        <div className="lg:col-span-4 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 flex flex-col">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {/* Category Donut with Center Total */}
+        <div className="lg:col-span-4 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 flex flex-col">
+          <div className="mb-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
               {t.categorySplitTitle}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -532,18 +663,19 @@ export function OverviewView({
               {t.noTransactions}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col justify-between gap-3">
-              <div className="h-[180px]">
-                <ResponsiveContainer width="100%" height={180}>
+            <div className="flex-1 flex flex-col justify-between gap-4">
+              <div className="relative h-[184px]">
+                <ResponsiveContainer width="100%" height={184}>
                   <PieChart>
                     <Pie
                       data={topCategories}
                       dataKey="amount"
                       nameKey="category"
-                      innerRadius={54}
-                      outerRadius={78}
+                      innerRadius={58}
+                      outerRadius={80}
                       paddingAngle={2.5}
                       stroke="none"
+                      isAnimationActive={false}
                     >
                       {topCategories.map((item, idx) => (
                         <Cell key={item.category} fill={getCategoryColor(idx)} />
@@ -551,27 +683,37 @@ export function OverviewView({
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                        backgroundColor: isDark ? '#111827' : '#FFFFFF',
                         borderColor: isDark ? '#334155' : '#E2E8F0',
                         borderRadius: '12px',
                         fontSize: '12px',
+                        boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
                         color: isDark ? '#F1F5F9' : '#0F172A',
                       }}
                       formatter={(val: unknown, name: unknown) => [
-                        money(Number(val ?? 0)),
+                        money(Number(val ?? 0), { decimals: 0 }),
                         translateCategory(String(name ?? ''), settings.language),
                       ]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
+                {/* Center KPI Readout */}
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {t.spent}
+                  </span>
+                  <span className="text-sm font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 mt-0.5 truncate max-w-[100px]">
+                    {money(totalCategorySpend, { compact: true })}
+                  </span>
+                </div>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {topCategories.map((item, idx) => (
                   <button
                     key={item.category}
                     type="button"
                     onClick={() => onDrillDown?.({ category: item.category })}
-                    className="w-full flex items-center justify-between gap-3 text-xs py-1.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left"
+                    className="w-full flex items-center justify-between gap-3 text-xs py-1.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer text-left"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
@@ -583,7 +725,10 @@ export function OverviewView({
                       </span>
                     </div>
                     <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
-                      {item.percent.toFixed(0)}% · {money(item.amount, { decimals: 0 })}
+                      <span className="text-slate-400 dark:text-slate-500">
+                        {item.percent.toFixed(0)}%
+                      </span>{' '}
+                      · {money(item.amount, { decimals: 0 })}
                     </span>
                   </button>
                 ))}
@@ -593,17 +738,19 @@ export function OverviewView({
         </div>
       </div>
 
-      {/* Bottom split: Recent Activity + Budget Pace & Upcoming Bills */}
+      {/* Bottom Split: Recent Activity + Budget Pace & Upcoming Bills */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              {t.recentTransactions}
-            </h2>
+        <div className="lg:col-span-8 rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                {t.recentTransactions}
+              </h2>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('transactions')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.viewAll}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -611,7 +758,7 @@ export function OverviewView({
           </div>
 
           {recentTransactions.length === 0 ? (
-            <div className="px-6 py-12 text-center">
+            <div className="px-6 py-14 text-center">
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 {t.noTransactions}
               </p>
@@ -621,21 +768,21 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={onAddEntry}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 rounded-xl transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {t.addFirstEntry}
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
               {recentTransactions.slice(0, 7).map((tx) => (
                 <div
                   key={tx.id}
                   onClick={() => onEditEntry(tx)}
-                  className="group flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800 transition-colors cursor-pointer"
+                  className="group flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-slate-50/90 dark:hover:bg-slate-800/35 active:bg-slate-100 dark:active:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
                     <CategoryIcon category={tx.category} size="md" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
@@ -681,7 +828,7 @@ export function OverviewView({
                           e.stopPropagation();
                           onEditEntry(tx);
                         }}
-                        className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700 cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 cursor-pointer"
                         aria-label={t.edit}
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -692,7 +839,7 @@ export function OverviewView({
                           e.stopPropagation();
                           void onDeleteEntry(tx.id);
                         }}
-                        className="p-1.5 rounded-md text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                         aria-label={t.delete}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -707,10 +854,10 @@ export function OverviewView({
 
         {/* Right Stack */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
                   {t.budgetHealthTitle}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -744,7 +891,7 @@ export function OverviewView({
                   const over = (b.percent ?? 0) > 100;
                   const warn = !over && (b.percent ?? 0) >= 80;
                   const barClass = over
-                    ? 'bg-rose-600'
+                    ? 'bg-rose-600 dark:bg-rose-500'
                     : warn
                       ? 'bg-amber-500'
                       : 'bg-teal-600 dark:bg-teal-500';
@@ -762,7 +909,7 @@ export function OverviewView({
                         <span
                           className={`text-[11px] font-mono tabular-nums shrink-0 ${
                             over
-                              ? 'text-rose-700 dark:text-rose-400 font-semibold'
+                              ? 'text-rose-600 dark:text-rose-400 font-semibold'
                               : warn
                                 ? 'text-amber-700 dark:text-amber-400 font-medium'
                                 : 'text-slate-500 dark:text-slate-400'
@@ -789,11 +936,11 @@ export function OverviewView({
             )}
           </div>
 
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-3.5">
               <div className="flex items-center gap-2 min-w-0">
                 <CalendarClock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
                   {t.upcomingBillsTitle}
                 </h2>
               </div>
@@ -811,7 +958,7 @@ export function OverviewView({
                 <span>{t.allBillsPaid}</span>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
                 {upcomingBills.slice(0, 4).map((bill) => (
                   <div
                     key={bill.id}
@@ -829,7 +976,7 @@ export function OverviewView({
                       <button
                         type="button"
                         onClick={() => void onRecordRecurring(bill.id)}
-                        className="px-2.5 py-1 text-[11px] font-medium rounded-lg text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/80 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {t.recordNow}
                       </button>

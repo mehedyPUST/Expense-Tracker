@@ -6,6 +6,7 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
 import { db } from './server/db';
+import { DEFAULT_SETTINGS } from './server/seed';
 import { verifyFirebaseIdToken, type VerifiedFirebaseUser } from './server/auth';
 import type {
   AnalyticsResponse,
@@ -15,6 +16,7 @@ import type {
   RecurringRule,
   SavingsGoal,
   ShoppingItem,
+  StoreSnapshot,
   Transaction,
   WalletBalance,
 } from './src/types';
@@ -1251,6 +1253,132 @@ async function startServer() {
   app.post('/api/data/seed', async (_req: Request, res: Response) => {
     await db.seedDemo();
     res.json({ ok: true });
+  });
+
+  // ---- Optional Per-User MongoDB Mirror (strictly keyed by verified Firebase UID) ----
+  app.get('/api/mirror/status', requireFirebaseAuth, async (req: AuthedRequest, res: Response) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const mongoConfigured = db.isMongoConfigured() && db.getBackend() === 'mongodb';
+    if (!mongoConfigured) {
+      res.json({
+        mongoConfigured: false,
+        backend: db.getBackend(),
+        synced: false,
+        updatedAt: null,
+        sizeBytes: 0,
+        counts: null,
+      });
+      return;
+    }
+    const meta = await db.getCloudBackupMeta(authUser.uid);
+    res.json({
+      mongoConfigured: true,
+      backend: db.getBackend(),
+      synced: Boolean(meta),
+      updatedAt: meta?.updatedAt ?? null,
+      sizeBytes: meta?.sizeBytes ?? 0,
+      counts: meta?.counts ?? null,
+    });
+  });
+
+  app.post('/api/mirror/sync', requireFirebaseAuth, async (req: AuthedRequest, res: Response) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    if (db.getBackend() !== 'mongodb') {
+      res.json({ configured: false, synced: false });
+      return;
+    }
+    const parsed = importSnapshotSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid snapshot payload' });
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const safeSnapshot: StoreSnapshot = {
+      transactions: parsed.data.transactions.map((t) => ({
+        id: t.id ?? makeId('tx'),
+        title: t.title,
+        amount: Math.round(t.amount * 100) / 100,
+        type: t.type,
+        category: t.type === 'transfer' ? 'Transfer' : t.category,
+        account: t.account,
+        ...(t.toAccount ? { toAccount: t.toAccount } : {}),
+        date: t.date,
+        note: t.note ?? '',
+        createdAt: t.createdAt ?? nowIso,
+        updatedAt: t.updatedAt ?? nowIso,
+      })),
+      budgets: (parsed.data.budgets ?? []).map((b) => ({
+        id: b.id ?? makeId('bdg'),
+        category: b.category,
+        limit: Math.round(b.limit * 100) / 100,
+        month: b.month,
+      })),
+      goals: (parsed.data.goals ?? []).map((g) => ({
+        id: g.id ?? makeId('gol'),
+        title: g.title,
+        targetAmount: Math.round(g.targetAmount * 100) / 100,
+        savedAmount: Math.round((g.savedAmount ?? 0) * 100) / 100,
+        deadline: g.deadline,
+        category: g.category ?? 'Savings',
+        note: g.note ?? '',
+        createdAt: g.createdAt ?? nowIso,
+      })),
+      recurring: (parsed.data.recurring ?? []).map((r) => ({
+        id: r.id ?? makeId('rec'),
+        title: r.title,
+        amount: Math.round(r.amount * 100) / 100,
+        type: r.type,
+        category: r.category,
+        account: r.account,
+        frequency: r.frequency,
+        nextDueDate: r.nextDueDate,
+        active: r.active ?? true,
+        ...(r.lastRecordedAt ? { lastRecordedAt: r.lastRecordedAt } : {}),
+      })),
+      debts: (parsed.data.debts ?? []).map((d) => {
+        const paid = Math.min(d.amount, d.paidAmount ?? 0);
+        return {
+          id: d.id ?? makeId('dbt'),
+          person: d.person,
+          direction: d.direction,
+          amount: Math.round(d.amount * 100) / 100,
+          paidAmount: Math.round(paid * 100) / 100,
+          date: d.date,
+          ...(d.dueDate ? { dueDate: d.dueDate } : {}),
+          note: d.note ?? '',
+          settled: d.settled ?? paid >= d.amount,
+          createdAt: d.createdAt ?? nowIso,
+          updatedAt: d.updatedAt ?? nowIso,
+        };
+      }),
+      shoppingList: (parsed.data.shoppingList ?? []).map((s) => ({
+        id: s.id ?? makeId('shp'),
+        name: s.name,
+        quantity: s.quantity ?? '',
+        estimatedPrice: Math.round((s.estimatedPrice ?? 0) * 100) / 100,
+        checked: s.checked ?? false,
+        createdAt: s.createdAt ?? nowIso,
+      })),
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(parsed.data.settings ?? {}),
+      },
+    };
+    const meta = await db.saveCloudBackup(
+      authUser.uid,
+      authUser.email ?? '',
+      authUser.name ?? '',
+      safeSnapshot
+    );
+    res.json({ configured: true, synced: true, updatedAt: meta.updatedAt });
   });
 
   // 404 handler for unknown API routes

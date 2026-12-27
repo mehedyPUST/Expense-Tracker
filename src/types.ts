@@ -105,7 +105,7 @@ export interface StoreSnapshot {
 
 export interface HealthStatus {
   status: 'ok';
-  storage: 'mongodb' | 'local-json';
+  storage: 'firestore' | 'mongodb' | 'local-json';
   mongoConfigured: boolean;
   counts: {
     transactions: number;

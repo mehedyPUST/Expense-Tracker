@@ -90,7 +90,7 @@ export function ShoppingView({
       {/* Quick add bar */}
       <form
         onSubmit={handleAdd}
-        className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3"
+        className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3"
       >
         <input
           type="text"
@@ -127,7 +127,7 @@ export function ShoppingView({
       </form>
 
       {/* Checklist */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
         {items.length === 0 ? (
           <div className="px-6 py-14 text-center">
             <ShoppingBag className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />

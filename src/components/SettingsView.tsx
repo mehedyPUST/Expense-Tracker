@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Database,
   Download,
@@ -54,6 +54,11 @@ export function SettingsView({
 
   const [profileName, setProfileName] = useState(settings.profileName);
   const [monthlyIncomeGoal, setMonthlyIncomeGoal] = useState(String(settings.monthlyIncomeGoal));
+
+  useEffect(() => {
+    setProfileName(settings.profileName);
+    setMonthlyIncomeGoal(String(settings.monthlyIncomeGoal));
+  }, [settings.profileName, settings.monthlyIncomeGoal]);
   const [newWallet, setNewWallet] = useState('');
   const [catTab, setCatTab] = useState<'expense' | 'income'>('expense');
   const [newCategory, setNewCategory] = useState('');
@@ -130,6 +135,32 @@ export function SettingsView({
     }
   };
 
+  const handleExportCsv = async () => {
+    const csv = await api.exportCsv();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'artho-expenses.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportJson = async () => {
+    const snap = await api.exportSnapshot();
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'artho-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const handleSeed = async () => {
     await api.seedData();
     await onDataChanged(settings.language === 'bn' ? 'ডেমো ডাটা লোড হয়েছে' : 'Sample data loaded');
@@ -146,7 +177,10 @@ export function SettingsView({
       <p className="text-sm text-slate-500 dark:text-slate-400">{t.settingsSubtitle}</p>
 
       {feedback && (
-        <div className="rounded-lg px-4 py-2.5 text-sm bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200">
+        <div
+          role="status"
+          className="rounded-lg px-4 py-2.5 text-sm bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200"
+        >
           {feedback}
         </div>
       )}
@@ -163,7 +197,7 @@ export function SettingsView({
       )}
 
       {/* Preferences */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-6">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-6">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
           {t.preferencesTitle}
         </h2>
@@ -270,7 +304,7 @@ export function SettingsView({
       </div>
 
       {/* Wallets */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-4">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {t.walletsTitle}
@@ -310,7 +344,7 @@ export function SettingsView({
                 void handleAddWallet();
               }
             }}
-            className="flex-1 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
           />
           <button
             type="button"
@@ -324,7 +358,7 @@ export function SettingsView({
       </div>
 
       {/* Custom Categories */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-4">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -382,7 +416,7 @@ export function SettingsView({
                 void handleAddCategory();
               }
             }}
-            className="flex-1 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
           />
           <button
             type="button"
@@ -396,7 +430,7 @@ export function SettingsView({
       </div>
 
       {/* Database & Backup */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-4">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-4">
         <div className="flex items-start gap-3">
           <Database className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div>
@@ -406,32 +440,42 @@ export function SettingsView({
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
               {t.storageActive}:{' '}
               <strong>
-                {health?.storage === 'mongodb' ? t.storageMongo : t.storageLocal}
+                {health?.storage === 'firestore'
+                  ? settings.language === 'bn'
+                    ? 'Firebase Firestore (প্রতিটি Google অ্যাকাউন্টের জন্য আলাদা)'
+                    : 'Firebase Firestore (Isolated per Google account)'
+                  : health?.storage === 'mongodb'
+                    ? t.storageMongo
+                    : t.storageLocal}
               </strong>
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              {t.mongoHint}
+              {health?.storage === 'firestore'
+                ? settings.language === 'bn'
+                  ? 'আপনার সব লেনদেন, বাজেট, লক্ষ্য, ধার ও ব্যাকআপ সরাসরি আপনার Google অ্যাকাউন্টের অধীনে Firebase Firestore-এ সংরক্ষিত থাকে। অন্য কেউ আপনার ডাটা দেখতে পারে না।'
+                  : 'All transactions, budgets, goals, debts, and cloud backups are saved directly in Firebase Firestore under your Google UID. No one else can access your records.'
+                : t.mongoHint}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <a
-            href="/api/export/csv"
-            download="artho-expenses.csv"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+          <button
+            type="button"
+            onClick={() => void handleExportCsv()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             {t.exportCsv}
-          </a>
-          <a
-            href="/api/export/json"
-            download="artho-backup.json"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportJson()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             {t.exportJson}
-          </a>
+          </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}

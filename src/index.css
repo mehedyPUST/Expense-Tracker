@@ -4,17 +4,32 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas-light: #f6f7f9;
+  --color-canvas-dark: #070a11;
+  --color-surface-light: #ffffff;
+  --color-surface-dark: #0d121d;
+  --color-accent: #0f766e;
+  --color-accent-dark: #14b8a6;
 }
 
 @layer base {
-  html, body {
+  html,
+  body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
   }
 
-  h1, h2, h3 {
+  html.dark body {
+    letter-spacing: 0.005em;
+  }
+
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 
@@ -24,7 +39,7 @@
   input:focus-visible,
   textarea:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.35);
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.36);
   }
 
   .dark button:focus-visible,
@@ -35,7 +50,7 @@
     box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.42);
   }
 
-  /* Subtle executive scrollbars */
+  /* Refined scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -44,37 +59,71 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.35);
+    background: rgba(148, 163, 184, 0.3);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, 0.55);
+    background: rgba(100, 116, 139, 0.5);
   }
 }
 
+/* Single-elevation hairline surfaces */
 .surface-card {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
 }
 
 .dark .surface-card {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 3px rgba(2, 6, 23, 0.32);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.035) inset,
+    0 1px 4px rgba(2, 6, 23, 0.4);
+}
+
+.surface-elevated {
+  box-shadow:
+    0 8px 24px -6px rgba(15, 23, 42, 0.08),
+    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+.dark .surface-elevated {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 14px 36px -8px rgba(0, 0, 0, 0.55);
+}
+
+.surface-hero {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(15, 118, 110, 0.065), transparent 46%),
+    radial-gradient(circle at 0% 100%, rgba(14, 165, 233, 0.035), transparent 42%);
+}
+
+.dark .surface-hero {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(20, 184, 166, 0.11), transparent 46%),
+    radial-gradient(circle at 0% 100%, rgba(56, 189, 248, 0.05), transparent 42%);
+}
+
+.auth-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 @keyframes panel-in {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.6;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(6px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -84,8 +133,8 @@
 
 @keyframes sheet-up {
   from {
-    opacity: 0.7;
-    transform: translateY(24px);
+    opacity: 0.85;
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -103,19 +152,19 @@
 }
 
 .animate-panel-in {
-  animation: panel-in 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panel-in 100ms ease-out both;
 }
 
 .animate-modal-in {
-  animation: modal-in 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modal-in 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-sheet-up {
-  animation: sheet-up 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sheet-up 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-backdrop-in {
-  animation: backdrop-in 150ms ease-out both;
+  animation: backdrop-in 100ms ease-out both;
 }
 
 .tabular-nums {
@@ -126,8 +175,18 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -136,7 +195,10 @@
 }
 
 @media print {
-  aside, header, nav, .no-print {
+  aside,
+  header,
+  nav,
+  .no-print {
     display: none !important;
   }
   main {

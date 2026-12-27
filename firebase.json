@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "database": "ai-studio-expensetracker-63bfc416-7f28-4faf-913d-d44fea5091d6",
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
   ChevronLeft,
@@ -13,9 +13,11 @@ import {
   MoreHorizontal,
   PieChart,
   Plus,
+  RefreshCw,
   Repeat,
   Search,
   Settings,
+  Shield,
   ShoppingBag,
   Sun,
   Target,
@@ -34,7 +36,7 @@ import type {
   Transaction,
   TransactionType,
 } from './types';
-import { api } from './lib/api';
+import { api, clearAllClientCaches } from './lib/api';
 import { COPY } from './lib/i18n';
 import {
   formatMonthLabel,
@@ -50,12 +52,22 @@ import { RecurringView } from './components/RecurringView';
 import { DebtsView } from './components/DebtsView';
 import { ShoppingView } from './components/ShoppingView';
 import { SettingsView } from './components/SettingsView';
+import { AdminView } from './components/AdminView';
 import { TransactionModal } from './components/TransactionModal';
 import { CommandPalette } from './components/CommandPalette';
 import { UndoToast } from './components/UndoToast';
 import { AuthGate } from './components/AuthGate';
+import { PullToRefresh } from './components/PullToRefresh';
 import {
+  countsFromSnapshot,
+  getDriveAutoBackupPref,
+  syncMyDirectoryEntry,
+  type DirectoryRole,
+} from './lib/adminDirectory';
+import {
+  getCachedDriveAccessToken,
   initGoogleAuth,
+  isVerifiedAdmin,
   signInWithGoogle,
   signOutGoogle,
   type GoogleUser,
@@ -70,9 +82,12 @@ type TabKey =
   | 'recurring'
   | 'debts'
   | 'shopping'
-  | 'settings';
+  | 'settings'
+  | 'admin';
 
-const PROFILE_AVATAR = '/src/assets/images/user_profile_avatar_1798308188760.jpg';
+import defaultProfileAvatar from './assets/images/user_profile_avatar_1798308188760.jpg';
+
+const PROFILE_AVATAR = defaultProfileAvatar;
 
 const FALLBACK_SETTINGS: AppSettings = {
   language: 'bn',
@@ -115,6 +130,7 @@ export default function App() {
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
 
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [toastState, setToastState] = useState<{
     id: number;
@@ -130,6 +146,8 @@ export default function App() {
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [accountSuspended, setAccountSuspended] = useState(false);
+  const [accountRole, setAccountRole] = useState<DirectoryRole>('user');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -219,12 +237,40 @@ export default function App() {
       setDebtTotals(loadedDebts.totals);
       setShoppingItems(loadedShopping.items);
       setRefreshToken((n) => n + 1);
+
+      // Non-blocking sync of basic non-personal metadata & aggregate record counts
+      void api
+        .exportSnapshot()
+        .then((snapshot) =>
+          syncMyDirectoryEntry(
+            countsFromSnapshot(snapshot),
+            getDriveAutoBackupPref() && Boolean(getCachedDriveAccessToken())
+          )
+        )
+        .then(({ status, role }) => {
+          setAccountRole(role);
+          setAccountSuspended(status === 'disabled' && !isVerifiedAdmin(googleUser));
+        })
+        .catch(() => {
+          // ignore background metadata sync failure
+        });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reach the server');
     } finally {
       setLoading(false);
     }
-  }, [selectedMonth, analyticsRange, effectiveBudgetMonth]);
+  }, [selectedMonth, analyticsRange, effectiveBudgetMonth, googleUser]);
+
+  const handleManualRefresh = useCallback(async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await loadAll();
+      showToast(settings.language === 'bn' ? 'ডেটা রিফ্রেশ হয়েছে।' : 'Data refreshed.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [isRefreshing, loadAll, settings.language, showToast]);
 
   const refreshCore = useCallback(async () => {
     const [loadedAnalytics, loadedTx, loadedBudgets] = await Promise.all([
@@ -269,6 +315,9 @@ export default function App() {
         setIsCheckingAuth(false);
       },
       () => {
+        clearAllClientCaches();
+        setAccountSuspended(false);
+        setAccountRole('user');
         setGoogleUser(null);
         setNeedsAuth(true);
         setIsCheckingAuth(false);
@@ -277,11 +326,22 @@ export default function App() {
     return unsubscribe;
   }, []);
 
+  const hasLoadedRef = useRef(false);
+
   useEffect(() => {
-    if (!needsAuth) {
-      void loadAll();
+    if (needsAuth) {
+      hasLoadedRef.current = false;
+      return;
     }
-  }, [needsAuth, loadAll]);
+    if (!hasLoadedRef.current) {
+      hasLoadedRef.current = true;
+      void loadAll();
+    } else {
+      void refreshCore().catch((err) => {
+        setError(err instanceof Error ? err.message : 'Unable to reach the server');
+      });
+    }
+  }, [needsAuth, loadAll, refreshCore]);
 
   const handleGoogleSignIn = useCallback(async () => {
     setIsSigningIn(true);
@@ -299,26 +359,48 @@ export default function App() {
       );
     } catch (err) {
       console.error('Google sign-in failed:', err);
-      setAuthNotice(
-        settings.language === 'bn'
-          ? 'সাইন-ইন বাতিল হয়েছে বা পপ-আপ ব্লক হয়েছে। পপ-আপ চালু করে আবার চেষ্টা করুন।'
-          : 'Sign-in was cancelled or blocked. Please allow pop-ups and try again.'
-      );
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = window.location.hostname;
+        setAuthNotice(
+          settings.language === 'bn'
+            ? `এই ডোমেইন (${host}) এখনো Firebase Authorized Domains-এ যুক্ত নেই। Firebase সেটআপ সম্পন্ন করুন বা কনসোলে ডোমেইনটি যোগ করুন।`
+            : `This domain (${host}) is not authorized for Firebase sign-in yet. Complete Firebase setup or add it under Authorized Domains in Firebase Console.`
+        );
+      } else {
+        setAuthNotice(
+          settings.language === 'bn'
+            ? 'সাইন-ইন বাতিল হয়েছে বা পপ-আপ ব্লক হয়েছে। পপ-আপ চালু করে আবার চেষ্টা করুন।'
+            : 'Sign-in was cancelled or blocked. Please allow pop-ups and try again.'
+        );
+      }
     } finally {
       setIsSigningIn(false);
     }
   }, [settings.language, showToast]);
 
   const handleGoogleSignOut = useCallback(async () => {
+    clearAllClientCaches();
     await signOutGoogle();
+    hasLoadedRef.current = false;
+    setAccountSuspended(false);
+    setAccountRole('user');
     setGoogleUser(null);
     setNeedsAuth(true);
+    setActiveTab('overview');
     setMobileNavOpen(false);
+    setModalOpen(false);
+    setEditingTx(null);
+    setCommandOpen(false);
   }, []);
 
   // Keyboard shortcuts: Ctrl/Cmd+K for Command Palette, N to quickly log an expense
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isCheckingAuth || needsAuth || accountSuspended) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((v) => !v);
@@ -340,7 +422,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, commandOpen]);
+  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, commandOpen]);
 
   const handleOpenAdd = () => {
     setEditingTx(null);
@@ -546,6 +628,10 @@ export default function App() {
     setSettings(next);
   };
 
+  const isSuper = isVerifiedAdmin(googleUser);
+  const isAdmin = isSuper || accountRole === 'admin';
+  const adminLabel = settings.language === 'bn' ? 'অ্যাডমিন প্যানেল' : 'Admin Panel';
+
   const navItems: Array<{ key: TabKey; label: string; icon: typeof Home }> = [
     { key: 'overview', label: t.navOverview, icon: Home },
     { key: 'transactions', label: t.navTransactions, icon: ListOrdered },
@@ -556,6 +642,45 @@ export default function App() {
     { key: 'shopping', label: t.navShopping, icon: ShoppingBag },
     { key: 'recurring', label: t.navRecurring, icon: Repeat },
     { key: 'settings', label: t.navSettings, icon: Settings },
+    ...(isAdmin ? [{ key: 'admin' as TabKey, label: adminLabel, icon: Shield }] : []),
+  ];
+
+  const navGroups: Array<{
+    label: string;
+    items: Array<{ key: TabKey; label: string; icon: typeof Home }>;
+  }> = [
+    {
+      label: settings.language === 'bn' ? 'প্রধান' : 'Core',
+      items: [
+        { key: 'overview', label: t.navOverview, icon: Home },
+        { key: 'transactions', label: t.navTransactions, icon: ListOrdered },
+        { key: 'analytics', label: t.navAnalytics, icon: BarChart3 },
+      ],
+    },
+    {
+      label: settings.language === 'bn' ? 'পরিকল্পনা' : 'Planning',
+      items: [
+        { key: 'budgets', label: t.navBudgets, icon: PieChart },
+        { key: 'goals', label: t.navGoals, icon: Target },
+        { key: 'recurring', label: t.navRecurring, icon: Repeat },
+      ],
+    },
+    {
+      label: settings.language === 'bn' ? 'দৈনন্দিন' : 'Everyday',
+      items: [
+        { key: 'debts', label: t.navDebts, icon: HandCoins },
+        { key: 'shopping', label: t.navShopping, icon: ShoppingBag },
+        { key: 'settings', label: t.navSettings, icon: Settings },
+      ],
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: settings.language === 'bn' ? 'ব্যবস্থাপনা' : 'Administration',
+            items: [{ key: 'admin' as TabKey, label: adminLabel, icon: Shield }],
+          },
+        ]
+      : []),
   ];
 
   const pageTitle = navItems.find((i) => i.key === activeTab)?.label ?? t.navOverview;
@@ -564,19 +689,25 @@ export default function App() {
     activeTab !== 'recurring' &&
     activeTab !== 'debts' &&
     activeTab !== 'shopping' &&
-    activeTab !== 'settings';
+    activeTab !== 'settings' &&
+    activeTab !== 'admin';
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Brand */}
-      <div className="flex items-center justify-between px-5 h-16 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div className="flex items-center justify-between px-5 h-16 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 dark:from-teal-500 dark:to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
             <Wallet className="w-4 h-4" />
           </div>
-          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-            {t.brand}
-          </span>
+          <div className="min-w-0">
+            <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none whitespace-nowrap">
+              {t.brand}
+            </span>
+            <span className="block text-[10px] font-medium text-slate-400 dark:text-slate-500 mt-1 truncate">
+              {settings.language === 'bn' ? 'ব্যক্তিগত হিসাব' : 'Personal Ledger'}
+            </span>
+          </div>
         </div>
         <button
           type="button"
@@ -588,34 +719,67 @@ export default function App() {
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Primary">
-        {navItems.map(({ key, label, icon: Icon }) => {
-          const active = activeTab === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                setActiveTab(key);
-                setMobileNavOpen(false);
-              }}
-              className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 ring-1 ring-inset ring-teal-200/70 dark:ring-teal-800/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="truncate">{label}</span>
-            </button>
-          );
-        })}
+      {/* Compact Command Trigger */}
+      <div className="px-3.5 pb-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileNavOpen(false);
+            setCommandOpen(true);
+          }}
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-2 truncate">
+            <Search className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              {settings.language === 'bn' ? 'দ্রুত খুঁজুন...' : 'Quick jump...'}
+            </span>
+          </span>
+          <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
+      {/* Grouped Navigation */}
+      <nav className="flex-1 px-3 py-2 space-y-5 overflow-y-auto" aria-label="Primary">
+        {navGroups.map((group) => (
+          <div key={group.label} className="space-y-0.5">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
+              {group.label}
+            </p>
+            {group.items.map(({ key, label, icon: Icon }) => {
+              const active = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(key);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`relative w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-teal-600/[0.09] dark:bg-teal-400/[0.11] text-teal-800 dark:text-teal-200 font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/55'
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  />
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Bottom Profile + Quick controls */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="p-3.5 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2.5 shrink-0">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() =>
@@ -623,18 +787,28 @@ export default function App() {
                 language: settings.language === 'bn' ? 'en' : 'bn',
               })
             }
-            className="flex-1 py-1.5 px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+            className="flex-1 min-w-0 py-1.5 px-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap truncate cursor-pointer"
           >
             {settings.language === 'bn' ? 'English' : 'বাংলা'}
           </button>
           <button
             type="button"
             onClick={togglePrivacy}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
             aria-label={privacyMode ? t.privacyShow : t.privacyHide}
             title={privacyMode ? t.privacyShow : t.privacyHide}
           >
             {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleManualRefresh()}
+            disabled={isRefreshing}
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
+            aria-label={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
+            title={settings.language === 'bn' ? 'রিফ্রেশ করুন' : 'Refresh'}
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
@@ -643,7 +817,7 @@ export default function App() {
                 theme: settings.theme === 'dark' ? 'light' : 'dark',
               })
             }
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
             aria-label={settings.theme === 'dark' ? t.lightMode : t.darkMode}
           >
             {settings.theme === 'dark' ? (
@@ -701,8 +875,8 @@ export default function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#090D16]">
-        <div className="w-8 h-8 rounded-full border-2 border-teal-700/20 border-t-teal-700 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F6F7F9] dark:bg-[#070A11]">
+        <div className="w-7 h-7 rounded-full border-2 border-teal-700/20 border-t-teal-700 dark:border-teal-400/20 dark:border-t-teal-400 animate-spin" />
       </div>
     );
   }
@@ -731,22 +905,59 @@ export default function App() {
     );
   }
 
+  if (accountSuspended) {
+    const bn = settings.language === 'bn';
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-[#F6F7F9] dark:bg-[#070A11] text-slate-900 dark:text-slate-100">
+        <div className="w-full max-w-md rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-rose-200/80 dark:border-rose-900/70 p-6 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+            <Shield className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+              {bn ? 'অ্যাকাউন্ট সাময়িকভাবে স্থগিত' : 'Account Suspended'}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {bn
+                ? 'আপনার অ্যাকাউন্টটি অ্যাডমিন কর্তৃক সাময়িকভাবে স্থগিত করা হয়েছে। আপনার ব্যক্তিগত ডেটা নিরাপদ আছে। পুনরায় চালু করতে অ্যাডমিনের সাথে যোগাযোগ করুন।'
+                : 'Your account has been temporarily suspended by an administrator. Your personal data remains safe. Please contact the admin to restore access.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleGoogleSignOut()}
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] px-4 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>{bn ? 'সাইন আউট করুন' : 'Sign Out'}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#F6F7F9] dark:bg-[#070A11] text-slate-900 dark:text-slate-100">
+      <PullToRefresh
+        language={settings.language}
+        disabled={modalOpen || commandOpen || mobileNavOpen}
+        onRefresh={handleManualRefresh}
+      />
+
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800/80 z-30">
+      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0B0F1A] border-r border-slate-200/75 dark:border-slate-800/80 z-30">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/45 backdrop-blur-[2px] animate-backdrop-in"
+          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/55 animate-backdrop-in"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setMobileNavOpen(false);
           }}
         >
-          <aside className="w-[264px] max-w-[82vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800/80 shadow-xl">
+          <aside className="w-[264px] max-w-[82vw] h-full bg-white dark:bg-[#0B0F1A] border-r border-slate-200/80 dark:border-slate-800/80 surface-elevated">
             {sidebarContent}
           </aside>
         </div>
@@ -754,14 +965,20 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1 lg:pl-[248px] flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 h-14 lg:h-16 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-[#F8FAFC]/90 dark:bg-[#090D16]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="lg:hidden w-7 h-7 rounded-lg bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center shrink-0">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-[#F6F7F9]/98 dark:bg-[#070A11]/98 border-b border-slate-200/70 dark:border-slate-800/70">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+            <div className="lg:hidden w-7 h-7 rounded-lg bg-gradient-to-br from-teal-600 to-teal-800 text-white flex items-center justify-center shrink-0">
               <Wallet className="w-3.5 h-3.5" />
             </div>
-            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+            <h1 className="text-[15px] sm:text-[18px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate">
               {pageTitle}
             </h1>
+            {showMonthSelector && (
+              <span className="hidden xl:inline-flex items-center text-xs text-slate-400 dark:text-slate-500 font-medium pl-1 whitespace-nowrap">
+                <span aria-hidden="true" className="mr-2">·</span>
+                {selectedMonth === 'all' ? t.allTime : formatMonthLabel(selectedMonth, settings.language)}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 no-print">
@@ -770,28 +987,27 @@ export default function App() {
               onClick={() => setCommandOpen(true)}
               aria-label={t.commandPlaceholder}
               title="Ctrl+K"
-              className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="lg:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
             >
               <Search className="w-4 h-4" />
-              <span className="hidden md:inline text-[11px] font-mono">⌘K</span>
             </button>
             <button
               type="button"
               onClick={togglePrivacy}
               aria-label={privacyMode ? t.privacyShow : t.privacyHide}
               title={privacyMode ? t.privacyShow : t.privacyHide}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
             >
               {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
             {showMonthSelector && (
-              <div className="hidden sm:flex items-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden">
+              <div className="hidden sm:flex items-center rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => stepMonth(-1)}
                   disabled={monthOptions.indexOf(selectedMonth) >= monthOptions.length - 1}
                   aria-label="Previous month"
-                  className="px-1.5 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-30 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -799,7 +1015,7 @@ export default function App() {
                   aria-label={t.monthLabel}
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="px-2 py-2 text-xs font-medium bg-transparent text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                  className="px-2 py-2 text-xs font-medium bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
                 >
                   {monthOptions.map((m) => (
                     <option key={m} value={m} className="bg-white dark:bg-slate-900">
@@ -815,7 +1031,7 @@ export default function App() {
                   onClick={() => stepMonth(1)}
                   disabled={selectedMonth === 'all' || monthOptions.indexOf(selectedMonth) <= 0}
                   aria-label="Next month"
-                  className="px-1.5 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  className="px-2 py-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-30 transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -824,7 +1040,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenAdd}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-4 text-[13px] font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{t.addEntry}</span>
@@ -834,7 +1050,7 @@ export default function App() {
                 aria-label={t.monthLabel}
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="sm:hidden min-h-[38px] max-w-[122px] px-2 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 truncate"
+                className="sm:hidden min-h-[38px] max-w-[122px] px-2 py-1.5 text-xs font-medium rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 truncate"
               >
                 {monthOptions.map((m) => (
                   <option key={m} value={m}>
@@ -847,7 +1063,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-8 max-w-[1360px] w-full mx-auto min-w-0">
+        <main className="flex-1 px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-24 lg:pb-10 max-w-[1380px] w-full mx-auto min-w-0">
 
           {error && (
             <div className="mb-5 rounded-lg px-4 py-3 text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
@@ -990,6 +1206,15 @@ export default function App() {
               }}
             />
           )}
+
+          {activeTab === 'admin' && isAdmin && googleUser && (
+            <AdminView
+              language={settings.language}
+              currentUser={googleUser}
+              isSuperAdmin={isSuper}
+              onFeedback={(msg) => showToast(msg)}
+            />
+          )}
           </div>
         </main>
       </div>
@@ -997,7 +1222,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white dark:bg-[#0B0F1A] border-t border-slate-200/80 dark:border-slate-800/80 pb-safe"
       >
         <div className="grid grid-cols-5 items-center h-14 px-1">
           <button
@@ -1067,7 +1292,8 @@ export default function App() {
               activeTab === 'recurring' ||
               activeTab === 'debts' ||
               activeTab === 'shopping' ||
-              activeTab === 'settings'
+              activeTab === 'settings' ||
+              activeTab === 'admin'
                 ? 'text-teal-700 dark:text-teal-400'
                 : 'text-slate-500 dark:text-slate-400'
             }`}

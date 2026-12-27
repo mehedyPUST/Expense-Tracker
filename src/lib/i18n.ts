@@ -173,7 +173,7 @@ export const COPY = {
     noRecurringSub: 'মাসিক ভাড়া বা বেতন যুক্ত করে সময় বাঁচান।',
 
     settingsTitle: 'সেটিংস ও ডাটাবেস',
-    settingsSubtitle: 'ভাষা, মুদ্রা, থিম, অ্যাকাউন্ট এবং MongoDB ব্যাকআপ পরিচালনা করুন',
+    settingsSubtitle: 'ভাষা, মুদ্রা, থিম, অ্যাকাউন্ট এবং Firebase Firestore ক্লাউড ব্যাকআপ পরিচালনা করুন',
     preferencesTitle: 'পছন্দসমূহ',
     languageLabel: 'ভাষা (Language)',
     currencyLabel: 'মুদ্রা (Currency)',
@@ -447,7 +447,7 @@ export const COPY = {
     noRecurringSub: 'Add recurring bills or salary to log them faster every month.',
 
     settingsTitle: 'Settings & Database',
-    settingsSubtitle: 'Configure language, currency, appearance, accounts, and MongoDB backups',
+    settingsSubtitle: 'Configure language, currency, appearance, accounts, and Firebase Firestore cloud backups',
     preferencesTitle: 'Preferences',
     languageLabel: 'Language',
     currencyLabel: 'Currency',

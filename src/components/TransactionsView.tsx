@@ -97,7 +97,9 @@ export function TransactionsView({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    const timer = window.setTimeout(async () => {
+    const delay = search.trim() ? 120 : 0;
+
+    const run = async () => {
       try {
         const res = await api.listTransactions({
           search,
@@ -119,7 +121,18 @@ export function TransactionsView({
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 120);
+    };
+
+    if (delay === 0) {
+      void run();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = window.setTimeout(() => {
+      void run();
+    }, delay);
 
     return () => {
       cancelled = true;
@@ -256,7 +269,7 @@ export function TransactionsView({
   return (
     <div className="space-y-4">
       {/* Compact Search + Collapsible Filter Toolbar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-4 space-y-3">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -523,7 +536,7 @@ export function TransactionsView({
       )}
 
       {/* Ledger */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -551,7 +564,7 @@ export function TransactionsView({
           <div>
             {groupedByDate.map((group) => (
               <div key={group.date}>
-                <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 bg-slate-50/90 dark:bg-slate-950/60 border-y border-slate-100 dark:border-slate-800 first:border-t-0">
+                <div className="sticky top-14 lg:top-16 z-10 flex items-center justify-between px-4 sm:px-6 py-2.5 bg-slate-50 dark:bg-[#0A0E17] border-y border-slate-100 dark:border-slate-800/80 first:border-t-0">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {group.label}
                   </span>

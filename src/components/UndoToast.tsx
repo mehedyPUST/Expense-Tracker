@@ -37,7 +37,7 @@ export function UndoToast({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:min-w-[300px] sm:max-w-sm z-50 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-[0_12px_32px_rgba(15,23,42,0.22)] border border-slate-800 dark:border-slate-200 overflow-hidden no-print"
+      className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:min-w-[300px] sm:max-w-sm z-50 rounded-xl bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-950 surface-elevated border border-slate-800 dark:border-slate-200 overflow-hidden no-print animate-panel-in"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <span className="text-sm font-medium truncate">{message}</span>

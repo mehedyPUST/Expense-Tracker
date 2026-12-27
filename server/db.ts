@@ -81,6 +81,7 @@ class DatabaseRepository {
 
     if (mongoUri) {
       try {
+        mongoose.set('bufferCommands', false);
         await mongoose.connect(mongoUri, {
           serverSelectionTimeoutMS: 5000,
         });

@@ -18,7 +18,7 @@ export function GoogleSignInButton({
       disabled={disabled}
       className={`${
         fullWidth ? 'w-full' : ''
-      } inline-flex items-center justify-center gap-3 h-11 px-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[#1F1F1F] dark:text-slate-100 text-sm font-medium shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
+      } inline-flex items-center justify-center gap-3 h-11 px-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[#1F1F1F] dark:text-slate-100 text-sm font-medium shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.99] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
     >
       <svg
         version="1.1"

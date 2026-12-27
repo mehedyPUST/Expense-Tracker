@@ -175,7 +175,7 @@ export function CashFlowSankey({
   const baseTotal = Math.max(flow.totalIncome, flow.totalExpense, 1);
 
   return (
-    <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
+    <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">

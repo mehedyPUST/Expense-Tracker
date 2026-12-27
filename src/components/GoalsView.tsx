@@ -86,7 +86,7 @@ export function GoalsView({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4 animate-panel-in"
+          className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-4 animate-panel-in"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -187,19 +187,19 @@ export function GoalsView({
 
       {goals.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.goalSaved}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
               {money(totalSaved, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.goalTarget}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {money(totalTarget, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.percent}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {totalTarget > 0 ? ((totalSaved / totalTarget) * 100).toFixed(1) : '0.0'}%
@@ -209,7 +209,7 @@ export function GoalsView({
       )}
 
       {goals.length === 0 ? (
-        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 px-6 py-16 text-center">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noGoals}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noGoalsSub}</p>
         </div>
@@ -234,7 +234,7 @@ export function GoalsView({
             return (
               <div
                 key={goal.id}
-                className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col gap-4"
+                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 flex flex-col gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -259,8 +259,8 @@ export function GoalsView({
                           strokeDashoffset={dashOffset}
                           className={
                             complete
-                              ? 'stroke-emerald-600 transition-all duration-500'
-                              : 'stroke-teal-600 dark:stroke-teal-400 transition-all duration-500'
+                              ? 'stroke-emerald-600'
+                              : 'stroke-teal-600 dark:stroke-teal-400'
                           }
                         />
                       </svg>

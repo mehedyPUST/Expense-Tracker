@@ -63,7 +63,7 @@ export function BudgetsView({
       {/* Add/update budget bar */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col md:flex-row md:items-end gap-4"
+        className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 flex flex-col md:flex-row md:items-end gap-4"
       >
         <div className="flex-1">
           <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
@@ -110,19 +110,19 @@ export function BudgetsView({
       {/* Summary line */}
       {budgets.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.budgetLimit}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {money(totalLimit)}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.spent}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {money(totalSpent)}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {totalRemaining >= 0 ? t.remaining : t.exceededBy} · {daysRemaining} {t.daysLeft}
             </p>
@@ -141,7 +141,7 @@ export function BudgetsView({
 
       {/* Budget Cards */}
       {budgets.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-16 text-center">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noBudgets}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noBudgetsSub}</p>
         </div>
@@ -166,7 +166,7 @@ export function BudgetsView({
             return (
               <div
                 key={b.id}
-                className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-3"
+                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>

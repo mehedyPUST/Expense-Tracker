@@ -154,19 +154,19 @@ export function DebtsView({
 
           {/* Totals strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
               <p className="text-xs text-slate-500 dark:text-slate-400">{t.lentLabel}</p>
               <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                 {money(totals.totalLent)}
               </p>
             </div>
-            <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
               <p className="text-xs text-slate-500 dark:text-slate-400">{t.borrowedLabel}</p>
               <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400">
                 {money(totals.totalBorrowed)}
               </p>
             </div>
-            <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
               <p className="text-xs text-slate-500 dark:text-slate-400">{t.netDebtLabel}</p>
               <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                 {money(totals.net, true)}
@@ -177,7 +177,7 @@ export function DebtsView({
           {showForm && (
             <form
               onSubmit={handleCreate}
-              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4"
+              className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-4"
             >
               <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
                 <button
@@ -272,7 +272,7 @@ export function DebtsView({
           )}
 
           {debts.length === 0 ? (
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-16 text-center">
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 px-6 py-16 text-center">
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noDebts}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noDebtsSub}</p>
             </div>
@@ -286,7 +286,7 @@ export function DebtsView({
                 return (
                   <div
                     key={debt.id}
-                    className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-3.5"
+                    className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-3.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -382,7 +382,7 @@ export function DebtsView({
         </>
       ) : subTab === 'split' ? (
         /* Equal Bill Splitter */
-        <div className="max-w-xl rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 space-y-5">
+        <div className="max-w-xl rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.splitTitle}
@@ -469,7 +469,7 @@ export function DebtsView({
         </div>
       ) : (
         /* Zakat Calculator Tab */
-        <div className="max-w-2xl rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 space-y-5">
+        <div className="max-w-2xl rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.zakatTitle}

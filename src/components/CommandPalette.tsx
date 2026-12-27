@@ -213,7 +213,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-4 bg-slate-950/45 backdrop-blur-[2px] animate-backdrop-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-4 bg-slate-950/55 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -221,8 +221,8 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Command palette"
     >
-      <div className="w-full max-w-lg rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden animate-modal-in">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div className="w-full max-w-lg rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 overflow-hidden animate-modal-in">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800/80">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
           <input
             type="text"

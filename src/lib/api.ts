@@ -1,268 +1,220 @@
 import type {
-  AnalyticsResponse,
   AppSettings,
-  Budget,
   DebtEntry,
-  HealthStatus,
   RecurringRule,
   SavingsGoal,
   ShoppingItem,
   StoreSnapshot,
   Transaction,
-  TransactionType,
 } from '../types';
+import type { TransactionFilterParams } from './analytics';
+import {
+  resetAutoSyncState,
+  scheduleTripleSync,
+} from './adminDirectory';
+import {
+  clearFirestoreCache,
+  firestoreStore,
+  type CloudBackupCounts,
+  type CloudBackupMeta,
+} from './firestoreStore';
 
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
-    try {
-      const body = (await res.json()) as { error?: string };
-      if (body.error) message = body.error;
-    } catch {
-      // ignore json parse error
-    }
-    throw new Error(message);
-  }
-  return (await res.json()) as T;
+export type { CloudBackupCounts, CloudBackupMeta, TransactionFilterParams };
+
+export function clearAllClientCaches(): void {
+  resetAutoSyncState();
+  clearFirestoreCache();
 }
 
-export interface TransactionFilterParams {
-  search?: string;
-  type?: 'all' | TransactionType;
-  category?: string;
-  account?: string;
-  month?: string;
-  from?: string;
-  to?: string;
-  sort?: string;
-}
+export { clearFirestoreCache };
 
-export interface CloudBackupCounts {
-  transactions: number;
-  budgets: number;
-  goals: number;
-  recurring: number;
-  debts: number;
-  shoppingList: number;
-}
-
-export interface CloudBackupMeta {
-  ownerUid: string;
-  ownerEmail: string;
-  ownerName: string;
-  updatedAt: string;
-  sizeBytes: number;
-  counts: CloudBackupCounts;
+function triggerSync() {
+  scheduleTripleSync(() => firestoreStore.exportSnapshot());
 }
 
 export const api = {
-  health: () => requestJson<HealthStatus>('/api/health'),
+  health: () => firestoreStore.health(),
 
-  listTransactions: (params: TransactionFilterParams = {}) => {
-    const qs = new URLSearchParams();
-    Object.entries(params).forEach(([k, v]) => {
-      if (v && v !== 'all') qs.set(k, v);
-    });
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return requestJson<{
-      items: Transaction[];
-      totals: { count: number; income: number; expense: number; net: number };
-    }>(`/api/transactions${suffix}`);
+  listTransactions: (params: TransactionFilterParams = {}) =>
+    firestoreStore.listTransactions(params),
+
+  createTransaction: async (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const res = await firestoreStore.createTransaction(data);
+    triggerSync();
+    return res;
   },
 
-  createTransaction: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) =>
-    requestJson<Transaction>('/api/transactions', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  updateTransaction: async (
+    id: string,
+    data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>>
+  ) => {
+    const res = await firestoreStore.updateTransaction(id, data);
+    triggerSync();
+    return res;
+  },
 
-  updateTransaction: (id: string, data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>>) =>
-    requestJson<Transaction>(`/api/transactions/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    }),
-
-  deleteTransaction: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/transactions/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteTransaction: async (id: string) => {
+    const res = await firestoreStore.deleteTransaction(id);
+    triggerSync();
+    return res;
+  },
 
   getAnalytics: (month: string, months: 6 | 12 = 6) =>
-    requestJson<AnalyticsResponse>(
-      `/api/analytics?month=${encodeURIComponent(month)}&months=${months}`
-    ),
+    firestoreStore.getAnalytics(month, months),
 
-  listBudgets: (month: string) =>
-    requestJson<{ month: string; items: Budget[]; daysRemaining: number }>(
-      `/api/budgets?month=${encodeURIComponent(month)}`
-    ),
+  listBudgets: (month: string) => firestoreStore.listBudgets(month),
 
-  upsertBudget: (data: { category: string; limit: number; month: string }) =>
-    requestJson<Budget>('/api/budgets', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  upsertBudget: async (data: { category: string; limit: number; month: string }) => {
+    const res = await firestoreStore.upsertBudget(data);
+    triggerSync();
+    return res;
+  },
 
-  deleteBudget: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/budgets/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteBudget: async (id: string) => {
+    const res = await firestoreStore.deleteBudget(id);
+    triggerSync();
+    return res;
+  },
 
-  listGoals: () => requestJson<{ items: SavingsGoal[] }>('/api/goals'),
+  listGoals: () => firestoreStore.listGoals(),
 
-  createGoal: (data: Omit<SavingsGoal, 'id' | 'createdAt'>) =>
-    requestJson<SavingsGoal>('/api/goals', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  createGoal: async (data: Omit<SavingsGoal, 'id' | 'createdAt'>) => {
+    const res = await firestoreStore.createGoal(data);
+    triggerSync();
+    return res;
+  },
 
-  updateGoal: (
+  updateGoal: async (
     id: string,
     data: Partial<Omit<SavingsGoal, 'id' | 'createdAt'>> & { contributeAmount?: number }
-  ) =>
-    requestJson<SavingsGoal>(`/api/goals/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    }),
+  ) => {
+    const res = await firestoreStore.updateGoal(id, data);
+    triggerSync();
+    return res;
+  },
 
-  deleteGoal: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/goals/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteGoal: async (id: string) => {
+    const res = await firestoreStore.deleteGoal(id);
+    triggerSync();
+    return res;
+  },
 
-  listRecurring: () => requestJson<{ items: RecurringRule[] }>('/api/recurring'),
+  listRecurring: () => firestoreStore.listRecurring(),
 
-  createRecurring: (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) =>
-    requestJson<RecurringRule>('/api/recurring', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  createRecurring: async (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => {
+    const res = await firestoreStore.createRecurring(data);
+    triggerSync();
+    return res;
+  },
 
-  updateRecurring: (id: string, data: Partial<Omit<RecurringRule, 'id'>>) =>
-    requestJson<RecurringRule>(`/api/recurring/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    }),
+  updateRecurring: async (id: string, data: Partial<Omit<RecurringRule, 'id'>>) => {
+    const res = await firestoreStore.updateRecurring(id, data);
+    triggerSync();
+    return res;
+  },
 
-  recordRecurring: (id: string) =>
-    requestJson<{ transaction: Transaction; recurring: RecurringRule }>(
-      `/api/recurring/${encodeURIComponent(id)}/record`,
-      { method: 'POST' }
-    ),
+  recordRecurring: async (id: string) => {
+    const res = await firestoreStore.recordRecurring(id);
+    triggerSync();
+    return res;
+  },
 
-  deleteRecurring: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/recurring/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteRecurring: async (id: string) => {
+    const res = await firestoreStore.deleteRecurring(id);
+    triggerSync();
+    return res;
+  },
 
-  listDebts: () =>
-    requestJson<{
-      items: DebtEntry[];
-      totals: { totalLent: number; totalBorrowed: number; net: number };
-    }>('/api/debts'),
+  listDebts: () => firestoreStore.listDebts(),
 
-  createDebt: (data: Omit<DebtEntry, 'id' | 'settled' | 'createdAt' | 'updatedAt'>) =>
-    requestJson<DebtEntry>('/api/debts', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  createDebt: async (data: Omit<DebtEntry, 'id' | 'settled' | 'createdAt' | 'updatedAt'>) => {
+    const res = await firestoreStore.createDebt(data);
+    triggerSync();
+    return res;
+  },
 
-  payDebt: (id: string, amount: number) =>
-    requestJson<DebtEntry>(`/api/debts/${encodeURIComponent(id)}/pay`, {
-      method: 'POST',
-      body: JSON.stringify({ amount }),
-    }),
+  payDebt: async (id: string, amount: number) => {
+    const res = await firestoreStore.payDebt(id, amount);
+    triggerSync();
+    return res;
+  },
 
-  deleteDebt: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/debts/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteDebt: async (id: string) => {
+    const res = await firestoreStore.deleteDebt(id);
+    triggerSync();
+    return res;
+  },
 
-  listShopping: () =>
-    requestJson<{
-      items: ShoppingItem[];
-      totals: { totalEstimated: number; checkedEstimated: number; count: number };
-    }>('/api/shopping'),
+  listShopping: () => firestoreStore.listShopping(),
 
-  createShoppingItem: (data: { name: string; quantity?: string; estimatedPrice?: number }) =>
-    requestJson<ShoppingItem>('/api/shopping', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  createShoppingItem: async (data: { name: string; quantity?: string; estimatedPrice?: number }) => {
+    const res = await firestoreStore.createShoppingItem(data);
+    triggerSync();
+    return res;
+  },
 
-  updateShoppingItem: (
+  updateShoppingItem: async (
     id: string,
     patch: Partial<Omit<ShoppingItem, 'id' | 'createdAt'>>
-  ) =>
-    requestJson<ShoppingItem>(`/api/shopping/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    }),
+  ) => {
+    const res = await firestoreStore.updateShoppingItem(id, patch);
+    triggerSync();
+    return res;
+  },
 
-  checkoutShopping: (data: {
+  checkoutShopping: async (data: {
     account: string;
     category: string;
     totalAmount: number;
     title: string;
     date: string;
-  }) =>
-    requestJson<{ transaction: Transaction; removedCount: number }>('/api/shopping/checkout', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+  }) => {
+    const res = await firestoreStore.checkoutShopping(data);
+    triggerSync();
+    return res;
+  },
 
-  deleteShoppingItem: (id: string) =>
-    requestJson<{ ok: boolean }>(`/api/shopping/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+  deleteShoppingItem: async (id: string) => {
+    const res = await firestoreStore.deleteShoppingItem(id);
+    triggerSync();
+    return res;
+  },
 
-  getSettings: () => requestJson<AppSettings>('/api/settings'),
+  getSettings: () => firestoreStore.getSettings(),
 
-  updateSettings: (patch: Partial<AppSettings>) =>
-    requestJson<AppSettings>('/api/settings', {
-      method: 'PUT',
-      body: JSON.stringify(patch),
-    }),
+  updateSettings: async (patch: Partial<AppSettings>) => {
+    const res = await firestoreStore.updateSettings(patch);
+    triggerSync();
+    return res;
+  },
 
-  exportSnapshot: () => requestJson<StoreSnapshot>('/api/export/json'),
+  exportSnapshot: () => firestoreStore.exportSnapshot(),
 
-  importSnapshot: (snapshot: Partial<StoreSnapshot>) =>
-    requestJson<{ ok: boolean; importedTransactions: number }>('/api/import/json', {
-      method: 'POST',
-      body: JSON.stringify(snapshot),
-    }),
+  exportCsv: () => firestoreStore.exportCsv(),
 
-  getCloudBackup: (idToken: string) =>
-    requestJson<{ exists: boolean; meta: CloudBackupMeta | null }>('/api/cloud-backup', {
-      headers: { Authorization: `Bearer ${idToken}` },
-    }),
+  importSnapshot: async (snapshot: Partial<StoreSnapshot>) => {
+    const res = await firestoreStore.importSnapshot(snapshot);
+    triggerSync();
+    return res;
+  },
 
-  saveCloudBackup: (idToken: string) =>
-    requestJson<{ meta: CloudBackupMeta }>('/api/cloud-backup', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${idToken}` },
-    }),
+  getCloudBackup: (_idToken?: string) => firestoreStore.getCloudBackup(),
 
-  restoreCloudBackup: (idToken: string) =>
-    requestJson<{ ok: boolean; importedTransactions: number }>('/api/cloud-backup/restore', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${idToken}` },
-    }),
+  saveCloudBackup: (_idToken?: string) => firestoreStore.saveCloudBackup(),
 
-  deleteCloudBackup: (idToken: string) =>
-    requestJson<{ ok: boolean }>('/api/cloud-backup', {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${idToken}` },
-    }),
+  restoreCloudBackup: (_idToken?: string) => firestoreStore.restoreCloudBackup(),
 
-  clearData: () => requestJson<{ ok: boolean }>('/api/data/clear', { method: 'POST' }),
+  deleteCloudBackup: (_idToken?: string) => firestoreStore.deleteCloudBackup(),
 
-  seedData: () => requestJson<{ ok: boolean }>('/api/data/seed', { method: 'POST' }),
+  clearData: async () => {
+    const res = await firestoreStore.clearData();
+    triggerSync();
+    return res;
+  },
+
+  seedData: async () => {
+    const res = await firestoreStore.seedData();
+    triggerSync();
+    return res;
+  },
 };

@@ -52,14 +52,14 @@ export function AnalyticsView({
 }: AnalyticsViewProps) {
   const t = COPY[settings.language];
   const isDark = settings.theme === 'dark';
-  const gridColor = isDark ? '#1E293B' : '#E2E8F0';
+  const gridColor = isDark ? '#1A2233' : '#EEF2F6';
   const tickColor = isDark ? '#94A3B8' : '#64748B';
   const tooltipStyle = {
-    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+    backgroundColor: isDark ? '#111827' : '#FFFFFF',
     borderColor: isDark ? '#334155' : '#E2E8F0',
     borderRadius: '12px',
     fontSize: '12px',
-    boxShadow: isDark ? '0 10px 28px rgba(2,6,23,0.45)' : '0 8px 24px rgba(15,23,42,0.08)',
+    boxShadow: isDark ? '0 12px 32px rgba(0,0,0,0.5)' : '0 8px 24px rgba(15,23,42,0.08)',
     color: isDark ? '#F1F5F9' : '#0F172A',
   };
 
@@ -243,7 +243,7 @@ export function AnalyticsView({
       </div>
 
       {/* Interactive Daily Spending Heatmap Calendar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -289,7 +289,7 @@ export function AnalyticsView({
                 onClick={() =>
                   setSelectedDay((prev) => (prev === cell.date ? null : cell.date))
                 }
-                className={`h-11 sm:h-14 rounded-lg border p-1 sm:p-1.5 flex flex-col items-start justify-between transition-all cursor-pointer text-left ${levelClasses(
+                className={`h-11 sm:h-14 rounded-lg border p-1 sm:p-1.5 flex flex-col items-start justify-between transition-colors cursor-pointer text-left ${levelClasses(
                   cell.level
                 )} ${
                   isSelected
@@ -387,7 +387,7 @@ export function AnalyticsView({
       />
 
       {/* Monthly Bar Chart */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4 sm:mb-5">
           {t.monthlyComparison}
         </h2>
@@ -422,9 +422,9 @@ export function AnalyticsView({
                   name === 'income' ? t.income : name === 'expense' ? t.expense : t.net,
                 ]}
               />
-              <Bar dataKey="income" fill="#0F766E" radius={[4, 4, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="expense" fill="#DC2626" radius={[4, 4, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="savings" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="income" fill={isDark ? '#14B8A6' : '#0F766E'} radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+              <Bar dataKey="expense" fill="#E11D48" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+              <Bar dataKey="savings" fill="#3B82F6" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -445,7 +445,7 @@ export function AnalyticsView({
       </div>
 
       {/* Cumulative daily curve */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4 sm:mb-5">
           {t.dailyCumulative}
         </h2>
@@ -489,6 +489,7 @@ export function AnalyticsView({
                 stroke="#0F766E"
                 strokeWidth={2}
                 fill="url(#cumExpenseGrad)"
+                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -497,7 +498,7 @@ export function AnalyticsView({
 
       {/* Weekday Pattern & Top Spending Items */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.weekdayTitle}
@@ -529,13 +530,13 @@ export function AnalyticsView({
                   contentStyle={tooltipStyle}
                   formatter={(value: unknown) => [money(Number(value ?? 0)), t.expense]}
                 />
-                <Bar dataKey="amount" fill="#0F766E" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="amount" fill="#0F766E" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.topPayeesTitle}
@@ -578,7 +579,7 @@ export function AnalyticsView({
 
       {/* Ranking tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.categoryRanking}
@@ -635,7 +636,7 @@ export function AnalyticsView({
           )}
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.walletSummary}

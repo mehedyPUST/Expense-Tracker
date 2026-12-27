@@ -8,6 +8,50 @@ const CURRENCY_META: Record<CurrencyCode, { symbol: string; locale: string }> = 
   INR: { symbol: '₹', locale: 'en-IN' },
 };
 
+const CURRENT_YEAR = new Date().getFullYear();
+const NUMBER_FORMAT_CACHE = new Map<string, Intl.NumberFormat>();
+const SHORT_DATE_FORMAT_CACHE = new Map<string, Intl.DateTimeFormat>();
+const MONTH_LABEL_FORMAT_CACHE = new Map<string, Intl.DateTimeFormat>();
+
+function getNumberFormatter(locale: string, decimals: number): Intl.NumberFormat {
+  const key = `${locale}:${decimals}`;
+  let formatter = NUMBER_FORMAT_CACHE.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    NUMBER_FORMAT_CACHE.set(key, formatter);
+  }
+  return formatter;
+}
+
+function getShortDateFormatter(lang: Language, includeYear: boolean): Intl.DateTimeFormat {
+  const key = `${lang}:${includeYear ? 1 : 0}`;
+  let formatter = SHORT_DATE_FORMAT_CACHE.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
+      day: 'numeric',
+      month: 'short',
+      year: includeYear ? 'numeric' : undefined,
+    });
+    SHORT_DATE_FORMAT_CACHE.set(key, formatter);
+  }
+  return formatter;
+}
+
+function getMonthLabelFormatter(lang: Language): Intl.DateTimeFormat {
+  let formatter = MONTH_LABEL_FORMAT_CACHE.get(lang);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+    MONTH_LABEL_FORMAT_CACHE.set(lang, formatter);
+  }
+  return formatter;
+}
+
 export function getCurrencySymbol(currency: CurrencyCode): string {
   return CURRENCY_META[currency]?.symbol ?? '৳';
 }
@@ -29,10 +73,7 @@ export function formatMoney(
   }
 
   const decimals = options?.decimals ?? (abs % 1 === 0 ? 0 : 2);
-  const formatted = new Intl.NumberFormat(meta.locale, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(abs);
+  const formatted = getNumberFormatter(meta.locale, decimals).format(abs);
   return `${sign}${meta.symbol}${formatted}`;
 }
 
@@ -40,11 +81,7 @@ export function formatShortDate(dateStr: string, lang: Language): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  return new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: y !== new Date().getFullYear() ? 'numeric' : undefined,
-  }).format(dt);
+  return getShortDateFormatter(lang, y !== CURRENT_YEAR).format(dt);
 }
 
 export function formatMonthLabel(monthStr: string, lang: Language): string {
@@ -52,10 +89,7 @@ export function formatMonthLabel(monthStr: string, lang: Language): string {
   if (!/^\d{4}-\d{2}$/.test(monthStr)) return monthStr;
   const [y, m] = monthStr.split('-').map(Number);
   const dt = new Date(y, m - 1, 1);
-  return new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(dt);
+  return getMonthLabelFormatter(lang).format(dt);
 }
 
 export function getCurrentMonth(): string {
