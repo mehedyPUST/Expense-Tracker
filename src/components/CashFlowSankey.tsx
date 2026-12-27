@@ -175,7 +175,7 @@ export function CashFlowSankey({
   const baseTotal = Math.max(flow.totalIncome, flow.totalExpense, 1);
 
   return (
-    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 min-w-0">
+    <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-6 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -324,7 +324,7 @@ export function CashFlowSankey({
       {/* Mobile clean stacked flow summary */}
       <div className="sm:hidden space-y-4">
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400">
+          <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
             {t.income}
           </p>
           {flow.leftNodes.map((n) => (
@@ -344,8 +344,8 @@ export function CashFlowSankey({
             </div>
           ))}
         </div>
-        <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-400">
+        <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+          <p className="text-xs font-semibold text-rose-700 dark:text-rose-400">
             {t.expense} & {settings.language === 'bn' ? 'সঞ্চয়' : 'Savings'}
           </p>
           {flow.rightNodes.map((n) => (

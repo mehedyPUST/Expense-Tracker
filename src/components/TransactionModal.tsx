@@ -249,7 +249,6 @@ export function TransactionModal({
     setSubmitting(true);
     try {
       await onDelete(editing.id);
-      await onSaved();
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete entry');
@@ -285,7 +284,7 @@ export function TransactionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -293,12 +292,12 @@ export function TransactionModal({
       aria-modal="true"
       aria-labelledby="tx-modal-title"
     >
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden pb-safe">
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
         <div
           className="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
           aria-hidden="true"
         />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-slate-800/80">
           <h2
             id="tx-modal-title"
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
@@ -368,7 +367,7 @@ export function TransactionModal({
                     key={tpl.titleEn}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:border-teal-300 dark:hover:border-teal-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:border-teal-300 dark:hover:border-teal-700 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {settings.language === 'bn' ? tpl.titleBn : tpl.titleEn} ·{' '}
                     <span className="font-mono tabular-nums">
@@ -408,7 +407,7 @@ export function TransactionModal({
                 value={amountExpr}
                 onChange={(e) => setAmountExpr(e.target.value)}
                 placeholder="0  (e.g. 120+80)"
-                className="w-full pl-10 pr-4 py-3 text-2xl font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none transition-colors"
+                className="w-full pl-10 pr-4 py-3 text-2xl font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:shadow-none transition-colors"
               />
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
@@ -417,7 +416,7 @@ export function TransactionModal({
                   key={val}
                   type="button"
                   onClick={() => handleQuickAdd(val)}
-                  className="min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   +{symbol}
                   {val.toLocaleString()}
@@ -577,7 +576,7 @@ export function TransactionModal({
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
             {editing ? (
               <div className="flex items-center gap-1">
                 <button

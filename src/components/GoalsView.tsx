@@ -86,7 +86,7 @@ export function GoalsView({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4"
+          className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4 animate-panel-in"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -187,19 +187,19 @@ export function GoalsView({
 
       {goals.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.goalSaved}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
               {money(totalSaved, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.goalTarget}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {money(totalTarget, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.percent}</p>
             <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {totalTarget > 0 ? ((totalSaved / totalTarget) * 100).toFixed(1) : '0.0'}%
@@ -209,7 +209,7 @@ export function GoalsView({
       )}
 
       {goals.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-16 text-center">
+        <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noGoals}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noGoalsSub}</p>
         </div>
@@ -219,6 +219,14 @@ export function GoalsView({
             const pctRaw = goal.targetAmount > 0 ? (goal.savedAmount / goal.targetAmount) * 100 : 0;
             const pct = Math.min(100, pctRaw);
             const complete = goal.savedAmount >= goal.targetAmount;
+            const remaining = Math.max(0, goal.targetAmount - goal.savedAmount);
+            const monthsLeft = Math.max(
+              1,
+              Math.ceil(
+                (new Date(goal.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24 * 30.44)
+              )
+            );
+            const monthlyNeeded = !complete && remaining > 0 ? remaining / monthsLeft : 0;
             const radius = 23;
             const circumference = 2 * Math.PI * radius;
             const dashOffset = circumference - (pct / 100) * circumference;
@@ -226,7 +234,7 @@ export function GoalsView({
             return (
               <div
                 key={goal.id}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col gap-4"
+                className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -285,26 +293,50 @@ export function GoalsView({
                   <p className="text-xs text-slate-600 dark:text-slate-400">{goal.note}</p>
                 )}
 
-                <div>
-                  <div className="flex items-baseline justify-between text-xs font-mono tabular-nums mb-1.5">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                  <div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.goalSaved}</p>
+                    <p className="mt-0.5 text-sm font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                       {money(goal.savedAmount, { decimals: 0 })}
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400">
-                      {t.goalTarget}: {money(goal.targetAmount, { decimals: 0 })}
-                    </span>
+                    </p>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        complete ? 'bg-emerald-600' : 'bg-teal-600 dark:bg-teal-500'
+                  <div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.goalTarget}</p>
+                    <p className="mt-0.5 text-sm font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                      {money(goal.targetAmount, { decimals: 0 })}
+                    </p>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {complete
+                        ? settings.language === 'bn'
+                          ? 'অবস্থা'
+                          : 'Status'
+                        : settings.language === 'bn'
+                          ? 'বাকি আছে'
+                          : 'Remaining'}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-sm font-mono tabular-nums font-medium ${
+                        complete
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-slate-700 dark:text-slate-300'
                       }`}
-                      style={{ width: `${pct}%` }}
-                    />
+                    >
+                      {complete ? t.goalComplete : money(remaining, { decimals: 0 })}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                {!complete && monthlyNeeded > 0 && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                    {settings.language === 'bn'
+                      ? `লক্ষ্য পূরণে মাসে প্রয়োজন ≈ ${money(monthlyNeeded, { decimals: 0 })}`
+                      : `Target pace ≈ ${money(monthlyNeeded, { decimals: 0 })} / month`}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                   <input
                     type="number"
                     min="1"

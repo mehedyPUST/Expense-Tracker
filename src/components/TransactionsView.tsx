@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Download, Pencil, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Download,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType } from '../types';
 import { api } from '../lib/api';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
@@ -58,6 +68,7 @@ export function TransactionsView({
   const [preset, setPreset] = useState<'month' | '7d' | '30d' | 'all' | 'custom'>('month');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [deletingBulk, setDeletingBulk] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     setCategory(initialCategory);
@@ -131,16 +142,48 @@ export function TransactionsView({
     }
   };
 
-  const hasFilters = Boolean(
-    search ||
-      type !== 'all' ||
-      category !== 'all' ||
-      account !== 'all' ||
-      from ||
-      to ||
-      preset !== 'month' ||
-      sort !== 'date_desc'
-  );
+  const activeFilterCount =
+    (type !== 'all' ? 1 : 0) +
+    (category !== 'all' ? 1 : 0) +
+    (account !== 'all' ? 1 : 0) +
+    (from || to || preset !== 'month' ? 1 : 0) +
+    (sort !== 'date_desc' ? 1 : 0);
+
+  const hasFilters = Boolean(search || activeFilterCount > 0);
+
+  const activeFilterSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (type !== 'all') {
+      parts.push(
+        type === 'expense' ? t.filterExpense : type === 'income' ? t.filterIncome : t.transfer
+      );
+    }
+    if (category !== 'all') {
+      parts.push(translateCategory(category, settings.language));
+    }
+    if (account !== 'all') {
+      parts.push(translateAccount(account, settings.language));
+    }
+    if (preset === '7d') {
+      parts.push(settings.language === 'bn' ? 'গত ৭ দিন' : 'Last 7 days');
+    } else if (preset === '30d') {
+      parts.push(settings.language === 'bn' ? 'গত ৩০ দিন' : 'Last 30 days');
+    } else if (preset === 'all') {
+      parts.push(settings.language === 'bn' ? 'সব সময়' : 'All time');
+    } else if (from || to) {
+      parts.push(`${from || '…'} – ${to || '…'}`);
+    }
+    if (sort !== 'date_desc') {
+      parts.push(
+        sort === 'date_asc'
+          ? t.sortOldest
+          : sort === 'amount_desc'
+            ? t.sortHighest
+            : t.sortLowest
+      );
+    }
+    return parts;
+  }, [type, category, account, preset, from, to, sort, settings.language, t]);
 
   const resetFilters = () => {
     setSearch('');
@@ -211,152 +254,215 @@ export function TransactionsView({
   const useDateGrouping = sort === 'date_desc' || sort === 'date_asc';
 
   return (
-    <div className="space-y-5">
-      {/* Filter Toolbar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+    <div className="space-y-4">
+      {/* Compact Search + Collapsible Filter Toolbar */}
+      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-4 space-y-3">
+        <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              className="w-full h-10 pl-9 pr-8 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label={t.close}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 overflow-x-auto">
-            {(['all', 'expense', 'income', 'transfer'] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setType(key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  type === key
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {key === 'all'
-                  ? t.filterAll
-                  : key === 'expense'
-                    ? t.filterExpense
-                    : key === 'income'
-                      ? t.filterIncome
-                      : t.transfer}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            className={`inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              filtersOpen || activeFilterCount > 0
+                ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200'
+                : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span>{settings.language === 'bn' ? 'ফিল্টার' : 'Filter'}</span>
+            {activeFilterCount > 0 && (
+              <span className="font-mono tabular-nums text-[11px] font-semibold">
+                ({activeFilterCount})
+              </span>
+            )}
+          </button>
 
           <a
             href="/api/export/csv"
             download="artho-expenses.csv"
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            aria-label={t.exportCsv}
+            title={t.exportCsv}
+            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5" />
-            {t.exportCsv}
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{t.exportCsv}</span>
           </a>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
-          >
-            <option value="all">{t.allCategories}</option>
-            {allCategories.map((c) => (
-              <option key={c} value={c}>
-                {translateCategory(c, settings.language)}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={account}
-            onChange={(e) => setAccount(e.target.value)}
-            className="min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
-          >
-            <option value="all">{t.allAccounts}</option>
-            {settings.accounts.map((a) => (
-              <option key={a} value={a}>
-                {translateAccount(a, settings.language)}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none col-span-2 sm:col-span-1"
-          >
-            <option value="date_desc">{t.sortNewest}</option>
-            <option value="date_asc">{t.sortOldest}</option>
-            <option value="amount_desc">{t.sortHighest}</option>
-            <option value="amount_asc">{t.sortLowest}</option>
-          </select>
-
-          <div className="col-span-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <input
-              type="date"
-              value={from}
-              aria-label={t.fromDate}
-              onChange={(e) => {
-                setFrom(e.target.value);
-                setPreset('custom');
-              }}
-              className="flex-1 min-w-0 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
-            />
-            <span>–</span>
-            <input
-              type="date"
-              value={to}
-              aria-label={t.toDate}
-              onChange={(e) => {
-                setTo(e.target.value);
-                setPreset('custom');
-              }}
-              className="flex-1 min-w-0 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
-            />
-          </div>
-
-          {hasFilters && (
+        {/* Quiet inline summary of active filters when panel is collapsed */}
+        {!filtersOpen && activeFilterSummary.length > 0 && (
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+            <p className="text-slate-600 dark:text-slate-300 truncate">
+              {activeFilterSummary.join(' · ')}
+            </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 min-h-[38px] sm:min-h-0 px-2.5 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               {t.clearFilters}
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* 1-tap Date Range Presets */}
-        <div className="flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto">
-          {(
-            [
-              { key: 'month', label: settings.language === 'bn' ? 'এই মাস' : 'This Month' },
-              { key: '7d', label: settings.language === 'bn' ? 'গত ৭ দিন' : 'Last 7 Days' },
-              { key: '30d', label: settings.language === 'bn' ? 'গত ৩০ দিন' : 'Last 30 Days' },
-              { key: 'all', label: settings.language === 'bn' ? 'সব সময়' : 'All Time' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => applyPreset(item.key)}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                preset === item.key
-                  ? 'bg-teal-700 text-white dark:bg-teal-600'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        {/* Expanded Filter Drawer */}
+        {filtersOpen && (
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3 animate-panel-in">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              {(['all', 'expense', 'income', 'transfer'] as const).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setType(key)}
+                  className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
+                    type === key
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {key === 'all'
+                    ? t.filterAll
+                    : key === 'expense'
+                      ? t.filterExpense
+                      : key === 'income'
+                        ? t.filterIncome
+                        : t.transfer}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+              >
+                <option value="all">{t.allCategories}</option>
+                {allCategories.map((c) => (
+                  <option key={c} value={c}>
+                    {translateCategory(c, settings.language)}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+              >
+                <option value="all">{t.allAccounts}</option>
+                {settings.accounts.map((a) => (
+                  <option key={a} value={a}>
+                    {translateAccount(a, settings.language)}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none col-span-2 sm:col-span-1"
+              >
+                <option value="date_desc">{t.sortNewest}</option>
+                <option value="date_asc">{t.sortOldest}</option>
+                <option value="amount_desc">{t.sortHighest}</option>
+                <option value="amount_asc">{t.sortLowest}</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <input
+                type="date"
+                value={from}
+                aria-label={t.fromDate}
+                onChange={(e) => {
+                  setFrom(e.target.value);
+                  setPreset('custom');
+                }}
+                className="flex-1 min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+              />
+              <span>–</span>
+              <input
+                type="date"
+                value={to}
+                aria-label={t.toDate}
+                onChange={(e) => {
+                  setTo(e.target.value);
+                  setPreset('custom');
+                }}
+                className="flex-1 min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {(
+                [
+                  { key: 'month', label: settings.language === 'bn' ? 'এই মাস' : 'This Month' },
+                  { key: '7d', label: settings.language === 'bn' ? 'গত ৭ দিন' : 'Last 7 Days' },
+                  { key: '30d', label: settings.language === 'bn' ? 'গত ৩০ দিন' : 'Last 30 Days' },
+                  { key: 'all', label: settings.language === 'bn' ? 'সব সময়' : 'All Time' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => applyPreset(item.key)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    preset === item.key
+                      ? 'bg-teal-700 text-white dark:bg-teal-600'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              {hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 rounded-lg transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  {t.clearFilters}
+                </button>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="px-4 py-1.5 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer"
+              >
+                {settings.language === 'bn' ? 'সম্পন্ন' : 'Done'}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Totals or Batch Action Strip */}
@@ -385,28 +491,34 @@ export function TransactionsView({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-xs">
-          <span className="text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-1 px-1 text-xs">
+          <span className="hidden sm:inline text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             {totals.count} {t.entries}
           </span>
-          <span className="text-slate-600 dark:text-slate-400">
-            {t.income}:{' '}
-            <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.income}</p>
+            <p className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
               {money(totals.income)}
-            </strong>
-          </span>
-          <span className="text-slate-600 dark:text-slate-400">
-            {t.expense}:{' '}
-            <strong className="font-mono tabular-nums text-rose-700 dark:text-rose-400">
+            </p>
+          </div>
+          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.expense}</p>
+            <p className="font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400 truncate">
               {money(totals.expense)}
-            </strong>
-          </span>
-          <span className="text-slate-600 dark:text-slate-400">
-            {t.net}:{' '}
-            <strong className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+            </p>
+          </div>
+          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5 text-right sm:text-left">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+              {t.net}
+              <span className="sm:hidden font-mono tabular-nums text-slate-400">
+                {' '}
+                · {totals.count}
+              </span>
+            </p>
+            <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 truncate">
               {money(totals.net, { signed: true })}
-            </strong>
-          </span>
+            </p>
+          </div>
         </div>
       )}
 

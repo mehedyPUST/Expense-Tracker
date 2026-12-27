@@ -288,15 +288,15 @@ export function OverviewView({
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-500" />
+              <span className="w-2.5 h-1 rounded-xs bg-teal-600 dark:bg-teal-500" />
               {t.spent} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(summary.totalExpense, { decimals: 0 })}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 dark:bg-amber-500" />
+              <span className="w-2.5 h-1 rounded-xs bg-amber-400 dark:bg-amber-500" />
               {t.safeUpcomingLabel} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(upcomingBillsTotal, { decimals: 0 })}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-300 dark:bg-emerald-700" />
+              <span className="w-2.5 h-1 rounded-xs bg-emerald-300 dark:bg-emerald-700" />
               {t.remaining} <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{money(Math.max(0, safeToSpend), { decimals: 0 })}</span>
             </span>
           </div>
@@ -305,14 +305,14 @@ export function OverviewView({
         {/* Instant Natural-Language Quick-Log Bar */}
         {onQuickCreate && (
           <form onSubmit={handleQuickSubmit} className="space-y-2 pt-1">
-            <div className="flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 focus-within:border-teal-600 dark:focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/10 px-3.5 py-1.5 transition-all">
+            <div className="flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 focus-within:border-teal-600 dark:focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/15 px-3.5 py-1.5 transition-all">
               <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
               <input
                 type="text"
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder={t.quickLogPlaceholder}
-                className="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none"
               />
               <button
                 type="submit"
@@ -386,7 +386,7 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className="group min-w-[162px] lg:min-w-0 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-400 dark:hover:border-teal-600 p-4 shrink-0 text-left transition-all cursor-pointer"
+                  className="group min-w-[162px] lg:min-w-0 rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-400 dark:hover:border-teal-600 hover:-translate-y-[1px] active:translate-y-0 p-4 shrink-0 text-left transition-all duration-150 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
                     <span className="text-xs font-medium truncate">
@@ -575,7 +575,7 @@ export function OverviewView({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-xs shrink-0"
                         style={{ backgroundColor: getCategoryColor(idx) }}
                       />
                       <span className="text-slate-700 dark:text-slate-300 font-medium truncate">

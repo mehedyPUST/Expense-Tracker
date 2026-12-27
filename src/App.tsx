@@ -746,7 +746,7 @@ export default function App() {
       {/* Mobile Drawer */}
       {mobileNavOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/45 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/45 backdrop-blur-[2px] animate-backdrop-in"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setMobileNavOpen(false);
           }}
@@ -867,6 +867,7 @@ export default function App() {
             </div>
           )}
 
+          <div key={activeTab} className="animate-panel-in">
           {activeTab === 'overview' && (
             <OverviewView
               settings={settings}
@@ -995,6 +996,7 @@ export default function App() {
               }}
             />
           )}
+          </div>
         </main>
       </div>
 
