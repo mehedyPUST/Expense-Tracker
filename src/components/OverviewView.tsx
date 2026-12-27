@@ -306,32 +306,23 @@ export function OverviewView({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Flagship Executive Command Hero */}
-      <section className="rounded-2xl surface-card surface-hero amanah-card-emerald bg-white dark:bg-[#001e2b] border p-5 sm:p-7 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <section className="rounded-2xl surface-card surface-hero amanah-card-emerald bg-white dark:bg-[#001e2b] border p-5 sm:p-7 space-y-5 sm:space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-8">
           {/* Primary focal KPI */}
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span>{t.safeToSpendLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
-                {daysElapsed}/{daysInMonth} {settings.language === 'bn' ? 'দিন' : 'days'}
+          <div className="min-w-0 space-y-2.5">
+            <div className="flex items-center justify-between gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="truncate">{t.safeToSpendLabel}</span>
+              <span className="shrink-0 whitespace-nowrap">
+                <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
+                  {daysElapsed}/{daysInMonth}
+                </span>{' '}
+                {settings.language === 'bn' ? 'দিন' : 'days'}
               </span>
-              {summary.totalExpense > 0 && analytics?.insights && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {t.projectedSpendLabel}:{' '}
-                    <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                      {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
-                    </span>
-                  </span>
-                </>
-              )}
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="space-y-1.5">
               <p
-                className={`text-3xl sm:text-4xl lg:text-[46px] leading-[1.05] font-mono tabular-nums font-bold tracking-tight ${
+                className={`text-[38px] sm:text-[44px] lg:text-[46px] leading-none font-mono tabular-nums font-bold tracking-tight ${
                   safeToSpend < 0
                     ? 'text-rose-600 dark:text-rose-400'
                     : 'text-slate-900 dark:text-slate-50'
@@ -339,44 +330,60 @@ export function OverviewView({
               >
                 {money(safeToSpend, { signed: safeToSpend < 0, decimals: 0 })}
               </p>
-              <span className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                {t.safePerDayLabel}{' '}
-                <strong className="font-semibold text-teal-700 dark:text-teal-400">
-                  {money(dailySafeAllowance, { decimals: 0 })}
-                </strong>
-              </span>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <span className="whitespace-nowrap">
+                  {t.safePerDayLabel}{' '}
+                  <strong className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#00ed64]">
+                    {money(dailySafeAllowance, { decimals: 0 })}
+                  </strong>
+                </span>
+                {summary.totalExpense > 0 && analytics?.insights && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                      ·
+                    </span>
+                    <span className="whitespace-nowrap">
+                      {settings.language === 'bn' ? 'আনুমানিক ব্যয়' : 'Projected'}{' '}
+                      <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                        {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
+                      </span>
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
           {/* Integrated Secondary Financial Columns */}
-          <div className="grid grid-cols-3 gap-4 sm:gap-9 pt-5 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-slate-800/80 shrink-0">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5">
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {t.kpiTotalIncome}
-                </p>
-                {renderDelta(summary.incomeDeltaPct)}
-              </div>
-              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+          <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-slate-800/80 shrink-0">
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                {t.kpiTotalIncome}
+              </p>
+              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
                 {money(summary.totalIncome, { decimals: 0 })}
               </p>
+              {summary.incomeDeltaPct !== 0 && (
+                <div className="leading-none">{renderDelta(summary.incomeDeltaPct)}</div>
+              )}
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5">
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {t.kpiTotalExpense}
-                </p>
-                {renderDelta(summary.expenseDeltaPct, true)}
-              </div>
-              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50">
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                {t.kpiTotalExpense}
+              </p>
+              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 truncate">
                 {money(summary.totalExpense, { decimals: 0 })}
               </p>
+              {summary.expenseDeltaPct !== 0 && (
+                <div className="leading-none">{renderDelta(summary.expenseDeltaPct, true)}</div>
+              )}
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                 {t.kpiSavingsRate}
               </p>
-              <p className="text-base sm:text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 truncate">
                 {privacyMode ? '••%' : `${summary.savingsRate.toFixed(1)}%`}
               </p>
             </div>
@@ -384,7 +391,7 @@ export function OverviewView({
         </div>
 
         {/* Proportional Monthly Allocation Track with Pace Marker */}
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 pt-0.5">
           <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-[#082b39] overflow-visible flex">
             <div className="w-full h-full rounded-full overflow-hidden flex">
               <div
@@ -401,57 +408,60 @@ export function OverviewView({
               />
             </div>
             <span
-              className="absolute -top-1 -bottom-1 w-[2px] bg-slate-800/55 dark:bg-white/65 rounded-full pointer-events-none"
+              className="absolute -top-1 -bottom-1 w-[2px] bg-slate-700/60 dark:bg-white/70 rounded-full pointer-events-none"
               style={{ left: `${monthPacePct}%` }}
               title={`${t.paceTodayLabel}: ${monthPacePct}%`}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-1 rounded-xs bg-teal-600 dark:bg-teal-500" />
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#00ed64] shrink-0" />
                 {t.spent}{' '}
-                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
                   {money(summary.totalExpense, { decimals: 0 })}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-1 rounded-xs bg-amber-400 dark:bg-amber-500" />
-                {t.safeUpcomingLabel}{' '}
-                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                  {money(upcomingBillsTotal, { decimals: 0 })}
+              {upcomingBillsTotal > 0 && (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 dark:bg-amber-500 shrink-0" />
+                  {t.safeUpcomingLabel}{' '}
+                  <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                    {money(upcomingBillsTotal, { decimals: 0 })}
+                  </span>
                 </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-1 rounded-xs bg-emerald-300 dark:bg-emerald-700" />
+              )}
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-emerald-200 dark:bg-emerald-800 shrink-0" />
                 {t.remaining}{' '}
-                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
                   {money(Math.max(0, safeToSpend), { decimals: 0 })}
                 </span>
               </span>
             </div>
-            <span className="hidden sm:inline font-mono tabular-nums text-slate-400 dark:text-slate-500">
-              {t.paceTodayLabel} {monthPacePct}%
+            <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap">
+              {t.paceTodayLabel}{' '}
+              <span className="font-mono tabular-nums">{monthPacePct}%</span>
             </span>
           </div>
         </div>
 
         {/* Sleek Inline Natural-Language Quick-Log Bar */}
         {onQuickCreate && (
-          <form onSubmit={handleQuickSubmit} className="space-y-2 pt-0.5">
-            <div className="flex items-center gap-2.5 rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200/90 dark:border-[#163948] focus-within:border-emerald-600 dark:focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-600/15 px-3.5 py-1.5 transition-colors">
+          <form onSubmit={handleQuickSubmit} className="space-y-2 pt-1">
+            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#001118]/80 border border-slate-200/90 dark:border-[#163948] focus-within:border-emerald-600 dark:focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-600/15 pl-3 pr-1.5 py-1.5 transition-colors">
               <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <input
                 type="text"
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder={t.quickLogPlaceholder}
-                className="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none"
+                className="flex-1 min-w-0 bg-transparent py-1 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none"
               />
               <button
                 type="submit"
                 disabled={!parsedQuick || quickSaving}
-                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-35"
+                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 classic:disabled:bg-slate-100 classic:disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
                 {t.quickLogBtn}
@@ -482,22 +492,28 @@ export function OverviewView({
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+              <div className="flex items-center gap-x-2 overflow-x-auto no-scrollbar px-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                 <span className="shrink-0">
                   {settings.language === 'bn' ? 'উদাহরণ:' : 'Try:'}
                 </span>
                 {(settings.language === 'bn'
                   ? ['লাঞ্চ ১৮০ নগদ', 'রিকশা ৬০ ক্যাশ', 'বাজার ৫০০ বিকাশ']
                   : ['Lunch 180 cash', 'Coffee 120 bkash', 'Groceries 650 card']
-                ).map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => setQuickText(sample)}
-                    className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {sample}
-                  </button>
+                ).map((sample, idx) => (
+                  <span key={sample} className="inline-flex items-center gap-x-2 shrink-0">
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                        ·
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setQuickText(sample)}
+                      className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {sample}
+                    </button>
+                  </span>
                 ))}
               </div>
             )}
