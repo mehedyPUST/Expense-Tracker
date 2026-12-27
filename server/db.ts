@@ -19,14 +19,41 @@ import {
   SettingsModel,
   ShoppingItemModel,
   TransactionModel,
+  UserCloudBackupModel,
 } from './models';
 import { createSeedSnapshot, DEFAULT_SETTINGS } from './seed';
 
 const BASE_DATA_DIR = path.resolve(process.cwd(), 'data');
 const STORE_FILE = path.resolve(BASE_DATA_DIR, 'ledger-store.json');
+const CLOUD_BACKUPS_FILE = path.resolve(BASE_DATA_DIR, 'cloud-backups.json');
 
 if (!STORE_FILE.startsWith(BASE_DATA_DIR + path.sep)) {
   throw new Error('Resolved storage path escaped data directory');
+}
+if (!CLOUD_BACKUPS_FILE.startsWith(BASE_DATA_DIR + path.sep)) {
+  throw new Error('Resolved cloud backup path escaped data directory');
+}
+
+export interface CloudBackupCounts {
+  transactions: number;
+  budgets: number;
+  goals: number;
+  recurring: number;
+  debts: number;
+  shoppingList: number;
+}
+
+export interface CloudBackupMeta {
+  ownerUid: string;
+  ownerEmail: string;
+  ownerName: string;
+  updatedAt: string;
+  sizeBytes: number;
+  counts: CloudBackupCounts;
+}
+
+interface LocalCloudBackupRecord extends CloudBackupMeta {
+  snapshot: StoreSnapshot;
 }
 
 export type StorageBackend = 'mongodb' | 'local-json';
@@ -588,6 +615,129 @@ class DatabaseRepository {
     await this.persistLocalStore(store);
     return { ...store.settings };
   }
+
+  // ---- Per-user Cloud Backups (keyed strictly by verified Firebase UID) ----
+  private async loadLocalCloudBackups(): Promise<Record<string, LocalCloudBackupRecord>> {
+    await fs.mkdir(BASE_DATA_DIR, { recursive: true });
+    try {
+      const raw = await fs.readFile(CLOUD_BACKUPS_FILE, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, LocalCloudBackupRecord>;
+      }
+      return {};
+    } catch {
+      return {};
+    }
+  }
+
+  private async persistLocalCloudBackups(
+    records: Record<string, LocalCloudBackupRecord>
+  ): Promise<void> {
+    this.writeQueue = this.writeQueue.then(async () => {
+      await fs.mkdir(BASE_DATA_DIR, { recursive: true });
+      const tmpPath = path.resolve(BASE_DATA_DIR, `cloud-backups.${process.pid}.tmp`);
+      if (!tmpPath.startsWith(BASE_DATA_DIR + path.sep)) {
+        throw new Error('Temporary cloud backup path escaped data directory');
+      }
+      await fs.writeFile(tmpPath, JSON.stringify(records, null, 2), 'utf8');
+      await fs.rename(tmpPath, CLOUD_BACKUPS_FILE);
+    });
+    await this.writeQueue;
+  }
+
+  private computeBackupCounts(snapshot: StoreSnapshot): CloudBackupCounts {
+    return {
+      transactions: snapshot.transactions.length,
+      budgets: snapshot.budgets.length,
+      goals: snapshot.goals.length,
+      recurring: snapshot.recurring.length,
+      debts: (snapshot.debts ?? []).length,
+      shoppingList: (snapshot.shoppingList ?? []).length,
+    };
+  }
+
+  async getCloudBackupMeta(ownerUid: string): Promise<CloudBackupMeta | null> {
+    if (this.backend === 'mongodb') {
+      const doc = await UserCloudBackupModel.findOne(
+        { ownerUid },
+        { _id: 0, snapshot: 0 }
+      ).lean();
+      return doc ?? null;
+    }
+    const records = await this.loadLocalCloudBackups();
+    const record = Object.prototype.hasOwnProperty.call(records, ownerUid)
+      ? records[ownerUid]
+      : undefined;
+    if (!record) return null;
+    const { snapshot: _omit, ...meta } = record;
+    return meta;
+  }
+
+  async saveCloudBackup(
+    ownerUid: string,
+    ownerEmail: string,
+    ownerName: string,
+    snapshot: StoreSnapshot
+  ): Promise<CloudBackupMeta> {
+    const cleanSnapshot = structuredClone(snapshot);
+    const updatedAt = new Date().toISOString();
+    const sizeBytes = Buffer.byteLength(JSON.stringify(cleanSnapshot), 'utf8');
+    const counts = this.computeBackupCounts(cleanSnapshot);
+    const meta: CloudBackupMeta = {
+      ownerUid,
+      ownerEmail: ownerEmail.slice(0, 200),
+      ownerName: ownerName.slice(0, 140),
+      updatedAt,
+      sizeBytes,
+      counts,
+    };
+
+    if (this.backend === 'mongodb') {
+      await UserCloudBackupModel.findOneAndUpdate(
+        { ownerUid },
+        { $set: { ...meta, snapshot: cleanSnapshot } },
+        { upsert: true, new: true }
+      );
+      return meta;
+    }
+
+    const records = await this.loadLocalCloudBackups();
+    records[ownerUid] = { ...meta, snapshot: cleanSnapshot };
+    await this.persistLocalCloudBackups(records);
+    return meta;
+  }
+
+  async getCloudBackupSnapshot(
+    ownerUid: string
+  ): Promise<{ meta: CloudBackupMeta; snapshot: StoreSnapshot } | null> {
+    if (this.backend === 'mongodb') {
+      const doc = await UserCloudBackupModel.findOne({ ownerUid }, { _id: 0 }).lean();
+      if (!doc) return null;
+      const { snapshot, ...meta } = doc;
+      return { meta, snapshot };
+    }
+    const records = await this.loadLocalCloudBackups();
+    const record = Object.prototype.hasOwnProperty.call(records, ownerUid)
+      ? records[ownerUid]
+      : undefined;
+    if (!record) return null;
+    const { snapshot, ...meta } = record;
+    return { meta, snapshot: structuredClone(snapshot) };
+  }
+
+  async deleteCloudBackup(ownerUid: string): Promise<boolean> {
+    if (this.backend === 'mongodb') {
+      const res = await UserCloudBackupModel.deleteOne({ ownerUid });
+      return res.deletedCount > 0;
+    }
+    const records = await this.loadLocalCloudBackups();
+    if (!Object.prototype.hasOwnProperty.call(records, ownerUid)) return false;
+    delete records[ownerUid];
+    await this.persistLocalCloudBackups(records);
+    return true;
+  }
 }
 
 export const db = new DatabaseRepository();
+

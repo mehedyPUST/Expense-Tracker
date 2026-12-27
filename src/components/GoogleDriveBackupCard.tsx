@@ -5,25 +5,16 @@ import {
   CloudUpload,
   LogOut,
   RefreshCw,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import type { Language } from '../types';
-import type { GoogleUser } from '../lib/googleAuth';
-import {
-  BACKUP_FILENAME,
-  deleteDriveBackup,
-  downloadDriveBackup,
-  DriveAuthError,
-  findDriveBackup,
-  saveBackupToDrive,
-  type DriveBackupMeta,
-} from '../lib/googleDriveBackup';
-import { api } from '../lib/api';
+import { getFirebaseIdToken, type GoogleUser } from '../lib/googleAuth';
+import { api, type CloudBackupMeta } from '../lib/api';
 
 interface GoogleDriveBackupCardProps {
   language: Language;
   user: GoogleUser;
-  accessToken: string;
   onRequireReauth: () => void;
   onSignOut: () => void;
   onRestored: (message: string) => Promise<void>;
@@ -31,9 +22,9 @@ interface GoogleDriveBackupCardProps {
 }
 
 type ConfirmAction =
-  | { kind: 'overwrite'; backup: DriveBackupMeta }
-  | { kind: 'restore'; backup: DriveBackupMeta; txCount: number; budgetCount: number; goalCount: number }
-  | { kind: 'delete'; backup: DriveBackupMeta }
+  | { kind: 'overwrite'; backup: CloudBackupMeta }
+  | { kind: 'restore'; backup: CloudBackupMeta }
+  | { kind: 'delete'; backup: CloudBackupMeta }
   | null;
 
 function formatBytes(bytes: number): string {
@@ -54,7 +45,6 @@ function formatBackupTime(iso: string, language: Language): string {
 export function GoogleDriveBackupCard({
   language,
   user,
-  accessToken,
   onRequireReauth,
   onSignOut,
   onRestored,
@@ -62,65 +52,86 @@ export function GoogleDriveBackupCard({
 }: GoogleDriveBackupCardProps) {
   const bn = language === 'bn';
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [backupMeta, setBackupMeta] = useState<DriveBackupMeta | null>(null);
+  const [backupMeta, setBackupMeta] = useState<CloudBackupMeta | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState<null | 'backup' | 'restore' | 'delete'>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [authExpired, setAuthExpired] = useState(false);
   const [confirmState, setConfirmState] = useState<ConfirmAction>(null);
-  const [pendingRestorePayload, setPendingRestorePayload] = useState<Record<string, unknown> | null>(null);
+
+  const runWithToken = useCallback(
+    async <T,>(fn: (idToken: string) => Promise<T>): Promise<T> => {
+      const token = await getFirebaseIdToken(false);
+      if (!token) {
+        throw new Error('AUTH_EXPIRED');
+      }
+      try {
+        return await fn(token);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (/invalid or expired|authentication required|401/i.test(msg)) {
+          const refreshed = await getFirebaseIdToken(true);
+          if (!refreshed) throw new Error('AUTH_EXPIRED');
+          return fn(refreshed);
+        }
+        throw err;
+      }
+    },
+    []
+  );
+
+  const handleAuthOrError = useCallback(
+    (err: unknown, fallback: string) => {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'AUTH_EXPIRED' || /invalid or expired|authentication required/i.test(msg)) {
+        setAuthExpired(true);
+        setErrorMsg(
+          bn
+            ? 'সাইন-ইন সেশনের মেয়াদ শেষ হয়েছে। আবার Google দিয়ে সাইন ইন করুন।'
+            : 'Your sign-in session expired. Please sign in with Google again.'
+        );
+      } else {
+        setErrorMsg(msg || fallback);
+      }
+    },
+    [bn]
+  );
 
   const checkBackup = useCallback(async () => {
     setChecking(true);
     setErrorMsg('');
     setAuthExpired(false);
     try {
-      const meta = await findDriveBackup(accessToken);
-      setBackupMeta(meta);
+      const res = await runWithToken((token) => api.getCloudBackup(token));
+      setBackupMeta(res.meta);
     } catch (err) {
-      if (err instanceof DriveAuthError) {
-        setAuthExpired(true);
-        setErrorMsg(
-          bn
-            ? 'Google Drive সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।'
-            : err.message
-        );
-      } else {
-        setErrorMsg(err instanceof Error ? err.message : 'Unable to reach Google Drive');
-      }
+      handleAuthOrError(
+        err,
+        bn ? 'ক্লাউড ব্যাকআপ যাচাই করা যায়নি।' : 'Unable to check cloud backup.'
+      );
     } finally {
       setChecking(false);
     }
-  }, [accessToken, bn]);
+  }, [bn, handleAuthOrError, runWithToken]);
 
   useEffect(() => {
     void checkBackup();
   }, [checkBackup]);
 
-  const executeBackup = async (existingId?: string | null) => {
+  const executeBackup = async () => {
     setBusy('backup');
     setErrorMsg('');
     setConfirmState(null);
     try {
-      const snapshot = await api.exportSnapshot();
-      const saved = await saveBackupToDrive(accessToken, snapshot, existingId);
-      setBackupMeta(saved);
+      const res = await runWithToken((token) => api.saveCloudBackup(token));
+      setBackupMeta(res.meta);
       onFeedback(
         bn
-          ? 'Google Drive-এ ব্যাকআপ সফলভাবে সংরক্ষিত হয়েছে।'
-          : 'Backup saved to Google Drive.'
+          ? 'আপনার Google অ্যাকাউন্টের সাথে ক্লাউড ব্যাকআপ সংরক্ষিত হয়েছে।'
+          : 'Cloud backup saved to your Google account.'
       );
     } catch (err) {
-      if (err instanceof DriveAuthError) {
-        setAuthExpired(true);
-        setErrorMsg(
-          bn
-            ? 'Google Drive সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।'
-            : err.message
-        );
-      } else {
-        setErrorMsg(err instanceof Error ? err.message : 'Backup failed');
-      }
+      handleAuthOrError(err, bn ? 'ব্যাকআপ সংরক্ষণ করা যায়নি।' : 'Backup failed.');
     } finally {
       setBusy(null);
     }
@@ -130,84 +141,40 @@ export function GoogleDriveBackupCard({
     if (backupMeta) {
       setConfirmState({ kind: 'overwrite', backup: backupMeta });
     } else {
-      void executeBackup(null);
-    }
-  };
-
-  const handlePrepareRestore = async () => {
-    if (!backupMeta) return;
-    setBusy('restore');
-    setErrorMsg('');
-    try {
-      const payload = await downloadDriveBackup(accessToken, backupMeta.id);
-      setPendingRestorePayload(payload as Record<string, unknown>);
-      setConfirmState({
-        kind: 'restore',
-        backup: backupMeta,
-        txCount: payload.transactions?.length ?? 0,
-        budgetCount: payload.budgets?.length ?? 0,
-        goalCount: payload.goals?.length ?? 0,
-      });
-    } catch (err) {
-      if (err instanceof DriveAuthError) {
-        setAuthExpired(true);
-        setErrorMsg(
-          bn
-            ? 'Google Drive সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।'
-            : err.message
-        );
-      } else {
-        setErrorMsg(err instanceof Error ? err.message : 'Failed to load backup');
-      }
-    } finally {
-      setBusy(null);
+      void executeBackup();
     }
   };
 
   const executeRestore = async () => {
-    if (!pendingRestorePayload) return;
     setBusy('restore');
     setErrorMsg('');
     setConfirmState(null);
     try {
-      const res = await api.importSnapshot(pendingRestorePayload);
-      setPendingRestorePayload(null);
+      const res = await runWithToken((token) => api.restoreCloudBackup(token));
       await onRestored(
         bn
-          ? `Google Drive থেকে ${res.importedTransactions}টি লেনদেন রিস্টোর করা হয়েছে।`
-          : `Restored ${res.importedTransactions} transactions from Google Drive.`
+          ? `ক্লাউড ব্যাকআপ থেকে ${res.importedTransactions}টি লেনদেন রিস্টোর করা হয়েছে।`
+          : `Restored ${res.importedTransactions} transactions from your cloud backup.`
       );
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Restore failed');
+      handleAuthOrError(err, bn ? 'ব্যাকআপ রিস্টোর করা যায়নি।' : 'Restore failed.');
     } finally {
       setBusy(null);
     }
   };
 
   const executeDelete = async () => {
-    if (!backupMeta) return;
     setBusy('delete');
     setErrorMsg('');
     setConfirmState(null);
     try {
-      await deleteDriveBackup(accessToken, backupMeta.id);
+      await runWithToken((token) => api.deleteCloudBackup(token));
       setBackupMeta(null);
       onFeedback(
-        bn
-          ? 'Google Drive থেকে ব্যাকআপ ফাইলটি মুছে ফেলা হয়েছে।'
-          : 'Backup deleted from Google Drive.'
+        bn ? 'ক্লাউড ব্যাকআপ মুছে ফেলা হয়েছে।' : 'Cloud backup deleted.'
       );
     } catch (err) {
-      if (err instanceof DriveAuthError) {
-        setAuthExpired(true);
-        setErrorMsg(
-          bn
-            ? 'Google Drive সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।'
-            : err.message
-        );
-      } else {
-        setErrorMsg(err instanceof Error ? err.message : 'Delete failed');
-      }
+      handleAuthOrError(err, bn ? 'ব্যাকআপ মোছা যায়নি।' : 'Delete failed.');
     } finally {
       setBusy(null);
     }
@@ -234,7 +201,9 @@ export function GoogleDriveBackupCard({
           )}
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
-              {bn ? 'Google অ্যাকাউন্ট ও Drive ব্যাকআপ' : 'Google Account & Drive Backup'}
+              {bn
+                ? 'Google অ্যাকাউন্ট ক্লাউড ব্যাকআপ (সম্পূর্ণ ফ্রি)'
+                : 'Free Google Account Cloud Backup'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               {displayName}
@@ -253,19 +222,21 @@ export function GoogleDriveBackupCard({
         </button>
       </div>
 
-      {/* Live Drive status */}
+      {/* Live Cloud Backup status */}
       <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
           <Cloud className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div className="min-w-0 text-xs">
             {checking ? (
               <p className="text-slate-500 dark:text-slate-400">
-                {bn ? 'Google Drive ব্যাকআপ যাচাই করা হচ্ছে...' : 'Checking Google Drive backup...'}
+                {bn ? 'ক্লাউড ব্যাকআপ যাচাই করা হচ্ছে...' : 'Checking cloud backup...'}
               </p>
             ) : backupMeta ? (
               <>
-                <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
-                  {backupMeta.name}{' '}
+                <p className="font-medium text-slate-900 dark:text-slate-100">
+                  {bn
+                    ? `${backupMeta.counts.transactions}টি লেনদেন · ${backupMeta.counts.budgets}টি বাজেট · ${backupMeta.counts.goals}টি লক্ষ্য`
+                    : `${backupMeta.counts.transactions} transactions · ${backupMeta.counts.budgets} budgets · ${backupMeta.counts.goals} goals`}{' '}
                   <span className="font-normal font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     ({formatBytes(backupMeta.sizeBytes)})
                   </span>
@@ -273,19 +244,19 @@ export function GoogleDriveBackupCard({
                 <p className="text-slate-500 dark:text-slate-400 mt-0.5">
                   {bn ? 'সর্বশেষ ব্যাকআপ:' : 'Last backup:'}{' '}
                   <span className="font-mono tabular-nums">
-                    {formatBackupTime(backupMeta.modifiedTime, language)}
+                    {formatBackupTime(backupMeta.updatedAt, language)}
                   </span>
                 </p>
               </>
             ) : (
               <>
                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                  {bn ? 'এখনো কোনো Google Drive ব্যাকআপ নেই' : 'No Google Drive backup yet'}
+                  {bn ? 'এখনো কোনো ক্লাউড ব্যাকআপ নেই' : 'No cloud backup yet'}
                 </p>
-                <p className="text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                   {bn
-                    ? `আপনার সব লেনদেন, বাজেট, লক্ষ্য ও কর্জ ${BACKUP_FILENAME} ফাইলে সংরক্ষিত হবে।`
-                    : `Your transactions, budgets, goals, and debts will be saved to ${BACKUP_FILENAME}.`}
+                    ? 'কোনো কার্ড বা Google Drive API ছাড়াই আপনার সব লেনদেন, বাজেট, লক্ষ্য ও কর্জ নিরাপদে আপনার Google অ্যাকাউন্টে সংরক্ষিত হবে।'
+                    : 'Save your transactions, budgets, goals, and debts directly under your Google account—completely free, no card or Drive setup required.'}
                 </p>
               </>
             )}
@@ -296,7 +267,7 @@ export function GoogleDriveBackupCard({
           type="button"
           onClick={() => void checkBackup()}
           disabled={checking || Boolean(busy)}
-          aria-label="Refresh Drive status"
+          aria-label={bn ? 'রিফ্রেশ' : 'Refresh backup status'}
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer self-start sm:self-auto disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
@@ -304,14 +275,25 @@ export function GoogleDriveBackupCard({
         </button>
       </div>
 
+      <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+        <span className="leading-relaxed">
+          {bn
+            ? 'ব্যাকআপটি শুধু আপনার যাচাইকৃত Google অ্যাকাউন্টের সাথে যুক্ত থাকে—অন্য কোনো ব্যবহারকারী এটি দেখতে বা পরিবর্তন করতে পারবেন না।'
+            : 'Each backup is strictly tied to your verified Google account and cannot be viewed or modified by anyone else.'}
+        </span>
+      </div>
+
       {errorMsg && (
-        <div className="rounded-lg px-4 py-3 text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span>{errorMsg}</span>
+        <div className="rounded-xl px-4 py-3 text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+          <span className="break-words [overflow-wrap:anywhere] leading-relaxed min-w-0">
+            {errorMsg}
+          </span>
           {authExpired && (
             <button
               type="button"
               onClick={onRequireReauth}
-              className="font-semibold underline whitespace-nowrap self-start sm:self-auto cursor-pointer"
+              className="font-semibold underline whitespace-nowrap self-start sm:self-auto cursor-pointer shrink-0"
             >
               {bn ? 'পুনরায় সাইন ইন করুন' : 'Reconnect Google'}
             </button>
@@ -333,7 +315,7 @@ export function GoogleDriveBackupCard({
               ? 'ব্যাকআপ হচ্ছে...'
               : 'Backing up...'
             : bn
-              ? 'Google Drive-এ ব্যাকআপ নিন'
+              ? 'ক্লাউডে ব্যাকআপ নিন'
               : 'Back Up Now'}
         </button>
 
@@ -341,15 +323,15 @@ export function GoogleDriveBackupCard({
           <>
             <button
               type="button"
-              onClick={() => void handlePrepareRestore()}
+              onClick={() => setConfirmState({ kind: 'restore', backup: backupMeta })}
               disabled={Boolean(busy) || authExpired}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
             >
               <CloudDownload className="w-3.5 h-3.5" />
               {busy === 'restore'
                 ? bn
-                  ? 'লোড হচ্ছে...'
-                  : 'Loading...'
+                  ? 'রিস্টোর হচ্ছে...'
+                  : 'Restoring...'
                 : bn
                   ? 'ব্যাকআপ রিস্টোর করুন'
                   : 'Restore Backup'}
@@ -367,53 +349,49 @@ export function GoogleDriveBackupCard({
         )}
       </div>
 
-      {/* Explicit confirmation modal for overwrite, restore, or delete */}
+      {/* Confirmation modal for overwrite, restore, or delete */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px] animate-backdrop-in"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setConfirmState(null);
-              setPendingRestorePayload(null);
             }
           }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 space-y-4 animate-modal-in">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {confirmState.kind === 'overwrite'
                 ? bn
                   ? 'আগের ব্যাকআপ আপডেট করবেন?'
-                  : 'Overwrite existing Drive backup?'
+                  : 'Overwrite existing cloud backup?'
                 : confirmState.kind === 'restore'
                   ? bn
                     ? 'ব্যাকআপ থেকে ডাটা রিস্টোর করবেন?'
-                    : 'Restore data from Google Drive?'
+                    : 'Restore data from cloud backup?'
                   : bn
-                    ? 'Google Drive ব্যাকআপ মুছে ফেলবেন?'
-                    : 'Delete backup from Google Drive?'}
+                    ? 'ক্লাউড ব্যাকআপ মুছে ফেলবেন?'
+                    : 'Delete cloud backup?'}
             </h3>
 
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {confirmState.kind === 'overwrite'
                 ? bn
-                  ? `আপনার Google Drive-এর '${confirmState.backup.name}' (সর্বশেষ: ${formatBackupTime(confirmState.backup.modifiedTime, language)}) ফাইলটি বর্তমান ডাটা দিয়ে প্রতিস্থাপন করা হবে।`
-                  : `This will replace '${confirmState.backup.name}' (last saved ${formatBackupTime(confirmState.backup.modifiedTime, language)}) in your Google Drive with your current records.`
+                  ? `সর্বশেষ ব্যাকআপ (${formatBackupTime(confirmState.backup.updatedAt, language)}) বর্তমান ডাটা দিয়ে প্রতিস্থাপন করা হবে।`
+                  : `This will replace your cloud backup from ${formatBackupTime(confirmState.backup.updatedAt, language)} with your current records.`
                 : confirmState.kind === 'restore'
                   ? bn
-                    ? `বর্তমান সব রেকর্ড প্রতিস্থাপন করে ব্যাকআপের ${confirmState.txCount}টি লেনদেন, ${confirmState.budgetCount}টি বাজেট ও ${confirmState.goalCount}টি লক্ষ্য রিস্টোর করা হবে।`
-                    : `This will replace your current records with ${confirmState.txCount} transactions, ${confirmState.budgetCount} budgets, and ${confirmState.goalCount} goals from your Google Drive backup.`
+                    ? `বর্তমান সব রেকর্ড প্রতিস্থাপন করে ব্যাকআপের ${confirmState.backup.counts.transactions}টি লেনদেন, ${confirmState.backup.counts.budgets}টি বাজেট ও ${confirmState.backup.counts.goals}টি লক্ষ্য রিস্টোর করা হবে।`
+                    : `This will replace your current records with ${confirmState.backup.counts.transactions} transactions, ${confirmState.backup.counts.budgets} budgets, and ${confirmState.backup.counts.goals} goals from your cloud backup.`
                   : bn
-                    ? `আপনার Google Drive থেকে '${confirmState.backup.name}' ফাইলটি স্থায়ীভাবে মুছে ফেলা হবে। এতে আপনার বর্তমান অ্যাপের ডাটা মুছবে না।`
-                    : `This will permanently delete '${confirmState.backup.name}' from your Google Drive. Your current in-app records will not be removed.`}
+                    ? 'আপনার Google অ্যাকাউন্টের ক্লাউড ব্যাকআপটি স্থায়ীভাবে মুছে ফেলা হবে। এতে আপনার বর্তমান অ্যাপের ডাটা মুছবে না।'
+                    : 'This will permanently delete the cloud backup saved for your Google account. Your current in-app records will not be removed.'}
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => {
-                  setConfirmState(null);
-                  setPendingRestorePayload(null);
-                }}
+                onClick={() => setConfirmState(null)}
                 className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
                 {bn ? 'বাতিল' : 'Cancel'}
@@ -422,7 +400,7 @@ export function GoogleDriveBackupCard({
                 type="button"
                 onClick={() => {
                   if (confirmState.kind === 'overwrite') {
-                    void executeBackup(confirmState.backup.id);
+                    void executeBackup();
                   } else if (confirmState.kind === 'restore') {
                     void executeRestore();
                   } else {

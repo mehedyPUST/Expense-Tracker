@@ -44,6 +44,24 @@ export interface TransactionFilterParams {
   sort?: string;
 }
 
+export interface CloudBackupCounts {
+  transactions: number;
+  budgets: number;
+  goals: number;
+  recurring: number;
+  debts: number;
+  shoppingList: number;
+}
+
+export interface CloudBackupMeta {
+  ownerUid: string;
+  ownerEmail: string;
+  ownerName: string;
+  updatedAt: string;
+  sizeBytes: number;
+  counts: CloudBackupCounts;
+}
+
 export const api = {
   health: () => requestJson<HealthStatus>('/api/health'),
 
@@ -219,6 +237,29 @@ export const api = {
     requestJson<{ ok: boolean; importedTransactions: number }>('/api/import/json', {
       method: 'POST',
       body: JSON.stringify(snapshot),
+    }),
+
+  getCloudBackup: (idToken: string) =>
+    requestJson<{ exists: boolean; meta: CloudBackupMeta | null }>('/api/cloud-backup', {
+      headers: { Authorization: `Bearer ${idToken}` },
+    }),
+
+  saveCloudBackup: (idToken: string) =>
+    requestJson<{ meta: CloudBackupMeta }>('/api/cloud-backup', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${idToken}` },
+    }),
+
+  restoreCloudBackup: (idToken: string) =>
+    requestJson<{ ok: boolean; importedTransactions: number }>('/api/cloud-backup/restore', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${idToken}` },
+    }),
+
+  deleteCloudBackup: (idToken: string) =>
+    requestJson<{ ok: boolean }>('/api/cloud-backup', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${idToken}` },
     }),
 
   clearData: () => requestJson<{ ok: boolean }>('/api/data/clear', { method: 'POST' }),

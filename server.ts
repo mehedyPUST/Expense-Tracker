@@ -6,6 +6,7 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
 import { db } from './server/db';
+import { verifyFirebaseIdToken, type VerifiedFirebaseUser } from './server/auth';
 import type {
   AnalyticsResponse,
   Budget,
@@ -243,6 +244,112 @@ function sanitizeCsvCell(value: string | number): string {
 
 function isValidId(id: string): boolean {
   return ID_RE.test(id);
+}
+
+interface AuthedRequest extends Request {
+  authUser?: VerifiedFirebaseUser;
+}
+
+async function requireFirebaseAuth(
+  req: AuthedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  try {
+    req.authUser = await verifyFirebaseIdToken(token);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired sign-in session' });
+  }
+}
+
+type ParsedImportSnapshot = z.infer<typeof importSnapshotSchema>;
+
+async function applyValidatedSnapshot(data: ParsedImportSnapshot): Promise<number> {
+  const currentSettings = await db.getSettings();
+  const nowIso = new Date().toISOString();
+  await db.replaceAll({
+    transactions: data.transactions.map((t) => ({
+      id: t.id ?? makeId('tx'),
+      title: t.title,
+      amount: Math.round(t.amount * 100) / 100,
+      type: t.type,
+      category: t.type === 'transfer' ? 'Transfer' : t.category,
+      account: t.account,
+      ...(t.toAccount ? { toAccount: t.toAccount } : {}),
+      date: t.date,
+      note: t.note ?? '',
+      createdAt: t.createdAt ?? nowIso,
+      updatedAt: t.updatedAt ?? nowIso,
+    })),
+    budgets: (data.budgets ?? []).map((b) => ({
+      id: b.id ?? makeId('bdg'),
+      category: b.category,
+      limit: Math.round(b.limit * 100) / 100,
+      month: b.month,
+    })),
+    goals: (data.goals ?? []).map((g) => ({
+      id: g.id ?? makeId('gol'),
+      title: g.title,
+      targetAmount: Math.round(g.targetAmount * 100) / 100,
+      savedAmount: Math.round((g.savedAmount ?? 0) * 100) / 100,
+      deadline: g.deadline,
+      category: g.category ?? 'Savings',
+      note: g.note ?? '',
+      createdAt: g.createdAt ?? nowIso,
+    })),
+    recurring: (data.recurring ?? []).map((r) => ({
+      id: r.id ?? makeId('rec'),
+      title: r.title,
+      amount: Math.round(r.amount * 100) / 100,
+      type: r.type,
+      category: r.category,
+      account: r.account,
+      frequency: r.frequency,
+      nextDueDate: r.nextDueDate,
+      active: r.active ?? true,
+      lastRecordedAt: r.lastRecordedAt,
+    })),
+    debts: (data.debts ?? []).map((d) => {
+      const paid = Math.min(d.amount, d.paidAmount ?? 0);
+      return {
+        id: d.id ?? makeId('dbt'),
+        person: d.person,
+        direction: d.direction,
+        amount: Math.round(d.amount * 100) / 100,
+        paidAmount: Math.round(paid * 100) / 100,
+        date: d.date,
+        dueDate: d.dueDate || undefined,
+        note: d.note ?? '',
+        settled: d.settled ?? paid >= d.amount,
+        createdAt: d.createdAt ?? nowIso,
+        updatedAt: d.updatedAt ?? nowIso,
+      };
+    }),
+    shoppingList: (data.shoppingList ?? []).map((s) => ({
+      id: s.id ?? makeId('shp'),
+      name: s.name,
+      quantity: s.quantity ?? '',
+      estimatedPrice: Math.round((s.estimatedPrice ?? 0) * 100) / 100,
+      checked: s.checked ?? false,
+      createdAt: s.createdAt ?? nowIso,
+    })),
+    settings: {
+      ...currentSettings,
+      ...(data.settings ?? {}),
+    },
+  });
+  return data.transactions.length;
 }
 
 function buildAnalytics(
@@ -1071,80 +1178,69 @@ async function startServer() {
       res.status(400).json({ error: 'Invalid backup file format', details: parsed.error.flatten() });
       return;
     }
-    const currentSettings = await db.getSettings();
-    const nowIso = new Date().toISOString();
-    await db.replaceAll({
-      transactions: parsed.data.transactions.map((t) => ({
-        id: t.id ?? makeId('tx'),
-        title: t.title,
-        amount: Math.round(t.amount * 100) / 100,
-        type: t.type,
-        category: t.type === 'transfer' ? 'Transfer' : t.category,
-        account: t.account,
-        ...(t.toAccount ? { toAccount: t.toAccount } : {}),
-        date: t.date,
-        note: t.note ?? '',
-        createdAt: t.createdAt ?? nowIso,
-        updatedAt: t.updatedAt ?? nowIso,
-      })),
-      budgets: (parsed.data.budgets ?? []).map((b) => ({
-        id: b.id ?? makeId('bdg'),
-        category: b.category,
-        limit: Math.round(b.limit * 100) / 100,
-        month: b.month,
-      })),
-      goals: (parsed.data.goals ?? []).map((g) => ({
-        id: g.id ?? makeId('gol'),
-        title: g.title,
-        targetAmount: Math.round(g.targetAmount * 100) / 100,
-        savedAmount: Math.round((g.savedAmount ?? 0) * 100) / 100,
-        deadline: g.deadline,
-        category: g.category ?? 'Savings',
-        note: g.note ?? '',
-        createdAt: g.createdAt ?? nowIso,
-      })),
-      recurring: (parsed.data.recurring ?? []).map((r) => ({
-        id: r.id ?? makeId('rec'),
-        title: r.title,
-        amount: Math.round(r.amount * 100) / 100,
-        type: r.type,
-        category: r.category,
-        account: r.account,
-        frequency: r.frequency,
-        nextDueDate: r.nextDueDate,
-        active: r.active ?? true,
-        lastRecordedAt: r.lastRecordedAt,
-      })),
-      debts: (parsed.data.debts ?? []).map((d) => {
-        const paid = Math.min(d.amount, d.paidAmount ?? 0);
-        return {
-          id: d.id ?? makeId('dbt'),
-          person: d.person,
-          direction: d.direction,
-          amount: Math.round(d.amount * 100) / 100,
-          paidAmount: Math.round(paid * 100) / 100,
-          date: d.date,
-          dueDate: d.dueDate || undefined,
-          note: d.note ?? '',
-          settled: d.settled ?? paid >= d.amount,
-          createdAt: d.createdAt ?? nowIso,
-          updatedAt: d.updatedAt ?? nowIso,
-        };
-      }),
-      shoppingList: (parsed.data.shoppingList ?? []).map((s) => ({
-        id: s.id ?? makeId('shp'),
-        name: s.name,
-        quantity: s.quantity ?? '',
-        estimatedPrice: Math.round((s.estimatedPrice ?? 0) * 100) / 100,
-        checked: s.checked ?? false,
-        createdAt: s.createdAt ?? nowIso,
-      })),
-      settings: {
-        ...currentSettings,
-        ...(parsed.data.settings ?? {}),
-      },
-    });
-    res.json({ ok: true, importedTransactions: parsed.data.transactions.length });
+    const importedTransactions = await applyValidatedSnapshot(parsed.data);
+    res.json({ ok: true, importedTransactions });
+  });
+
+  // ---- Free Per-User Google Account Cloud Backup (MongoDB / local-json) ----
+  app.get('/api/cloud-backup', requireFirebaseAuth, async (req: AuthedRequest, res: Response) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const meta = await db.getCloudBackupMeta(authUser.uid);
+    res.json({ exists: Boolean(meta), meta });
+  });
+
+  app.post('/api/cloud-backup', requireFirebaseAuth, async (req: AuthedRequest, res: Response) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const snapshot = await db.getSnapshot();
+    const meta = await db.saveCloudBackup(
+      authUser.uid,
+      authUser.email,
+      authUser.name,
+      snapshot
+    );
+    res.status(201).json({ meta });
+  });
+
+  app.post(
+    '/api/cloud-backup/restore',
+    requireFirebaseAuth,
+    async (req: AuthedRequest, res: Response) => {
+      const authUser = req.authUser;
+      if (!authUser) {
+        res.status(401).json({ error: 'Authentication required' });
+        return;
+      }
+      const backup = await db.getCloudBackupSnapshot(authUser.uid);
+      if (!backup) {
+        res.status(404).json({ error: 'No cloud backup found for this account' });
+        return;
+      }
+      const parsed = importSnapshotSchema.safeParse(backup.snapshot);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Stored cloud backup is invalid' });
+        return;
+      }
+      const importedTransactions = await applyValidatedSnapshot(parsed.data);
+      res.json({ ok: true, importedTransactions });
+    }
+  );
+
+  app.delete('/api/cloud-backup', requireFirebaseAuth, async (req: AuthedRequest, res: Response) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    await db.deleteCloudBackup(authUser.uid);
+    res.json({ ok: true });
   });
 
   app.post('/api/data/clear', async (_req: Request, res: Response) => {

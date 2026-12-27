@@ -67,8 +67,8 @@ export function AuthGate({
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
               {bn
-                ? 'আপনার দৈনন্দিন আয়-ব্যয় ট্র্যাক করুন এবং নিরাপদে আপনার নিজের Google Drive-এ ব্যাকআপ রাখুন।'
-                : 'Track your daily finances and keep backups safely in your own Google Drive.'}
+                ? 'আপনার দৈনন্দিন আয়-ব্যয় ট্র্যাক করুন এবং সম্পূর্ণ ফ্রিতে আপনার Google অ্যাকাউন্টে ব্যাকআপ রাখুন।'
+                : 'Track your daily finances and keep free cloud backups linked to your Google account.'}
             </p>
           </div>
 
@@ -77,16 +77,16 @@ export function AuthGate({
               <Cloud className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
               <span>
                 {bn
-                  ? 'শুধু এই অ্যাপের তৈরি ব্যাকআপ ফাইলটি (artho-backup.json) আপনার Google Drive-এ সংরক্ষিত ও রিস্টোর করা হবে।'
-                  : 'Only this app’s backup file (artho-backup.json) is created and read in your Google Drive.'}
+                  ? 'কোনো কার্ড বা Google Drive API ছাড়াই আপনার সব লেনদেন, বাজেট ও লক্ষ্য নিরাপদে ব্যাকআপ ও রিস্টোর করুন।'
+                  : 'Back up and restore your transactions, budgets, and goals—no card or Google Drive setup required.'}
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
               <span>
                 {bn
-                  ? 'আপনার Google Drive-এর অন্য কোনো ফাইলে এই অ্যাপের কোনো প্রবেশাধিকার নেই।'
-                  : 'Artho never accesses any of your other Google Drive files.'}
+                  ? 'প্রতিটি ব্যাকআপ শুধু আপনার যাচাইকৃত Google অ্যাকাউন্ট থেকেই দেখা বা রিস্টোর করা যাবে।'
+                  : 'Every backup is strictly locked to your verified Google account.'}
               </span>
             </div>
           </div>

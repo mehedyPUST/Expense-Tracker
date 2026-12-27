@@ -6,6 +6,7 @@ import type {
   RecurringRule,
   SavingsGoal,
   ShoppingItem,
+  StoreSnapshot,
   Transaction,
 } from '../src/types';
 
@@ -115,6 +116,43 @@ const shoppingItemSchema = new Schema<ShoppingItem>(
   { versionKey: false }
 );
 
+export interface UserCloudBackupDocument {
+  ownerUid: string;
+  ownerEmail: string;
+  ownerName: string;
+  updatedAt: string;
+  sizeBytes: number;
+  counts: {
+    transactions: number;
+    budgets: number;
+    goals: number;
+    recurring: number;
+    debts: number;
+    shoppingList: number;
+  };
+  snapshot: StoreSnapshot;
+}
+
+const userCloudBackupSchema = new Schema<UserCloudBackupDocument>(
+  {
+    ownerUid: { type: String, required: true, unique: true, index: true },
+    ownerEmail: { type: String, default: '', trim: true, maxlength: 200 },
+    ownerName: { type: String, default: '', trim: true, maxlength: 140 },
+    updatedAt: { type: String, required: true },
+    sizeBytes: { type: Number, required: true, min: 0 },
+    counts: {
+      transactions: { type: Number, required: true, default: 0 },
+      budgets: { type: Number, required: true, default: 0 },
+      goals: { type: Number, required: true, default: 0 },
+      recurring: { type: Number, required: true, default: 0 },
+      debts: { type: Number, required: true, default: 0 },
+      shoppingList: { type: Number, required: true, default: 0 },
+    },
+    snapshot: { type: Schema.Types.Mixed, required: true },
+  },
+  { versionKey: false }
+);
+
 function getOrCreateModel<T>(name: string, schema: Schema<T>): Model<T> {
   return (mongoose.models[name] as Model<T> | undefined) ?? mongoose.model<T>(name, schema);
 }
@@ -126,3 +164,8 @@ export const RecurringModel = getOrCreateModel<RecurringRule>('RecurringRule', r
 export const DebtModel = getOrCreateModel<DebtEntry>('DebtEntry', debtSchema);
 export const ShoppingItemModel = getOrCreateModel<ShoppingItem>('ShoppingItem', shoppingItemSchema);
 export const SettingsModel = getOrCreateModel<SettingsDocument>('AppSettings', settingsSchema);
+export const UserCloudBackupModel = getOrCreateModel<UserCloudBackupDocument>(
+  'UserCloudBackup',
+  userCloudBackupSchema
+);
+

@@ -26,7 +26,6 @@ interface SettingsViewProps {
   settings: AppSettings;
   health: HealthStatus | null;
   googleUser?: GoogleUser | null;
-  googleAccessToken?: string | null;
   onRequireReauth?: () => void;
   onSignOut?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
@@ -45,7 +44,6 @@ export function SettingsView({
   settings,
   health,
   googleUser = null,
-  googleAccessToken = null,
   onRequireReauth,
   onSignOut,
   onUpdateSettings,
@@ -153,11 +151,10 @@ export function SettingsView({
         </div>
       )}
 
-      {googleUser && googleAccessToken && onRequireReauth && onSignOut && (
+      {googleUser && onRequireReauth && onSignOut && (
         <GoogleDriveBackupCard
           language={settings.language}
           user={googleUser}
-          accessToken={googleAccessToken}
           onRequireReauth={onRequireReauth}
           onSignOut={onSignOut}
           onRestored={onDataChanged}

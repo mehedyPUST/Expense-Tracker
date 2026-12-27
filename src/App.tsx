@@ -124,11 +124,10 @@ export default function App() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  // Google Auth & Drive access state (access token held strictly in memory)
+  // Google Auth state (persisted across reloads via Firebase Auth)
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [needsAuth, setNeedsAuth] = useState(true);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
-  const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
@@ -263,16 +262,14 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = initGoogleAuth(
-      (signedInUser, accessToken) => {
+      (signedInUser) => {
         setGoogleUser(signedInUser);
-        setGoogleAccessToken(accessToken);
         setAvatarFailed(false);
         setNeedsAuth(false);
         setIsCheckingAuth(false);
       },
       () => {
         setGoogleUser(null);
-        setGoogleAccessToken(null);
         setNeedsAuth(true);
         setIsCheckingAuth(false);
       }
@@ -292,7 +289,6 @@ export default function App() {
     try {
       const result = await signInWithGoogle();
       setGoogleUser(result.user);
-      setGoogleAccessToken(result.accessToken);
       setAvatarFailed(false);
       setNeedsAuth(false);
       setIsCheckingAuth(false);
@@ -316,7 +312,6 @@ export default function App() {
   const handleGoogleSignOut = useCallback(async () => {
     await signOutGoogle();
     setGoogleUser(null);
-    setGoogleAccessToken(null);
     setNeedsAuth(true);
     setMobileNavOpen(false);
   }, []);
@@ -986,7 +981,6 @@ export default function App() {
               settings={settings}
               health={health}
               googleUser={googleUser}
-              googleAccessToken={googleAccessToken}
               onRequireReauth={() => void handleGoogleSignIn()}
               onSignOut={() => void handleGoogleSignOut()}
               onUpdateSettings={handleUpdateSettings}
