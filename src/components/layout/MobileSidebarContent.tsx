@@ -40,6 +40,13 @@ interface MobileSidebarContentProps {
   onSignOut: () => void;
 }
 
+const MOBILE_BOTTOM_NAV_KEYS = new Set<TabKey>([
+  'overview',
+  'transactions',
+  'budgets',
+  'analytics',
+]);
+
 export function MobileSidebarContent({
   settings,
   activeTab,
@@ -63,6 +70,12 @@ export function MobileSidebarContent({
   const bn = settings.language === 'bn';
   const userName = googleUser?.displayName || settings.profileName;
   const userSub = googleUser?.email || t.brandTag;
+  const drawerGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !MOBILE_BOTTOM_NAV_KEYS.has(item.key)),
+    }))
+    .filter((group) => group.items.length > 0);
   const themeOptions: Array<{ key: AppThemeMode; label: string; icon: typeof Sun }> = [
     { key: 'light', label: bn ? 'হালকা' : 'Light', icon: Sun },
     { key: 'dark', label: bn ? 'ডার্ক' : 'Dark', icon: Moon },
@@ -132,7 +145,7 @@ export function MobileSidebarContent({
         className="flex-1 px-3 pt-3 pb-2 space-y-4 overflow-y-auto scrollbar-subtle"
         aria-label="Mobile drawer navigation"
       >
-        {navGroups.map((group) => (
+        {drawerGroups.map((group) => (
           <div key={group.label} className="space-y-1">
             <p className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-slate-400 dark:text-slate-500">
               {group.label}
