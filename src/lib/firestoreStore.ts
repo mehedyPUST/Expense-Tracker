@@ -925,16 +925,31 @@ export const firestoreStore = {
     return updated;
   },
 
-  async recordRecurring(id: string): Promise<{ transaction: Transaction; recurring: RecurringRule }> {
+  async recordRecurring(
+    id: string,
+    overrides?: {
+      account?: string;
+      amount?: number;
+      date?: string;
+      title?: string;
+      note?: string;
+    }
+  ): Promise<{ transaction: Transaction; recurring: RecurringRule }> {
     const { uid, snapshot } = await ensureLoaded();
     const rule = snapshot.recurring.find((r) => r.id === id);
     if (!rule) throw new Error('Recurring rule not found');
 
     const txId = makeId('tx');
     const nowIso = new Date().toISOString();
-    const txDate = rule.nextDueDate;
+    const txDate = overrides?.date ? clampDate(overrides.date) : rule.nextDueDate;
+    const txAccount = (overrides?.account?.trim() || rule.account).slice(0, 64);
+    const txTitle = (overrides?.title?.trim() || rule.title).slice(0, 160);
+    const txAmount =
+      overrides?.amount !== undefined && Number.isFinite(overrides.amount) && overrides.amount > 0
+        ? Math.round(overrides.amount * 100) / 100
+        : rule.amount;
     const nextDueDate = advanceDueDate(rule.nextDueDate, rule.frequency);
-    const note = `Recurring (${rule.frequency})`;
+    const note = (overrides?.note?.trim() || `Recurring (${rule.frequency})`).slice(0, 500);
 
     const synced = await execFirestoreWrite(
       async () => {
@@ -942,11 +957,11 @@ export const firestoreStore = {
         batch.set(doc(db, 'users', uid, 'transactions', txId), {
           id: txId,
           ownerUid: uid,
-          title: rule.title.slice(0, 160),
-          amount: rule.amount,
+          title: txTitle,
+          amount: txAmount,
           type: rule.type,
           category: rule.category.slice(0, 64),
-          account: rule.account.slice(0, 64),
+          account: txAccount,
           date: txDate,
           note,
           createdAt: serverTimestamp(),
@@ -965,11 +980,11 @@ export const firestoreStore = {
 
     const transaction: Transaction = {
       id: txId,
-      title: rule.title,
-      amount: rule.amount,
+      title: txTitle,
+      amount: txAmount,
       type: rule.type,
       category: rule.category,
-      account: rule.account,
+      account: txAccount,
       date: txDate,
       note,
       createdAt: nowIso,

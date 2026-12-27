@@ -37,7 +37,13 @@ import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate, getCategoryColor } from '../lib/format';
 import { parseQuickEntry } from '../lib/quickParse';
 import { computeNetWorthBreakdown, getWalletMeta } from '../lib/wallets';
+import {
+  findDuplicateTransactions,
+  type DuplicateTxCandidate,
+  type DuplicateTxResult,
+} from '../lib/duplicates';
 import { CategoryIcon } from './CategoryIcon';
+import { DuplicateAlertModal } from './DuplicateAlertModal';
 
 interface OverviewViewProps {
   settings: AppSettings;
@@ -45,6 +51,7 @@ interface OverviewViewProps {
   budgets: Budget[];
   recurring?: RecurringRule[];
   recentTransactions: Transaction[];
+  allTransactions?: Transaction[];
   debtTotals?: { totalLent: number; totalBorrowed: number; net: number };
   loading: boolean;
   privacyMode?: boolean;
@@ -52,7 +59,9 @@ interface OverviewViewProps {
   onOpenTransfer?: () => void;
   onManageWallets?: () => void;
   onRecordRecurring?: (id: string) => Promise<void>;
+  onOpenRecordRecurring?: (rule: RecurringRule) => void;
   onQuickCreate?: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  onModifyQuickEntry?: (draft: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onEditEntry: (tx: Transaction) => void;
   onDeleteEntry: (id: string) => Promise<void>;
   onNavigate: (tab: 'transactions' | 'budgets' | 'analytics' | 'recurring') => void;
@@ -130,6 +139,7 @@ export function OverviewView({
   budgets,
   recurring = [],
   recentTransactions,
+  allTransactions,
   debtTotals = { totalLent: 0, totalBorrowed: 0, net: 0 },
   loading,
   privacyMode = false,
@@ -137,7 +147,9 @@ export function OverviewView({
   onOpenTransfer,
   onManageWallets,
   onRecordRecurring,
+  onOpenRecordRecurring,
   onQuickCreate,
+  onModifyQuickEntry,
   onEditEntry,
   onDeleteEntry,
   onNavigate,
@@ -147,6 +159,11 @@ export function OverviewView({
   const isDark = settings.theme === 'dark';
   const [quickText, setQuickText] = useState('');
   const [quickSaving, setQuickSaving] = useState(false);
+  const [quickDupState, setQuickDupState] = useState<{
+    draft: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>;
+    candidate: DuplicateTxCandidate;
+    result: DuplicateTxResult;
+  } | null>(null);
 
   const money = (
     amount: number,
@@ -249,16 +266,41 @@ export function OverviewView({
   const totalLiquid = netWorthInfo.totalLiquid;
   const positiveLiquidTotal = netWorthInfo.liquidAssets;
 
-  const handleQuickSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!parsedQuick || !onQuickCreate) return;
+  const commitQuickCreate = async (
+    draft: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>
+  ) => {
+    if (!onQuickCreate) return;
     setQuickSaving(true);
     try {
-      await onQuickCreate(parsedQuick);
+      await onQuickCreate(draft);
       setQuickText('');
+      setQuickDupState(null);
     } finally {
       setQuickSaving(false);
     }
+  };
+
+  const handleQuickSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!parsedQuick || !onQuickCreate) return;
+    const candidate: DuplicateTxCandidate = {
+      title: parsedQuick.title,
+      amount: parsedQuick.amount,
+      type: parsedQuick.type,
+      category: parsedQuick.category,
+      account: parsedQuick.account,
+      toAccount: parsedQuick.toAccount,
+      date: parsedQuick.date,
+    };
+    const dup = findDuplicateTransactions(
+      candidate,
+      allTransactions ?? recentTransactions
+    );
+    if (dup) {
+      setQuickDupState({ draft: parsedQuick, candidate, result: dup });
+      return;
+    }
+    await commitQuickCreate(parsedQuick);
   };
 
   return (
@@ -1112,10 +1154,16 @@ export function OverviewView({
                         {money(bill.amount, { decimals: 0 })} · {translateAccount(bill.account, settings.language)}
                       </p>
                     </div>
-                    {onRecordRecurring && (
+                    {(onOpenRecordRecurring || onRecordRecurring) && (
                       <button
                         type="button"
-                        onClick={() => void onRecordRecurring(bill.id)}
+                        onClick={() => {
+                          if (onOpenRecordRecurring) {
+                            onOpenRecordRecurring(bill);
+                          } else if (onRecordRecurring) {
+                            void onRecordRecurring(bill.id);
+                          }
+                        }}
                         className="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/80 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {t.recordNow}
@@ -1128,6 +1176,32 @@ export function OverviewView({
           </div>
         </div>
       </div>
+
+      <DuplicateAlertModal
+        open={Boolean(quickDupState)}
+        settings={settings}
+        privacyMode={privacyMode}
+        candidate={quickDupState?.candidate}
+        result={quickDupState?.result}
+        submitting={quickSaving}
+        onCancel={() => {
+          setQuickDupState(null);
+        }}
+        onModify={() => {
+          if (quickDupState) {
+            const draft = quickDupState.draft;
+            setQuickDupState(null);
+            onModifyQuickEntry?.(draft);
+          } else {
+            setQuickDupState(null);
+          }
+        }}
+        onForceAdd={() => {
+          if (quickDupState) {
+            void commitQuickCreate(quickDupState.draft);
+          }
+        }}
+      />
     </div>
   );
 }

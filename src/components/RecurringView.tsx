@@ -4,12 +4,19 @@ import type {
   AppSettings,
   RecurringFrequency,
   RecurringRule,
+  Transaction,
   WalletBalance,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
+import { findDuplicateRecurringRules } from '../lib/duplicates';
 import { DateInput } from './DateInput';
 import { NumericInput } from './NumericInput';
+import { DuplicateAlertModal } from './DuplicateAlertModal';
+import {
+  RecurringRecordModal,
+  type RecurringRecordOverrides,
+} from './RecurringRecordModal';
 import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
 
@@ -17,9 +24,10 @@ interface RecurringViewProps {
   settings: AppSettings;
   items: RecurringRule[];
   walletBalances?: WalletBalance[];
+  allTransactions?: Transaction[];
   privacyMode?: boolean;
   onCreate: (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => Promise<void>;
-  onRecord: (id: string) => Promise<void>;
+  onRecord: (id: string, overrides?: RecurringRecordOverrides) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
 
@@ -27,6 +35,7 @@ export function RecurringView({
   settings,
   items,
   walletBalances = [],
+  allTransactions = [],
   privacyMode = false,
   onCreate,
   onRecord,
@@ -46,7 +55,12 @@ export function RecurringView({
   const [account, setAccount] = useState(settings.accounts[0] ?? 'Bank');
   const [frequency, setFrequency] = useState<RecurringFrequency>('monthly');
   const [nextDueDate, setNextDueDate] = useState(getTodayDate());
-  const [recordingId, setRecordingId] = useState<string | null>(null);
+  const [recordingRule, setRecordingRule] = useState<RecurringRule | null>(null);
+  const [savingRule, setSavingRule] = useState(false);
+  const [dupRuleState, setDupRuleState] = useState<{
+    candidate: Omit<RecurringRule, 'id' | 'lastRecordedAt'>;
+    matches: RecurringRule[];
+  } | null>(null);
 
   useEffect(() => {
     if (!settings.accounts.includes(account) && settings.accounts.length > 0) {
@@ -59,11 +73,24 @@ export function RecurringView({
   const freqLabel = (f: RecurringFrequency) =>
     f === 'weekly' ? t.freqWeekly : f === 'yearly' ? t.freqYearly : t.freqMonthly;
 
+  const commitCreate = async (payload: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => {
+    setSavingRule(true);
+    try {
+      await onCreate(payload);
+      setTitle('');
+      setAmount('');
+      setDupRuleState(null);
+      setShowForm(false);
+    } finally {
+      setSavingRule(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const num = Number(amount);
     if (!title.trim() || !Number.isFinite(num) || num <= 0) return;
-    await onCreate({
+    const payload: Omit<RecurringRule, 'id' | 'lastRecordedAt'> = {
       title: title.trim(),
       amount: num,
       type,
@@ -72,19 +99,22 @@ export function RecurringView({
       frequency,
       nextDueDate,
       active: true,
-    });
-    setTitle('');
-    setAmount('');
-    setShowForm(false);
-  };
-
-  const handleRecord = async (id: string) => {
-    setRecordingId(id);
-    try {
-      await onRecord(id);
-    } finally {
-      setRecordingId(null);
+    };
+    const matches = findDuplicateRecurringRules(
+      {
+        title: payload.title,
+        amount: payload.amount,
+        type: payload.type,
+        category: payload.category,
+        frequency: payload.frequency,
+      },
+      items
+    );
+    if (matches.length > 0) {
+      setDupRuleState({ candidate: payload, matches });
+      return;
     }
+    await commitCreate(payload);
   };
 
   return (
@@ -273,9 +303,8 @@ export function RecurringView({
 
                   <button
                     type="button"
-                    disabled={recordingId === rule.id}
-                    onClick={() => handleRecord(rule.id)}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                    onClick={() => setRecordingRule(rule)}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     {t.recordNow}
@@ -295,6 +324,37 @@ export function RecurringView({
           </div>
         )}
       </div>
+
+      <RecurringRecordModal
+        rule={recordingRule}
+        settings={settings}
+        walletBalances={walletBalances}
+        allTransactions={allTransactions}
+        privacyMode={privacyMode}
+        onClose={() => setRecordingRule(null)}
+        onConfirm={async (id, overrides) => {
+          await onRecord(id, overrides);
+        }}
+      />
+
+      <DuplicateAlertModal
+        open={Boolean(dupRuleState)}
+        settings={settings}
+        privacyMode={privacyMode}
+        recurringCandidate={dupRuleState?.candidate}
+        recurringMatches={dupRuleState?.matches}
+        submitting={savingRule}
+        onCancel={() => {
+          setDupRuleState(null);
+          setShowForm(false);
+        }}
+        onModify={() => {
+          setDupRuleState(null);
+        }}
+        onForceAdd={() => {
+          if (dupRuleState) void commitCreate(dupRuleState.candidate);
+        }}
+      />
     </div>
   );
 }

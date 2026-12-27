@@ -2,10 +2,16 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Calculator, Check, Pencil, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import type { AppSettings, ShoppingItem, WalletBalance } from '../types';
+import type { AppSettings, ShoppingItem, Transaction, WalletBalance } from '../types';
 import { COPY } from '../lib/i18n';
 import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
+import {
+  findDuplicateTransactions,
+  type DuplicateTxCandidate,
+  type DuplicateTxResult,
+} from '../lib/duplicates';
 import { NumericInput } from './NumericInput';
+import { DuplicateAlertModal } from './DuplicateAlertModal';
 import { banglaToEnglishDigits, formatDigitsForLanguage } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
 
@@ -13,6 +19,7 @@ interface ShoppingViewProps {
   settings: AppSettings;
   items: ShoppingItem[];
   walletBalances?: WalletBalance[];
+  allTransactions?: Transaction[];
   privacyMode?: boolean;
   onAdd: (data: { name: string; quantity?: string; estimatedPrice?: number }) => Promise<void>;
   onUpdate?: (
@@ -104,6 +111,7 @@ export function ShoppingView({
   settings,
   items,
   walletBalances = [],
+  allTransactions = [],
   privacyMode = false,
   onAdd,
   onUpdate,
@@ -129,6 +137,17 @@ export function ShoppingView({
   const [account, setAccount] = useState(settings.accounts[0] ?? 'Cash');
   const [actualTotal, setActualTotal] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [dupCheckout, setDupCheckout] = useState<{
+    candidate: DuplicateTxCandidate;
+    result: DuplicateTxResult;
+    payload: {
+      account: string;
+      category: string;
+      totalAmount: number;
+      title: string;
+      date: string;
+    };
+  } | null>(null);
 
   useEffect(() => {
     if (!settings.accounts.includes(account) && settings.accounts.length > 0) {
@@ -228,24 +247,49 @@ export function ShoppingView({
     }
   };
 
-  const handleCheckout = async () => {
-    const finalAmount = Number(actualTotal) || checkedTotal;
-    if (!Number.isFinite(finalAmount) || finalAmount <= 0) return;
+  const commitCheckout = async (payload: {
+    account: string;
+    category: string;
+    totalAmount: number;
+    title: string;
+    date: string;
+  }) => {
     setSubmitting(true);
     try {
-      await onCheckout({
-        account,
-        category: settings.expenseCategories.includes('Groceries')
-          ? 'Groceries'
-          : settings.expenseCategories[0] ?? 'Food',
-        totalAmount: finalAmount,
-        title: bn ? 'বাজারের খরচ' : 'Grocery Shopping',
-        date: getTodayDate(),
-      });
+      await onCheckout(payload);
       setActualTotal('');
+      setDupCheckout(null);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCheckout = async () => {
+    const finalAmount = Number(actualTotal) || checkedTotal;
+    if (!Number.isFinite(finalAmount) || finalAmount <= 0) return;
+    const payload = {
+      account,
+      category: settings.expenseCategories.includes('Groceries')
+        ? 'Groceries'
+        : settings.expenseCategories[0] ?? 'Food',
+      totalAmount: finalAmount,
+      title: bn ? 'বাজারের খরচ' : 'Grocery Shopping',
+      date: getTodayDate(),
+    };
+    const candidate: DuplicateTxCandidate = {
+      title: payload.title,
+      amount: payload.totalAmount,
+      type: 'expense',
+      category: payload.category,
+      account: payload.account,
+      date: payload.date,
+    };
+    const dup = findDuplicateTransactions(candidate, allTransactions);
+    if (dup) {
+      setDupCheckout({ candidate, result: dup, payload });
+      return;
+    }
+    await commitCheckout(payload);
   };
 
   return (
@@ -554,6 +598,20 @@ export function ShoppingView({
           </div>
         </div>
       )}
+
+      <DuplicateAlertModal
+        open={Boolean(dupCheckout)}
+        settings={settings}
+        privacyMode={privacyMode}
+        candidate={dupCheckout?.candidate}
+        result={dupCheckout?.result}
+        submitting={submitting}
+        onCancel={() => setDupCheckout(null)}
+        onModify={() => setDupCheckout(null)}
+        onForceAdd={() => {
+          if (dupCheckout) void commitCheckout(dupCheckout.payload);
+        }}
+      />
     </div>
   );
 }

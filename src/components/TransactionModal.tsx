@@ -11,15 +11,23 @@ import {
   formatAccountOptionLabel,
   OPENING_BALANCE_CATEGORY,
 } from '../lib/wallets';
+import {
+  findDuplicateTransactions,
+  type DuplicateTxCandidate,
+  type DuplicateTxResult,
+} from '../lib/duplicates';
+import { DuplicateAlertModal } from './DuplicateAlertModal';
 
 interface TransactionModalProps {
   open: boolean;
   editing: Transaction | null;
   initialType?: TransactionType;
+  prefill?: Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>> | null;
   settings: AppSettings;
   walletBalances?: WalletBalance[];
   privacyMode?: boolean;
   recentTransactions?: Transaction[];
+  allTransactions?: Transaction[];
   onClose: () => void;
   onSaved: () => Promise<void>;
   onCreate: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
@@ -104,10 +112,12 @@ export function TransactionModal({
   open,
   editing,
   initialType = 'expense',
+  prefill = null,
   settings,
   walletBalances = [],
   privacyMode = false,
   recentTransactions = [],
+  allTransactions,
   onClose,
   onSaved,
   onCreate,
@@ -119,6 +129,7 @@ export function TransactionModal({
   const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const optionLabel = (acc: string) =>
     formatAccountOptionLabel(acc, balanceMap, settings, privacyMode);
+  const dupSource = allTransactions ?? recentTransactions;
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amountExpr, setAmountExpr] = useState('');
@@ -130,10 +141,16 @@ export function TransactionModal({
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [dupState, setDupState] = useState<{
+    candidate: DuplicateTxCandidate;
+    result: DuplicateTxResult;
+    addAnother: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setError('');
+    setDupState(null);
     if (editing) {
       setType(editing.type);
       setAmountExpr(String(editing.amount));
@@ -148,6 +165,29 @@ export function TransactionModal({
       );
       setDate(editing.date);
       setNote(editing.note ?? '');
+    } else if (prefill) {
+      const nextType = prefill.type ?? initialType;
+      setType(nextType);
+      setAmountExpr(prefill.amount ? String(prefill.amount) : '');
+      setTitle(prefill.title ?? '');
+      setCategory(
+        prefill.category ??
+          (nextType === 'income'
+            ? settings.incomeCategories[0] ?? 'Salary'
+            : settings.expenseCategories[0] ?? 'Food')
+      );
+      const nextAcc =
+        prefill.account && settings.accounts.includes(prefill.account)
+          ? prefill.account
+          : settings.accounts[0] ?? 'Cash';
+      setAccount(nextAcc);
+      setToAccount(
+        prefill.toAccount && settings.accounts.includes(prefill.toAccount)
+          ? prefill.toAccount
+          : settings.accounts.find((a) => a !== nextAcc) ?? settings.accounts[0] ?? 'bKash'
+      );
+      setDate(prefill.date ?? getTodayDate());
+      setNote(prefill.note ?? '');
     } else {
       setType(initialType);
       setAmountExpr('');
@@ -168,7 +208,7 @@ export function TransactionModal({
       setDate(getTodayDate());
       setNote('');
     }
-  }, [open, editing, initialType, settings.accounts, settings.expenseCategories, settings.incomeCategories, settings.language]);
+  }, [open, editing, prefill, initialType, settings.accounts, settings.expenseCategories, settings.incomeCategories, settings.language]);
 
   useEffect(() => {
     if (!open) return;
@@ -283,7 +323,7 @@ export function TransactionModal({
     setAmountExpr(String(tpl.amount));
   };
 
-  const persistEntry = async (addAnother: boolean) => {
+  const persistEntry = async (addAnother: boolean, force = false) => {
     setError('');
     setSavedAnotherNotice(false);
     if (!title.trim()) {
@@ -307,24 +347,57 @@ export function TransactionModal({
       return;
     }
 
+    const payload: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'> = {
+      title: title.trim(),
+      amount: parsedAmount,
+      type,
+      category: type === 'transfer' ? 'Transfer' : category,
+      account,
+      ...(type === 'transfer' ? { toAccount } : {}),
+      date,
+      note: note.trim(),
+    };
+
+    if (!editing && !force) {
+      const dup = findDuplicateTransactions(
+        {
+          title: payload.title,
+          amount: payload.amount,
+          type: payload.type,
+          category: payload.category,
+          account: payload.account,
+          toAccount: payload.toAccount,
+          date: payload.date,
+        },
+        dupSource
+      );
+      if (dup) {
+        setDupState({
+          candidate: {
+            title: payload.title,
+            amount: payload.amount,
+            type: payload.type,
+            category: payload.category,
+            account: payload.account,
+            toAccount: payload.toAccount,
+            date: payload.date,
+          },
+          result: dup,
+          addAnother,
+        });
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
-      const payload: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'> = {
-        title: title.trim(),
-        amount: parsedAmount,
-        type,
-        category: type === 'transfer' ? 'Transfer' : category,
-        account,
-        ...(type === 'transfer' ? { toAccount } : {}),
-        date,
-        note: note.trim(),
-      };
       if (editing) {
         await onUpdate(editing.id, payload);
       } else {
         await onCreate(payload);
       }
       await onSaved();
+      setDupState(null);
       if (addAnother && !editing) {
         setAmountExpr('');
         setTitle('');
@@ -833,6 +906,27 @@ export function TransactionModal({
           </div>
         </form>
       </div>
+
+      <DuplicateAlertModal
+        open={Boolean(dupState)}
+        settings={settings}
+        privacyMode={privacyMode}
+        candidate={dupState?.candidate}
+        result={dupState?.result}
+        submitting={submitting}
+        onCancel={() => {
+          setDupState(null);
+          onClose();
+        }}
+        onModify={() => {
+          setDupState(null);
+          const amountEl = document.getElementById('tx-amount');
+          if (amountEl) amountEl.focus();
+        }}
+        onForceAdd={() => {
+          if (dupState) void persistEntry(dupState.addAnother, true);
+        }}
+      />
     </div>
   );
 }

@@ -113,8 +113,17 @@ export const api = {
     return res;
   },
 
-  recordRecurring: async (id: string) => {
-    const res = await firestoreStore.recordRecurring(id);
+  recordRecurring: async (
+    id: string,
+    overrides?: {
+      account?: string;
+      amount?: number;
+      date?: string;
+      title?: string;
+      note?: string;
+    }
+  ) => {
+    const res = await firestoreStore.recordRecurring(id, overrides);
     triggerSync();
     return res;
   },

@@ -65,6 +65,10 @@ import { SettingsView } from './components/SettingsView';
 import { AdminView } from './components/AdminView';
 import { TransactionModal } from './components/TransactionModal';
 import {
+  RecurringRecordModal,
+  type RecurringRecordOverrides,
+} from './components/RecurringRecordModal';
+import {
   WalletManagerModal,
   type WalletAdjustment,
 } from './components/WalletManagerModal';
@@ -149,6 +153,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null);
   const [recentTx, setRecentTx] = useState<Transaction[]>([]);
+  const [allTx, setAllTx] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [budgetDaysRemaining, setBudgetDaysRemaining] = useState(1);
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
@@ -181,6 +186,11 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [walletManagerOpen, setWalletManagerOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [modalPrefill, setModalPrefill] = useState<
+    Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>> | null
+  >(null);
+  const [overviewRecordingRule, setOverviewRecordingRule] =
+    useState<RecurringRule | null>(null);
   const [modalInitialType, setModalInitialType] = useState<TransactionType>('expense');
   const [commandOpen, setCommandOpen] = useState(false);
   const [txDrill, setTxDrill] = useState<{ category: string; account: string }>({
@@ -287,6 +297,7 @@ export default function App() {
         loadedHealth,
         loadedAnalytics,
         loadedTx,
+        loadedAllTx,
         loadedBudgets,
         loadedGoals,
         loadedRecurring,
@@ -297,6 +308,7 @@ export default function App() {
         api.health(),
         api.getAnalytics(selectedMonth, analyticsRange),
         api.listTransactions({ month: selectedMonth, sort: 'date_desc' }),
+        api.listTransactions({ month: 'all', sort: 'date_desc' }),
         api.listBudgets(effectiveBudgetMonth),
         api.listGoals(),
         api.listRecurring(),
@@ -310,6 +322,7 @@ export default function App() {
       setHealth(loadedHealth);
       setAnalytics(loadedAnalytics);
       setRecentTx(loadedTx.items);
+      setAllTx(loadedAllTx.items);
       setBudgets(loadedBudgets.items);
       setBudgetDaysRemaining(loadedBudgets.daysRemaining);
       setGoals(loadedGoals.items);
@@ -354,13 +367,15 @@ export default function App() {
   }, [isRefreshing, loadAll, settings.language, showToast]);
 
   const refreshCore = useCallback(async () => {
-    const [loadedAnalytics, loadedTx, loadedBudgets] = await Promise.all([
+    const [loadedAnalytics, loadedTx, loadedAllTx, loadedBudgets] = await Promise.all([
       api.getAnalytics(selectedMonth, analyticsRange),
       api.listTransactions({ month: selectedMonth, sort: 'date_desc' }),
+      api.listTransactions({ month: 'all', sort: 'date_desc' }),
       api.listBudgets(effectiveBudgetMonth),
     ]);
     setAnalytics(loadedAnalytics);
     setRecentTx(loadedTx.items);
+    setAllTx(loadedAllTx.items);
     setBudgets(loadedBudgets.items);
     setBudgetDaysRemaining(loadedBudgets.daysRemaining);
     setRefreshToken((n) => n + 1);
@@ -489,6 +504,8 @@ export default function App() {
     setModalOpen(false);
     setWalletManagerOpen(false);
     setEditingTx(null);
+    setModalPrefill(null);
+    setOverviewRecordingRule(null);
     setCommandOpen(false);
   }, [navigateToTab]);
 
@@ -508,16 +525,17 @@ export default function App() {
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable);
-      if (isInput || modalOpen || walletManagerOpen || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isInput || modalOpen || walletManagerOpen || overviewRecordingRule || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setEditingTx(null);
+        setModalPrefill(null);
         setModalOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, walletManagerOpen, commandOpen]);
+  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, walletManagerOpen, overviewRecordingRule, commandOpen]);
 
   // Prevent background page scrolling while overlays are open
   useEffect(() => {
@@ -531,18 +549,21 @@ export default function App() {
 
   const handleOpenAdd = () => {
     setEditingTx(null);
+    setModalPrefill(null);
     setModalInitialType('expense');
     setModalOpen(true);
   };
 
   const handleOpenTransfer = () => {
     setEditingTx(null);
+    setModalPrefill(null);
     setModalInitialType('transfer');
     setModalOpen(true);
   };
 
   const handleOpenEdit = (tx: Transaction) => {
     setEditingTx(tx);
+    setModalPrefill(null);
     setModalOpen(true);
   };
 
@@ -745,8 +766,11 @@ export default function App() {
     await refreshRecurring();
   };
 
-  const handleRecordRecurring = async (id: string) => {
-    await api.recordRecurring(id);
+  const handleRecordRecurring = async (
+    id: string,
+    overrides?: RecurringRecordOverrides
+  ) => {
+    await api.recordRecurring(id, overrides);
     await Promise.all([refreshCore(), refreshRecurring()]);
     showToast(t.recordedToast);
   };
@@ -1295,7 +1319,7 @@ export default function App() {
 
       <PullToRefresh
         language={settings.language}
-        disabled={modalOpen || commandOpen || mobileNavOpen}
+        disabled={modalOpen || walletManagerOpen || Boolean(overviewRecordingRule) || commandOpen || mobileNavOpen}
         onRefresh={handleManualRefresh}
       />
 
@@ -1530,6 +1554,7 @@ export default function App() {
               budgets={budgets}
               recurring={recurring}
               recentTransactions={recentTx}
+              allTransactions={allTx}
               debtTotals={debtTotals}
               loading={loading}
               privacyMode={privacyMode}
@@ -1537,7 +1562,14 @@ export default function App() {
               onOpenTransfer={handleOpenTransfer}
               onManageWallets={() => setWalletManagerOpen(true)}
               onRecordRecurring={handleRecordRecurring}
+              onOpenRecordRecurring={(rule) => setOverviewRecordingRule(rule)}
               onQuickCreate={handleQuickCreate}
+              onModifyQuickEntry={(draft) => {
+                setEditingTx(null);
+                setModalPrefill(draft);
+                setModalInitialType(draft.type);
+                setModalOpen(true);
+              }}
               onEditEntry={handleOpenEdit}
               onDeleteEntry={handleDeleteTx}
               onNavigate={(tab) => {
@@ -1611,6 +1643,7 @@ export default function App() {
               settings={settings}
               items={recurring}
               walletBalances={analytics?.walletBalances ?? []}
+              allTransactions={allTx}
               privacyMode={privacyMode}
               onCreate={handleCreateRecurring}
               onRecord={handleRecordRecurring}
@@ -1637,6 +1670,7 @@ export default function App() {
               settings={settings}
               items={shoppingItems}
               walletBalances={analytics?.walletBalances ?? []}
+              allTransactions={allTx}
               privacyMode={privacyMode}
               onAdd={handleAddShopping}
               onUpdate={handleUpdateShopping}
@@ -1803,20 +1837,34 @@ export default function App() {
       <TransactionModal
         open={modalOpen}
         editing={editingTx}
+        prefill={modalPrefill}
         initialType={modalInitialType}
         settings={settings}
         walletBalances={analytics?.walletBalances ?? []}
         privacyMode={privacyMode}
         recentTransactions={recentTx}
+        allTransactions={allTx}
         onClose={() => {
           setModalOpen(false);
           setEditingTx(null);
+          setModalPrefill(null);
           setModalInitialType('expense');
         }}
         onSaved={refreshCore}
         onCreate={handleCreateTx}
         onUpdate={handleUpdateTx}
         onDelete={handleDeleteTx}
+      />
+
+      {/* Recurring Record Modal (for Overview Upcoming Bills) */}
+      <RecurringRecordModal
+        rule={overviewRecordingRule}
+        settings={settings}
+        walletBalances={analytics?.walletBalances ?? []}
+        allTransactions={allTx}
+        privacyMode={privacyMode}
+        onClose={() => setOverviewRecordingRule(null)}
+        onConfirm={handleRecordRecurring}
       />
 
       {/* Money Sources & Live Balances Modal */}
