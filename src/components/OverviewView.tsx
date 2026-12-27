@@ -696,9 +696,18 @@ export function OverviewView({
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-            {analytics!.walletBalances.map((w) => {
+            {analytics!.walletBalances.map((w, idx, list) => {
               const meta = getWalletMeta(w.account);
               const Icon = meta.icon;
+              const isLast = idx === list.length - 1;
+              const orphanSpanClass = isLast
+                ? [
+                    list.length % 2 === 1 ? 'col-span-2' : 'col-span-1',
+                    list.length % 3 === 1 ? 'sm:col-span-3' : 'sm:col-span-1',
+                    list.length % 4 === 1 ? 'lg:col-span-4' : 'lg:col-span-1',
+                    list.length % 5 === 1 ? 'xl:col-span-5' : 'xl:col-span-1',
+                  ].join(' ')
+                : '';
               const sharePct =
                 positiveLiquidTotal > 0 && w.balance > 0
                   ? Math.min(100, (w.balance / positiveLiquidTotal) * 100)
@@ -708,7 +717,7 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className="group min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-3.5 sm:p-4 text-left transition-colors cursor-pointer"
+                  className={`group min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${orphanSpanClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
