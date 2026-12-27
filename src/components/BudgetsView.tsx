@@ -186,41 +186,92 @@ export function BudgetsView({
         )}
       </form>
 
-      {/* Summary line */}
-      {budgets.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.budgetLimit}</p>
-            <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
-              {money(totalLimit)}
-            </p>
-          </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.spent}</p>
-            <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
-              {money(totalSpent)}
-            </p>
-          </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {totalRemaining >= 0 ? t.remaining : t.exceededBy} · {daysRemaining} {t.daysLeft}
-            </p>
-            <p
-              className={`mt-1 text-xl font-mono tabular-nums font-semibold ${
-                totalRemaining >= 0
-                  ? 'text-teal-700 dark:text-teal-400'
-                  : 'text-rose-700 dark:text-rose-400'
-              }`}
-            >
-              {money(Math.abs(totalRemaining))}
-            </p>
-          </div>
-        </div>
-      )}
+      {/* Total Budget Health Hero */}
+      {budgets.length > 0 && (() => {
+        const overallPctRaw = totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0;
+        const overallPct = Math.min(100, overallPctRaw);
+        const overTotal = totalRemaining < 0;
+        const safeDailyTotal = daysRemaining > 0 && totalRemaining > 0 ? totalRemaining / daysRemaining : 0;
+        const barColor = overTotal
+          ? 'bg-rose-500'
+          : overallPctRaw >= 80
+            ? 'bg-amber-500'
+            : 'bg-emerald-500 dark:bg-[#00ff84] classic:bg-[#ff4d00]';
+        return (
+          <section
+            className={`rounded-2xl surface-card surface-hero border p-5 sm:p-6 space-y-4 ${
+              overTotal ? 'amanah-card-rose' : 'amanah-card-emerald'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {totalRemaining >= 0 ? t.remaining : t.exceededBy} · {daysRemaining} {t.daysLeft}
+                </p>
+                <p
+                  className={`text-3xl sm:text-4xl font-display tabular-nums font-extrabold tracking-tight ${
+                    overTotal
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-slate-900 dark:text-slate-50'
+                  }`}
+                >
+                  {money(Math.abs(totalRemaining))}
+                </p>
+                {safeDailyTotal > 0 && (
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    {t.dailyAllowance}:{' '}
+                    <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ff84] classic:text-[#e03800]">
+                      {money(safeDailyTotal)}
+                    </strong>
+                  </p>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-6 text-left sm:text-right shrink-0">
+                <div>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.spent}</p>
+                  <p className="text-lg font-mono tabular-nums font-bold text-slate-900 dark:text-slate-50">
+                    {money(totalSpent)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t.budgetLimit}</p>
+                  <p className="text-lg font-mono tabular-nums font-bold text-slate-900 dark:text-slate-50">
+                    {money(totalLimit)}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="relative h-2.5 w-full rounded-full bg-white/75 dark:bg-[#082f42] overflow-visible">
+                <div className="w-full h-full rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full ${barColor}`} style={{ width: `${overallPct}%` }} />
+                </div>
+                {isCurrentMonth && (
+                  <span
+                    className="absolute -top-1 -bottom-1 w-[2px] bg-slate-900/60 dark:bg-white/75 rounded-full pointer-events-none"
+                    style={{ left: `${monthPacePct}%` }}
+                    title={`${t.paceTodayLabel}: ${monthPacePct}%`}
+                  />
+                )}
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="font-mono tabular-nums font-semibold">
+                  {overallPctRaw.toFixed(0)}% {t.spent}
+                </span>
+                {isCurrentMonth && (
+                  <span className="font-mono tabular-nums">
+                    {t.paceTodayLabel} {monthPacePct}%
+                  </span>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Budget Cards */}
       {budgets.length === 0 ? (
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] px-6 py-16 text-center">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001f2f] border border-slate-200/80 dark:border-[#164458] px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noBudgets}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noBudgetsSub}</p>
         </div>
@@ -232,10 +283,10 @@ export function BudgetsView({
             const over = pctRaw > 100;
             const warn = !over && pctRaw >= 80;
             const barClass = over
-              ? 'bg-rose-600'
+              ? 'bg-rose-500'
               : warn
                 ? 'bg-amber-500'
-                : 'bg-teal-600 dark:bg-teal-500';
+                : 'bg-emerald-500 dark:bg-[#00ff84] classic:bg-[#ff4d00]';
             const statusText = over
               ? t.statusOver
               : warn
@@ -245,7 +296,13 @@ export function BudgetsView({
             return (
               <div
                 key={b.id}
-                className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 space-y-3"
+                className={`rounded-2xl surface-card surface-interactive border p-5 space-y-3 ${
+                  over
+                    ? 'amanah-card-rose'
+                    : warn
+                      ? 'amanah-card-amber'
+                      : 'amanah-card-slate bg-white dark:bg-[#001f2f]'
+                }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

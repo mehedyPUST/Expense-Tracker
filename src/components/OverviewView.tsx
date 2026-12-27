@@ -2,22 +2,27 @@ import { useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Cell,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import {
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   CalendarClock,
   CheckCircle2,
   CornerDownLeft,
+  Flame,
   Pencil,
   Plus,
   SlidersHorizontal,
@@ -33,6 +38,7 @@ import type {
   RecurringRule,
   Transaction,
 } from '../types';
+import type { AppThemeMode } from '../lib/routes';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate, getCategoryColor, getTodayDate } from '../lib/format';
 import { parseQuickEntry } from '../lib/quickParse';
@@ -56,7 +62,9 @@ interface OverviewViewProps {
   debtTotals?: { totalLent: number; totalBorrowed: number; net: number };
   loading: boolean;
   privacyMode?: boolean;
+  themeMode?: AppThemeMode;
   onAddEntry: () => void;
+  onOpenIncome?: () => void;
   onOpenTransfer?: () => void;
   onManageWallets?: () => void;
   onRecordRecurring?: (id: string) => Promise<void>;
@@ -144,7 +152,9 @@ export function OverviewView({
   debtTotals = { totalLent: 0, totalBorrowed: 0, net: 0 },
   loading,
   privacyMode = false,
+  themeMode = 'light',
   onAddEntry,
+  onOpenIncome,
   onOpenTransfer,
   onManageWallets,
   onRecordRecurring,
@@ -157,7 +167,11 @@ export function OverviewView({
   onDrillDown,
 }: OverviewViewProps) {
   const t = COPY[settings.language];
-  const isDark = settings.theme === 'dark';
+  const isClassic = themeMode === 'classic';
+  const isDark = !isClassic && (themeMode === 'dark' || settings.theme === 'dark');
+  const accentHex = isDark ? '#00ff84' : isClassic ? '#ff4d00' : '#00ba66';
+  const accentSoftHex = isDark ? '#00f5e0' : isClassic ? '#ff8a00' : '#00afa0';
+  const expenseHex = isDark ? '#ff5c7f' : '#ff2957';
   const [quickText, setQuickText] = useState('');
   const [quickSaving, setQuickSaving] = useState(false);
   const [quickDupState, setQuickDupState] = useState<{
@@ -203,12 +217,52 @@ export function OverviewView({
     avgDailyExpense: 0,
   };
 
-  const chartGridColor = isDark ? '#163948' : '#E5ECEA';
-  const chartTextColor = isDark ? '#829EAE' : '#5C6B73';
+  const chartGridColor = isDark ? '#164458' : isClassic ? '#eceef6' : '#dff0e9';
+  const chartTextColor = isDark ? '#87acc0' : '#586670';
 
   const topCategories = (analytics?.categoryBreakdown ?? []).slice(0, 6);
   const totalCategorySpend = topCategories.reduce((sum, c) => sum + c.amount, 0);
   const topBudgets = budgets.slice(0, 4);
+
+  // Live 14-day daily spending velocity computed from actual ledger transactions
+  const velocityData = useMemo(() => {
+    const source = allTransactions ?? recentTransactions;
+    const byDate = new Map<string, { total: number; count: number }>();
+    for (const tx of source) {
+      if (tx.type !== 'expense') continue;
+      const cur = byDate.get(tx.date) ?? { total: 0, count: 0 };
+      cur.total += tx.amount;
+      cur.count += 1;
+      byDate.set(tx.date, cur);
+    }
+    const today = new Date();
+    const days: Array<{
+      date: string;
+      label: string;
+      amount: number;
+      count: number;
+      isToday: boolean;
+    }> = [];
+    for (let offset = 13; offset >= 0; offset -= 1) {
+      const dt = new Date(today);
+      dt.setDate(today.getDate() - offset);
+      const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+        dt.getDate()
+      ).padStart(2, '0')}`;
+      const hit = byDate.get(iso) ?? { total: 0, count: 0 };
+      days.push({
+        date: iso,
+        label: String(dt.getDate()),
+        amount: Math.round(hit.total),
+        count: hit.count,
+        isToday: offset === 0,
+      });
+    }
+    const total14 = days.reduce((s, d) => s + d.amount, 0);
+    const avg14 = total14 / 14;
+    const peak = days.reduce((max, d) => (d.amount > max.amount ? d : max), days[0]);
+    return { days, total14, avg14, peak };
+  }, [allTransactions, recentTransactions]);
 
   const renderDelta = (pct: number, invert = false) => {
     if (!Number.isFinite(pct) || pct === 0) {
@@ -324,7 +378,7 @@ export function OverviewView({
 
             <div className="space-y-1.5">
               <p
-                className={`text-[38px] sm:text-[44px] lg:text-[46px] leading-none font-mono tabular-nums font-bold tracking-tight ${
+                className={`text-[38px] sm:text-[46px] lg:text-[50px] leading-none font-display tabular-nums font-extrabold tracking-tight ${
                   safeToSpend < 0
                     ? 'text-rose-600 dark:text-rose-400'
                     : 'text-slate-900 dark:text-slate-50'
@@ -333,10 +387,10 @@ export function OverviewView({
                 {money(safeToSpend, { signed: safeToSpend < 0, decimals: 0 })}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                 <span className="whitespace-nowrap">
                   {t.safePerDayLabel}{' '}
-                  <strong className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#00ed64]">
+                  <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ff84] classic:text-[#e03800]">
                     {money(dailySafeAllowance, { decimals: 0 })}
                   </strong>
                 </span>
@@ -347,11 +401,53 @@ export function OverviewView({
                     </span>
                     <span className="whitespace-nowrap">
                       {settings.language === 'bn' ? 'আনুমানিক ব্যয়' : 'Projected'}{' '}
-                      <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                      <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                         {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
                       </span>
                     </span>
                   </>
+                )}
+              </div>
+
+              {/* Instant Quick-Action Dock */}
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={onAddEntry}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>{t.expense}</span>
+                </button>
+                {onOpenIncome && (
+                  <button
+                    type="button"
+                    onClick={onOpenIncome}
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ff84] dark:hover:bg-[#38ff9e] classic:bg-[#ff4d00] classic:hover:bg-[#e64400] text-white dark:text-[#000f18] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ArrowDownLeft className="w-3.5 h-3.5" />
+                    <span>{t.income}</span>
+                  </button>
+                )}
+                {onOpenTransfer && (
+                  <button
+                    type="button"
+                    onClick={onOpenTransfer}
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082f42] border border-slate-200/90 dark:border-[#1c5268] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ff84]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-teal-600 dark:text-[#00f5e0] classic:text-[#ff5e00]" />
+                    <span>{t.transfer}</span>
+                  </button>
+                )}
+                {onManageWallets && (
+                  <button
+                    type="button"
+                    onClick={onManageWallets}
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082f42] border border-slate-200/90 dark:border-[#1c5268] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ff84]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" />
+                    <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
+                  </button>
                 )}
               </div>
             </div>
@@ -608,7 +704,7 @@ export function OverviewView({
                     category: analytics.insights.fastestGrowingCategory!.category,
                   })
                 }
-                className="rounded-2xl surface-card amanah-card-amber bg-white dark:bg-[#001e2b] border hover:border-amber-400/70 dark:hover:border-amber-500/60 p-4 text-left space-y-1 transition-colors cursor-pointer"
+                className="rounded-2xl surface-card surface-interactive amanah-card-amber bg-white dark:bg-[#001f2f] border hover:border-amber-400/80 dark:hover:border-amber-400/70 p-4 text-left space-y-1 cursor-pointer"
               >
                 <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -628,6 +724,121 @@ export function OverviewView({
           </section>
           );
         })()}
+
+      {/* 14-Day Daily Spending Velocity Strip (real ledger data) */}
+      {velocityData.total14 > 0 && (
+        <section className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#001f2f] border p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                <Flame className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
+                {settings.language === 'bn' ? 'গত ১৪ দিনের খরচের গতি' : '14-Day Spending Pulse'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {settings.language === 'bn' ? 'মোট' : 'Total'}{' '}
+                <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+                  {money(velocityData.total14, { decimals: 0 })}
+                </span>
+                <span aria-hidden="true"> · </span>
+                {settings.language === 'bn' ? 'দৈনিক গড়' : 'Avg/day'}{' '}
+                <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+                  {money(velocityData.avg14, { decimals: 0 })}
+                </span>
+                {velocityData.peak && velocityData.peak.amount > 0 && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    {settings.language === 'bn' ? 'সর্বোচ্চ' : 'Peak'}{' '}
+                    <span className="font-mono tabular-nums font-semibold text-rose-600 dark:text-rose-400">
+                      {money(velocityData.peak.amount, { decimals: 0 })}
+                    </span>{' '}
+                    ({formatShortDate(velocityData.peak.date, settings.language)})
+                  </>
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('transactions')}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ff84] classic:text-[#e03800] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {t.viewAll}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="h-[118px] w-full">
+            <ResponsiveContainer width="100%" height={118}>
+              <BarChart
+                data={velocityData.days}
+                margin={{ top: 6, right: 4, left: 4, bottom: 0 }}
+              >
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: chartTextColor, fontSize: 10 }}
+                />
+                <Tooltip
+                  cursor={{ fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.04)' }}
+                  contentStyle={{
+                    backgroundColor: isDark ? '#001f2f' : '#FFFFFF',
+                    borderColor: isDark ? '#1c5268' : '#E2E8F0',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                    boxShadow: '0 8px 24px rgba(15,23,42,0.14)',
+                    color: isDark ? '#F1F5F9' : '#0F172A',
+                  }}
+                  labelFormatter={(_, payload) => {
+                    const row = payload?.[0]?.payload as
+                      | { date: string; count: number }
+                      | undefined;
+                    if (!row) return '';
+                    return `${formatShortDate(row.date, settings.language)} · ${row.count} ${
+                      settings.language === 'bn' ? 'টি এন্ট্রি' : row.count === 1 ? 'entry' : 'entries'
+                    }`;
+                  }}
+                  formatter={(val: unknown) => [
+                    money(Number(val ?? 0), { decimals: 0 }),
+                    t.expense,
+                  ]}
+                />
+                {velocityData.avg14 > 0 && (
+                  <ReferenceLine
+                    y={velocityData.avg14}
+                    stroke={accentSoftHex}
+                    strokeDasharray="4 4"
+                    strokeOpacity={0.7}
+                  />
+                )}
+                <Bar
+                  dataKey="amount"
+                  radius={[6, 6, 2, 2]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                  onClick={() => onNavigate('transactions')}
+                  className="cursor-pointer"
+                >
+                  {velocityData.days.map((entry) => (
+                    <Cell
+                      key={entry.date}
+                      fill={
+                        entry.isToday
+                          ? accentHex
+                          : entry.amount > velocityData.avg14 * 1.35 && velocityData.avg14 > 0
+                            ? expenseHex
+                            : isDark
+                              ? '#1d6f82'
+                              : isClassic
+                                ? '#ffab7d'
+                                : '#7fe3c3'
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
 
       {/* Live Wallet Balances & Net Worth Strip */}
       {(analytics?.walletBalances ?? []).length > 0 && (
@@ -730,7 +941,7 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className={`group min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${orphanSpanClass}`}
+                  className={`group min-w-0 rounded-2xl surface-card surface-interactive amanah-card-slate bg-white dark:bg-[#001f2f] border hover:border-emerald-500/70 dark:hover:border-[#00ff84]/60 classic:hover:border-[#ff4d00]/70 p-3.5 sm:p-4 text-left cursor-pointer ${orphanSpanClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -795,12 +1006,12 @@ export function OverviewView({
               >
                 <defs>
                   <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={isDark ? '#00ed64' : '#059669'} stopOpacity={isDark ? 0.28 : 0.2} />
-                    <stop offset="100%" stopColor={isDark ? '#00ed64' : '#059669'} stopOpacity={0} />
+                    <stop offset="0%" stopColor={accentHex} stopOpacity={isDark ? 0.34 : 0.28} />
+                    <stop offset="100%" stopColor={accentHex} stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E11D48" stopOpacity={isDark ? 0.24 : 0.14} />
-                    <stop offset="100%" stopColor="#E11D48" stopOpacity={0} />
+                    <stop offset="0%" stopColor={expenseHex} stopOpacity={isDark ? 0.3 : 0.2} />
+                    <stop offset="100%" stopColor={expenseHex} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} vertical={false} />
@@ -824,7 +1035,7 @@ export function OverviewView({
                 />
                 <Tooltip
                   cursor={{
-                    stroke: isDark ? '#2b586b' : '#CBD5E1',
+                    stroke: isDark ? '#2a657d' : '#CBD5E1',
                     strokeWidth: 1,
                     strokeDasharray: '4 4',
                   }}
@@ -839,31 +1050,37 @@ export function OverviewView({
                 <Area
                   type="monotone"
                   dataKey="income"
-                  stroke={isDark ? '#00ed64' : '#059669'}
-                  strokeWidth={2.25}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
+                  stroke={accentHex}
+                  strokeWidth={2.5}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#001f2f' : '#FFFFFF' }}
                   fill="url(#incomeGrad)"
                   isAnimationActive={false}
                 />
                 <Area
                   type="monotone"
                   dataKey="expense"
-                  stroke="#E11D48"
-                  strokeWidth={2}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
+                  stroke={expenseHex}
+                  strokeWidth={2.2}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#001f2f' : '#FFFFFF' }}
                   fill="url(#expenseGrad)"
                   isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-[#163948] text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-[#164458] text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-teal-600 dark:bg-teal-400 rounded-full" />
+              <span
+                className="w-3 h-1 rounded-full"
+                style={{ backgroundColor: accentHex }}
+              />
               {t.income}
             </span>
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-rose-600 dark:bg-rose-500 rounded-full" />
+              <span
+                className="w-3 h-1 rounded-full"
+                style={{ backgroundColor: expenseHex }}
+              />
               {t.expense}
             </span>
           </div>

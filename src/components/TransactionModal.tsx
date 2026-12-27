@@ -596,10 +596,20 @@ export function TransactionModal({
                 value={formatDigitsForLanguage(amountExpr, settings.language)}
                 onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
                 placeholder={settings.language === 'bn' ? '০' : '0'}
-                className={`w-full pl-10 pr-4 py-3 text-2xl tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:shadow-none transition-colors ${
+                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors ${
                   settings.language === 'bn' ? 'font-sans' : 'font-mono'
                 }`}
               />
+              {amountExpr && (
+                <button
+                  type="button"
+                  onClick={() => setAmountExpr('')}
+                  aria-label={settings.language === 'bn' ? 'মুছুন' : 'Clear amount'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
               {QUICK_AMOUNTS.map((val) => (
@@ -927,7 +937,7 @@ export function TransactionModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[42px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                className="min-h-[42px] px-5 py-2 text-sm font-bold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-[#00ff84] dark:to-[#00f5e0] classic:from-[#ff5200] classic:to-[#ff7a00] rounded-xl shadow-sm active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
               >
                 {t.save}
               </button>

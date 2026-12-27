@@ -50,14 +50,14 @@ export function DesktopBrandTile({
   collapsed: boolean;
 }) {
   return (
-    <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] px-4 h-[60px] surface-card overflow-hidden z-30">
+    <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/88 dark:bg-[#001f2f]/86 classic:bg-white/90 backdrop-blur-xl border border-emerald-200/70 dark:border-[#164458] classic:border-[#ffd2b8] px-4 h-[60px] surface-card overflow-hidden z-30">
       <Link
         href="/"
         className={`flex items-center min-w-0 ${collapsed ? 'justify-center' : 'gap-2.5 w-full'}`}
         title={collapsed ? brand : undefined}
       >
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-500 dark:to-teal-600 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0 shadow-xs">
-          <Wallet className="w-4 h-4" />
+        <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-[#00ff84] dark:to-[#00e5d1] classic:from-[#ff4d00] classic:to-[#ff8c00] text-white dark:text-[#000f18] classic:text-white flex items-center justify-center shrink-0 shadow-sm">
+          <Wallet className="w-4 h-4 stroke-[2.2]" />
         </div>
         {!collapsed && (
           <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ export function DesktopSidebar({
     <div className="hidden lg:block lg:col-start-1 lg:row-start-2 relative min-h-0 group/sidebar">
       <aside
         id="dashboard-desktop-sidebar"
-        className="flex flex-col h-full rounded-3xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] overflow-hidden min-h-0 surface-card"
+        className="flex flex-col h-full rounded-3xl bg-white/88 dark:bg-[#001f2f]/86 classic:bg-white/90 backdrop-blur-xl border border-emerald-200/70 dark:border-[#164458] classic:border-[#ffd2b8] overflow-hidden min-h-0 surface-card"
       >
         <div className="flex flex-col h-full min-h-0">
           {/* Compact Command Trigger */}
@@ -139,7 +139,7 @@ export function DesktopSidebar({
             {navGroups.map((group) => (
               <div key={group.label} className="space-y-0.5">
                 {!collapsed && (
-                  <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
+                  <p className="px-3 pb-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                     {group.label}
                   </p>
                 )}
@@ -151,18 +151,18 @@ export function DesktopSidebar({
                       href={TAB_PATHS[key]}
                       title={collapsed ? label : undefined}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative w-full flex items-center rounded-xl text-[13.5px] transition-colors whitespace-nowrap ${
+                      className={`relative w-full flex items-center rounded-xl text-[13.5px] transition-all whitespace-nowrap ${
                         collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
                       } ${
                         active
-                          ? 'bg-emerald-600/12 dark:bg-emerald-400/14 classic:bg-[#fff5ef] text-emerald-800 dark:text-emerald-300 classic:text-[#c43c00] font-bold ring-1 ring-emerald-600/15 dark:ring-emerald-400/20 classic:ring-[#f85606]/25'
-                          : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-[#082b39]/75 classic:hover:bg-[#f5f5f5]'
+                          ? 'bg-gradient-to-r from-emerald-500/18 to-teal-500/12 dark:from-[#00ff84]/18 dark:to-[#00f5e0]/10 classic:from-[#ff4d00]/16 classic:to-[#ff9500]/10 text-emerald-800 dark:text-[#00ff84] classic:text-[#d93b00] font-bold'
+                          : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-emerald-50/70 dark:hover:bg-[#082f42]/80 classic:hover:bg-[#fff2e8]'
                       }`}
                     >
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
                           active
-                            ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
+                            ? 'text-emerald-700 dark:text-[#00ff84] classic:text-[#ff4d00]'
                             : 'text-slate-400 dark:text-slate-500'
                         }`}
                       />
@@ -268,7 +268,7 @@ export function DesktopSidebar({
                     className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-[#163948] shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-emerald-700 dark:bg-emerald-500 classic:bg-[#f85606] text-white dark:text-[#001118] text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 dark:from-[#00ff84] dark:to-[#00e5d1] classic:from-[#ff4d00] classic:to-[#ff8c00] text-white dark:text-[#000f18] classic:text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {(googleUser?.displayName || settings.profileName).slice(0, 1).toUpperCase()}
                   </div>
                 )}

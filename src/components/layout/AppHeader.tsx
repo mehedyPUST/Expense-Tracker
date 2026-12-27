@@ -11,8 +11,10 @@ import {
   Search,
 } from 'lucide-react';
 import type { Language } from '../../types';
+import type { AppThemeMode } from '../../lib/routes';
 import { formatMonthLabel } from '../../lib/format';
 import { COPY } from '../../lib/i18n';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 interface AppHeaderProps {
   language: Language;
@@ -20,6 +22,7 @@ interface AppHeaderProps {
   mobileNavOpen: boolean;
   privacyMode: boolean;
   isRefreshing: boolean;
+  themeMode: AppThemeMode;
   showMonthSelector: boolean;
   selectedMonth: string;
   monthOptions: string[];
@@ -27,6 +30,7 @@ interface AppHeaderProps {
   onOpenCommand: () => void;
   onTogglePrivacy: () => void;
   onManualRefresh: () => void;
+  onSelectThemeMode: (next: AppThemeMode) => void;
   onChangeMonth: (month: string) => void;
   onStepMonth: (dir: -1 | 1) => void;
   onAddEntry: () => void;
@@ -38,6 +42,7 @@ export function AppHeader({
   mobileNavOpen,
   privacyMode,
   isRefreshing,
+  themeMode,
   showMonthSelector,
   selectedMonth,
   monthOptions,
@@ -45,6 +50,7 @@ export function AppHeader({
   onOpenCommand,
   onTogglePrivacy,
   onManualRefresh,
+  onSelectThemeMode,
   onChangeMonth,
   onStepMonth,
   onAddEntry,
@@ -53,7 +59,7 @@ export function AppHeader({
   const bn = language === 'bn';
 
   return (
-    <header className="sticky top-0 lg:static z-20 h-14 lg:h-[60px] px-3.5 sm:px-5 flex items-center justify-between gap-3 bg-white/95 dark:bg-[#001e2b]/95 classic:bg-white/95 border-b lg:border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] lg:rounded-2xl surface-card">
+    <header className="sticky top-0 lg:static z-20 h-14 lg:h-[60px] px-3.5 sm:px-5 flex items-center justify-between gap-3 bg-white/85 dark:bg-[#001f2f]/82 classic:bg-white/88 backdrop-blur-xl border-b lg:border border-emerald-200/70 dark:border-[#164458] classic:border-[#ffd2b8] lg:rounded-2xl surface-card">
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         <button
           type="button"
@@ -97,13 +103,19 @@ export function AppHeader({
         >
           {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
+        <ThemeSwitcher
+          mode={themeMode}
+          language={language}
+          variant="icon"
+          onChange={onSelectThemeMode}
+        />
         <button
           type="button"
           onClick={onManualRefresh}
           disabled={isRefreshing}
           aria-label={bn ? 'রিফ্রেশ' : 'Refresh'}
           title={bn ? 'রিফ্রেশ' : 'Refresh'}
-          className="hidden sm:flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
+          className="hidden sm:flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl bg-slate-50/90 dark:bg-[#082f42] border border-slate-200/80 dark:border-[#164458] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
         </button>
@@ -147,9 +159,9 @@ export function AppHeader({
         <button
           type="button"
           onClick={onAddEntry}
-          className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-4 text-[13px] font-bold text-white dark:text-[#001118] bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] classic:text-white rounded-xl shadow-xs active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-4 text-[13px] font-bold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-[#00ff84] dark:to-[#00f5e0] dark:hover:opacity-95 classic:from-[#ff5200] classic:to-[#ff7a00] classic:hover:from-[#e64400] classic:hover:to-[#e66900] rounded-xl shadow-sm active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{t.addEntry}</span>
         </button>
         {showMonthSelector && (

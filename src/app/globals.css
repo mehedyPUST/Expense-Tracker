@@ -3,9 +3,9 @@
 @custom-variant classic (&:where(.classic, .classic *));
 
 @theme {
-  --font-sans: "Inter", "Anek Bangla", "Manrope", "Baloo Da 2", system-ui, -apple-system, sans-serif;
-  --font-display: "Manrope", "Baloo Da 2", "Inter", "Anek Bangla", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Inter", "Manrope", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Plus Jakarta Sans", "Anek Bangla", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Baloo Da 2", "Plus Jakarta Sans", "Anek Bangla", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Plus Jakarta Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-canvas-light: #e2f4ec;
   --color-canvas-dark: #000f18;
@@ -200,7 +200,7 @@ html.classic {
 
   html[lang="bn"] input::placeholder,
   html[lang="bn"] textarea::placeholder {
-    font-family: "Anek Bangla", "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Anek Bangla", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   }
 
   html.dark input::placeholder,
@@ -509,6 +509,35 @@ html.classic .scrollbar-subtle {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.surface-interactive {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, box-shadow 160ms ease;
+}
+.surface-interactive:hover {
+  transform: translateY(-2px);
+}
+.surface-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.app-canvas {
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(0, 195, 110, 0.14), transparent 38%),
+    radial-gradient(circle at 92% 4%, rgba(0, 185, 175, 0.12), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(0, 158, 255, 0.06), transparent 44%);
+}
+html.dark .app-canvas {
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(0, 255, 132, 0.11), transparent 36%),
+    radial-gradient(circle at 92% 4%, rgba(0, 245, 224, 0.085), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(82, 85, 255, 0.07), transparent 46%);
+}
+html.classic .app-canvas {
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(255, 82, 0, 0.14), transparent 38%),
+    radial-gradient(circle at 92% 4%, rgba(255, 153, 0, 0.12), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(255, 36, 83, 0.06), transparent 44%);
 }
 
 @media (prefers-reduced-motion: reduce) {

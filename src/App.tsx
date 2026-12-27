@@ -584,6 +584,13 @@ export default function App() {
     setModalOpen(true);
   };
 
+  const handleOpenIncome = () => {
+    setEditingTx(null);
+    setModalPrefill(null);
+    setModalInitialType('income');
+    setModalOpen(true);
+  };
+
   const handleOpenTransfer = () => {
     setEditingTx(null);
     setModalPrefill(null);
@@ -1142,7 +1149,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh lg:h-dvh lg:overflow-hidden bg-[#e2f4ec] dark:bg-[#000f18] classic:bg-[#eceef6] text-slate-900 dark:text-[#eef6f8] classic:text-[#1f2229] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`min-h-dvh lg:h-dvh lg:overflow-hidden app-canvas bg-[#e2f4ec] dark:bg-[#000f18] classic:bg-[#eceef6] text-slate-900 dark:text-[#eef6f8] classic:text-[#1f2229] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
         sidebarCollapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[252px_minmax(0,1fr)]'
       }`}
     >
@@ -1176,6 +1183,7 @@ export default function App() {
         mobileNavOpen={mobileNavOpen}
         privacyMode={privacyMode}
         isRefreshing={isRefreshing}
+        themeMode={themeMode}
         showMonthSelector={showMonthSelector}
         selectedMonth={selectedMonth}
         monthOptions={monthOptions}
@@ -1183,6 +1191,7 @@ export default function App() {
         onOpenCommand={() => setCommandOpen(true)}
         onTogglePrivacy={togglePrivacy}
         onManualRefresh={() => void handleManualRefresh()}
+        onSelectThemeMode={(next) => void handleSelectThemeMode(next)}
         onChangeMonth={setSelectedMonth}
         onStepMonth={stepMonth}
         onAddEntry={handleOpenAdd}
@@ -1282,7 +1291,9 @@ export default function App() {
               debtTotals={debtTotals}
               loading={loading}
               privacyMode={privacyMode}
+              themeMode={themeMode}
               onAddEntry={handleOpenAdd}
+              onOpenIncome={handleOpenIncome}
               onOpenTransfer={handleOpenTransfer}
               onManageWallets={() => setWalletManagerOpen(true)}
               onRecordRecurring={handleRecordRecurring}
