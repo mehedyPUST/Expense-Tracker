@@ -3,8 +3,9 @@
 @custom-variant classic (&:where(.classic, .classic *));
 
 @theme {
-  --font-sans: "Manrope", "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Manrope", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", "Anek Bangla", "Manrope", "Baloo Da 2", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", "Baloo Da 2", "Inter", "Anek Bangla", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Inter", "Manrope", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-canvas-light: #ebf3f0;
   --color-canvas-dark: #001118;
@@ -119,6 +120,7 @@ html.classic {
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
     letter-spacing: -0.018em;
   }
