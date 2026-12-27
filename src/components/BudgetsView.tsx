@@ -1,0 +1,241 @@
+import { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import type { AppSettings, Budget } from '../types';
+import { COPY, translateCategory } from '../lib/i18n';
+import { formatMoney, getCurrencySymbol } from '../lib/format';
+
+interface BudgetsViewProps {
+  settings: AppSettings;
+  month: string;
+  budgets: Budget[];
+  daysRemaining: number;
+  privacyMode?: boolean;
+  onSaveBudget: (data: { category: string; limit: number; month: string }) => Promise<void>;
+  onDeleteBudget: (id: string) => Promise<void>;
+}
+
+export function BudgetsView({
+  settings,
+  month,
+  budgets,
+  daysRemaining,
+  privacyMode = false,
+  onSaveBudget,
+  onDeleteBudget,
+}: BudgetsViewProps) {
+  const t = COPY[settings.language];
+  const symbol = getCurrencySymbol(settings.currency);
+  const [category, setCategory] = useState(settings.expenseCategories[0] ?? 'Food');
+  const [limit, setLimit] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const money = (amount: number) =>
+    privacyMode ? '•••••' : formatMoney(amount, settings.currency, { decimals: 0 });
+
+  const totalLimit = budgets.reduce((s, b) => s + b.limit, 0);
+  const totalSpent = budgets.reduce((s, b) => s + (b.spent ?? 0), 0);
+  const totalRemaining = totalLimit - totalSpent;
+
+  const [mY, mM] = month.split('-').map(Number);
+  const now = new Date();
+  const isCurrentMonth =
+    mY === now.getFullYear() && mM === now.getMonth() + 1;
+  const daysInMonth = mY && mM ? new Date(mY, mM, 0).getDate() : 30;
+  const monthPacePct = isCurrentMonth
+    ? Math.min(100, Math.round((now.getDate() / daysInMonth) * 100))
+    : 100;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const num = Number(limit);
+    if (!Number.isFinite(num) || num <= 0) return;
+    setSubmitting(true);
+    try {
+      await onSaveBudget({ category, limit: num, month });
+      setLimit('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Add/update budget bar */}
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col md:flex-row md:items-end gap-4"
+      >
+        <div className="flex-1">
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            {t.fieldCategory}
+          </label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+          >
+            {settings.expenseCategories.map((c) => (
+              <option key={c} value={c}>
+                {translateCategory(c, settings.language)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="w-full md:w-52">
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            {t.budgetLimit} ({symbol})
+          </label>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={limit}
+            onChange={(e) => setLimit(e.target.value)}
+            placeholder="5000"
+            className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting || !limit}
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+        >
+          <Plus className="w-4 h-4" />
+          {t.addBudget}
+        </button>
+      </form>
+
+      {/* Summary line */}
+      {budgets.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.budgetLimit}</p>
+            <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              {money(totalLimit)}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.spent}</p>
+            <p className="mt-1 text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              {money(totalSpent)}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {totalRemaining >= 0 ? t.remaining : t.exceededBy} · {daysRemaining} {t.daysLeft}
+            </p>
+            <p
+              className={`mt-1 text-xl font-mono tabular-nums font-semibold ${
+                totalRemaining >= 0
+                  ? 'text-teal-700 dark:text-teal-400'
+                  : 'text-rose-700 dark:text-rose-400'
+              }`}
+            >
+              {money(Math.abs(totalRemaining))}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Budget Cards */}
+      {budgets.length === 0 ? (
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-16 text-center">
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noBudgets}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noBudgetsSub}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {budgets.map((b) => {
+            const pctRaw = b.percent ?? 0;
+            const pct = Math.min(100, pctRaw);
+            const over = pctRaw > 100;
+            const warn = !over && pctRaw >= 80;
+            const barClass = over
+              ? 'bg-rose-600'
+              : warn
+                ? 'bg-amber-500'
+                : 'bg-teal-600 dark:bg-teal-500';
+            const statusText = over
+              ? t.statusOver
+              : warn
+                ? t.statusWarning
+                : t.statusOnTrack;
+
+            return (
+              <div
+                key={b.id}
+                className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {translateCategory(b.category, settings.language)}
+                    </h3>
+                    <p
+                      className={`text-xs mt-0.5 ${
+                        over
+                          ? 'text-rose-700 dark:text-rose-400 font-medium'
+                          : warn
+                            ? 'text-amber-700 dark:text-amber-400 font-medium'
+                            : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {statusText} · {pctRaw.toFixed(0)}%
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteBudget(b.id)}
+                    className="p-1.5 rounded-md text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                    aria-label={t.delete}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="relative h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-visible">
+                  <div
+                    className={`h-full rounded-full ${barClass}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                  {isCurrentMonth && (
+                    <span
+                      className="absolute -top-1 -bottom-1 w-0.5 bg-slate-900/55 dark:bg-white/65 rounded-full"
+                      style={{ left: `${monthPacePct}%` }}
+                      title={`${t.paceTodayLabel}: ${monthPacePct}%`}
+                    />
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                  <span>
+                    {t.spent}: {money(b.spent ?? 0)}
+                  </span>
+                  <span>
+                    {t.budgetLimit}: {money(b.limit)}
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                  <span>
+                    {(b.remaining ?? 0) >= 0 ? t.remaining : t.exceededBy}:{' '}
+                    <strong className={over ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}>
+                      {money(Math.abs(b.remaining ?? 0))}
+                    </strong>
+                  </span>
+                  {(b.dailyAllowance ?? 0) > 0 && (
+                    <span>
+                      {t.dailyAllowance}: {money(b.dailyAllowance ?? 0)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

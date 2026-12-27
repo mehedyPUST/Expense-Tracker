@@ -1,0 +1,288 @@
+import { useState } from 'react';
+import { Check, Plus, Trash2 } from 'lucide-react';
+import type {
+  AppSettings,
+  RecurringFrequency,
+  RecurringRule,
+} from '../types';
+import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
+import { CategoryIcon } from './CategoryIcon';
+
+interface RecurringViewProps {
+  settings: AppSettings;
+  items: RecurringRule[];
+  privacyMode?: boolean;
+  onCreate: (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => Promise<void>;
+  onRecord: (id: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}
+
+export function RecurringView({
+  settings,
+  items,
+  privacyMode = false,
+  onCreate,
+  onRecord,
+  onDelete,
+}: RecurringViewProps) {
+  const t = COPY[settings.language];
+  const symbol = getCurrencySymbol(settings.currency);
+  const money = (amount: number, signed = false) =>
+    privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed });
+
+  const [showForm, setShowForm] = useState(false);
+  const [title, setTitle] = useState('');
+  const [amount, setAmount] = useState('');
+  const [type, setType] = useState<'expense' | 'income'>('expense');
+  const [category, setCategory] = useState(settings.expenseCategories[0] ?? 'Rent');
+  const [account, setAccount] = useState(settings.accounts[0] ?? 'Bank');
+  const [frequency, setFrequency] = useState<RecurringFrequency>('monthly');
+  const [nextDueDate, setNextDueDate] = useState(getTodayDate());
+  const [recordingId, setRecordingId] = useState<string | null>(null);
+
+  const categoryList = type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+
+  const freqLabel = (f: RecurringFrequency) =>
+    f === 'weekly' ? t.freqWeekly : f === 'yearly' ? t.freqYearly : t.freqMonthly;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const num = Number(amount);
+    if (!title.trim() || !Number.isFinite(num) || num <= 0) return;
+    await onCreate({
+      title: title.trim(),
+      amount: num,
+      type,
+      category,
+      account,
+      frequency,
+      nextDueDate,
+      active: true,
+    });
+    setTitle('');
+    setAmount('');
+    setShowForm(false);
+  };
+
+  const handleRecord = async (id: string) => {
+    setRecordingId(id);
+    try {
+      await onRecord(id);
+    } finally {
+      setRecordingId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t.recurringSubtitle}</p>
+        <button
+          type="button"
+          onClick={() => setShowForm((v) => !v)}
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          {t.addRecurring}
+        </button>
+      </div>
+
+      {showForm && (
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-4"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.fieldTitle}
+              </label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Internet Bill"
+                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.fieldType}
+              </label>
+              <select
+                value={type}
+                onChange={(e) => {
+                  const next = e.target.value as 'expense' | 'income';
+                  setType(next);
+                  const list = next === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+                  setCategory(list[0] ?? 'Rent');
+                }}
+                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              >
+                <option value="expense">{t.expense}</option>
+                <option value="income">{t.income}</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.fieldAmount} ({symbol})
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.fieldCategory}
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              >
+                {categoryList.map((c) => (
+                  <option key={c} value={c}>
+                    {translateCategory(c, settings.language)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.fieldAccount}
+              </label>
+              <select
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              >
+                {settings.accounts.map((a) => (
+                  <option key={a} value={a}>
+                    {translateAccount(a, settings.language)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.nextDue}
+              </label>
+              <input
+                type="date"
+                required
+                value={nextDueDate}
+                onChange={(e) => setNextDueDate(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                {settings.language === 'bn' ? 'পুনরাবৃত্তি' : 'Frequency'}
+              </label>
+              <select
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value as RecurringFrequency)}
+                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              >
+                <option value="weekly">{t.freqWeekly}</option>
+                <option value="monthly">{t.freqMonthly}</option>
+                <option value="yearly">{t.freqYearly}</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+            >
+              {t.save}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+        {items.length === 0 ? (
+          <div className="px-6 py-16 text-center">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noRecurring}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noRecurringSub}</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {items.map((rule) => (
+              <div
+                key={rule.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <CategoryIcon category={rule.category} size="md" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {rule.title}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <span>{translateCategory(rule.category, settings.language)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{translateAccount(rule.account, settings.language)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{freqLabel(rule.frequency)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {t.nextDue}: {formatShortDate(rule.nextDueDate, settings.language)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                  <span
+                    className={`text-sm font-mono tabular-nums font-semibold ${
+                      rule.type === 'income'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-slate-900 dark:text-slate-100'
+                    }`}
+                  >
+                    {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={recordingId === rule.id}
+                    onClick={() => handleRecord(rule.id)}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    {t.recordNow}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onDelete(rule.id)}
+                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                    aria-label={t.delete}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

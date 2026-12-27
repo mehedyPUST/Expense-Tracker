@@ -1,0 +1,495 @@
+import { useRef, useState } from 'react';
+import {
+  Database,
+  Download,
+  Moon,
+  Plus,
+  RefreshCw,
+  Sun,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import type {
+  AppSettings,
+  CurrencyCode,
+  HealthStatus,
+  Language,
+  ThemeMode,
+} from '../types';
+import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { api } from '../lib/api';
+import type { GoogleUser } from '../lib/googleAuth';
+import { GoogleDriveBackupCard } from './GoogleDriveBackupCard';
+
+interface SettingsViewProps {
+  settings: AppSettings;
+  health: HealthStatus | null;
+  googleUser?: GoogleUser | null;
+  googleAccessToken?: string | null;
+  onRequireReauth?: () => void;
+  onSignOut?: () => void;
+  onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  onDataChanged: (message: string) => Promise<void>;
+}
+
+const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
+  { code: 'BDT', label: 'BDT (৳)' },
+  { code: 'USD', label: 'USD ($)' },
+  { code: 'EUR', label: 'EUR (€)' },
+  { code: 'GBP', label: 'GBP (£)' },
+  { code: 'INR', label: 'INR (₹)' },
+];
+
+export function SettingsView({
+  settings,
+  health,
+  googleUser = null,
+  googleAccessToken = null,
+  onRequireReauth,
+  onSignOut,
+  onUpdateSettings,
+  onDataChanged,
+}: SettingsViewProps) {
+  const t = COPY[settings.language];
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const [profileName, setProfileName] = useState(settings.profileName);
+  const [monthlyIncomeGoal, setMonthlyIncomeGoal] = useState(String(settings.monthlyIncomeGoal));
+  const [newWallet, setNewWallet] = useState('');
+  const [catTab, setCatTab] = useState<'expense' | 'income'>('expense');
+  const [newCategory, setNewCategory] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+
+  const flash = (msg: string) => {
+    setFeedback(msg);
+    window.setTimeout(() => setFeedback(''), 3000);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onUpdateSettings({
+        profileName: profileName.trim() || settings.profileName,
+        monthlyIncomeGoal: Math.max(0, Number(monthlyIncomeGoal) || 0),
+      });
+      flash(t.settingsSaved);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddWallet = async () => {
+    const trimmed = newWallet.trim();
+    if (!trimmed || settings.accounts.includes(trimmed)) return;
+    await onUpdateSettings({ accounts: [...settings.accounts, trimmed] });
+    setNewWallet('');
+    flash(t.settingsSaved);
+  };
+
+  const handleRemoveWallet = async (name: string) => {
+    if (settings.accounts.length <= 1) return;
+    await onUpdateSettings({ accounts: settings.accounts.filter((a) => a !== name) });
+  };
+
+  const activeCategories =
+    catTab === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+
+  const handleAddCategory = async () => {
+    const trimmed = newCategory.trim();
+    if (!trimmed || activeCategories.includes(trimmed)) return;
+    const next = [...activeCategories, trimmed];
+    await onUpdateSettings(
+      catTab === 'expense' ? { expenseCategories: next } : { incomeCategories: next }
+    );
+    setNewCategory('');
+    flash(t.settingsSaved);
+  };
+
+  const handleRemoveCategory = async (name: string) => {
+    if (activeCategories.length <= 1) return;
+    const next = activeCategories.filter((c) => c !== name);
+    await onUpdateSettings(
+      catTab === 'expense' ? { expenseCategories: next } : { incomeCategories: next }
+    );
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api.importSnapshot(parsed);
+      await onDataChanged(`Imported ${res.importedTransactions} transactions`);
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Invalid backup file');
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const handleSeed = async () => {
+    await api.seedData();
+    await onDataChanged(settings.language === 'bn' ? 'ডেমো ডাটা লোড হয়েছে' : 'Sample data loaded');
+  };
+
+  const handleClear = async () => {
+    await api.clearData();
+    setConfirmClear(false);
+    await onDataChanged(settings.language === 'bn' ? 'সব ডাটা মুছে ফেলা হয়েছে' : 'All records cleared');
+  };
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <p className="text-sm text-slate-500 dark:text-slate-400">{t.settingsSubtitle}</p>
+
+      {feedback && (
+        <div className="rounded-lg px-4 py-2.5 text-sm bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200">
+          {feedback}
+        </div>
+      )}
+
+      {googleUser && googleAccessToken && onRequireReauth && onSignOut && (
+        <GoogleDriveBackupCard
+          language={settings.language}
+          user={googleUser}
+          accessToken={googleAccessToken}
+          onRequireReauth={onRequireReauth}
+          onSignOut={onSignOut}
+          onRestored={onDataChanged}
+          onFeedback={flash}
+        />
+      )}
+
+      {/* Preferences */}
+      <div className="rounded-2xl surface-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 p-6 space-y-6">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {t.preferencesTitle}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+              {t.languageLabel}
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              {(['bn', 'en'] as Language[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => onUpdateSettings({ language: lang })}
+                  className={`py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    settings.language === lang
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {lang === 'bn' ? 'বাংলা' : 'English'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+              {t.themeLabel}
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              {(['light', 'dark'] as ThemeMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => onUpdateSettings({ theme: mode })}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    settings.theme === mode
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {mode === 'light' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                  {mode === 'light' ? t.lightMode : t.darkMode}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="pref-currency" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+              {t.currencyLabel}
+            </label>
+            <select
+              id="pref-currency"
+              value={settings.currency}
+              onChange={(e) => onUpdateSettings({ currency: e.target.value as CurrencyCode })}
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.profileNameLabel}
+            </label>
+            <input
+              type="text"
+              value={profileName}
+              onChange={(e) => setProfileName(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.monthlyIncomeGoalLabel}
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={monthlyIncomeGoal}
+              onChange={(e) => setMonthlyIncomeGoal(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2 flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {t.saveSettings}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Wallets */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            {t.walletsTitle}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.walletsSub}</p>
+        </div>
+
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {settings.accounts.map((acc) => (
+            <div key={acc} className="flex items-center justify-between py-2.5 text-sm">
+              <span className="text-slate-800 dark:text-slate-200">
+                {translateAccount(acc, settings.language)}
+              </span>
+              {settings.accounts.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveWallet(acc)}
+                  className="p-1 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
+                  aria-label={t.delete}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex gap-2 pt-2">
+          <input
+            type="text"
+            value={newWallet}
+            onChange={(e) => setNewWallet(e.target.value)}
+            placeholder={t.addWalletPlaceholder}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleAddWallet();
+              }
+            }}
+            className="flex-1 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleAddWallet}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900/60 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            {t.addButton}
+          </button>
+        </div>
+      </div>
+
+      {/* Custom Categories */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {t.categoriesTitle}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.categoriesSub}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
+            {(['expense', 'income'] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setCatTab(kind)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  catTab === kind
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                {kind === 'expense' ? t.expense : t.income}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {activeCategories.map((cat) => (
+            <div key={cat} className="flex items-center justify-between py-2.5 text-sm">
+              <span className="text-slate-800 dark:text-slate-200">
+                {translateCategory(cat, settings.language)}
+              </span>
+              {activeCategories.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveCategory(cat)}
+                  className="p-1 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
+                  aria-label={t.delete}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex gap-2 pt-2">
+          <input
+            type="text"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+            placeholder={t.addCategoryPlaceholder}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleAddCategory();
+              }
+            }}
+            className="flex-1 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleAddCategory}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900/60 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            {t.addButton}
+          </button>
+        </div>
+      </div>
+
+      {/* Database & Backup */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div className="flex items-start gap-3">
+          <Database className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {t.databaseTitle}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+              {t.storageActive}:{' '}
+              <strong>
+                {health?.storage === 'mongodb' ? t.storageMongo : t.storageLocal}
+              </strong>
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              {t.mongoHint}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <a
+            href="/api/export/csv"
+            download="artho-expenses.csv"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {t.exportCsv}
+          </a>
+          <a
+            href="/api/export/json"
+            download="artho-backup.json"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {t.exportJson}
+          </a>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {t.importJson}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
+          <button
+            type="button"
+            onClick={handleSeed}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            {t.seedDemo}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            {t.clearAll}
+          </button>
+        </div>
+
+        {confirmClear && (
+          <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-rose-800 dark:text-rose-200">{t.clearConfirm}</p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="px-3 py-1.5 text-xs font-medium rounded-md text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="px-3 py-1.5 text-xs font-medium rounded-md text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+              >
+                {t.delete}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

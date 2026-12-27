@@ -1,0 +1,629 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Copy, Trash2, X } from 'lucide-react';
+import type { AppSettings, Transaction, TransactionType } from '../types';
+import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
+
+interface TransactionModalProps {
+  open: boolean;
+  editing: Transaction | null;
+  initialType?: TransactionType;
+  settings: AppSettings;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+  onCreate: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  onUpdate: (
+    id: string,
+    data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>>
+  ) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}
+
+const QUICK_AMOUNTS = [100, 500, 1000, 5000];
+
+const QUICK_TEMPLATES: Array<{
+  titleBn: string;
+  titleEn: string;
+  category: string;
+  amount: number;
+  type: 'expense' | 'income';
+}> = [
+  { titleBn: 'দুপুরের খাবার', titleEn: 'Lunch', category: 'Food', amount: 180, type: 'expense' },
+  { titleBn: 'রিকশা / মেট্রো', titleEn: 'Commute', category: 'Transport', amount: 60, type: 'expense' },
+  { titleBn: 'চা ও নাস্তা', titleEn: 'Tea & Snacks', category: 'Food', amount: 50, type: 'expense' },
+  { titleBn: 'কাঁচাবাজার', titleEn: 'Daily Groceries', category: 'Groceries', amount: 500, type: 'expense' },
+  { titleBn: 'মোবাইল রিচার্জ', titleEn: 'Mobile Recharge', category: 'Utilities', amount: 200, type: 'expense' },
+];
+
+// Safe arithmetic expression evaluator (supports +, -, *, / without eval)
+function evaluateMathExpression(raw: string): number | null {
+  const cleaned = raw.replace(/\s+/g, '');
+  if (!cleaned) return null;
+  if (!/^[0-9+\-*/.]+$/.test(cleaned)) return null;
+
+  // Tokenize numbers and operators
+  const tokens = cleaned.match(/\d+(?:\.\d+)?|[+\-*/]/g);
+  if (!tokens || tokens.length === 0) return null;
+
+  // Simple precedence pass: handle * and / first
+  const values: number[] = [];
+  const ops: string[] = [];
+  let i = 0;
+
+  const first = Number(tokens[i++]);
+  if (!Number.isFinite(first)) return null;
+  values.push(first);
+
+  while (i < tokens.length) {
+    const op = tokens[i++];
+    const nextStr = tokens[i++];
+    if (!op || !nextStr) return null;
+    const nextVal = Number(nextStr);
+    if (!Number.isFinite(nextVal)) return null;
+
+    if (op === '*') {
+      values[values.length - 1] *= nextVal;
+    } else if (op === '/') {
+      if (nextVal === 0) return null;
+      values[values.length - 1] /= nextVal;
+    } else if (op === '+' || op === '-') {
+      ops.push(op);
+      values.push(nextVal);
+    } else {
+      return null;
+    }
+  }
+
+  let total = values[0];
+  for (let j = 0; j < ops.length; j += 1) {
+    total = ops[j] === '+' ? total + values[j + 1] : total - values[j + 1];
+  }
+  return Number.isFinite(total) ? Math.round(total * 100) / 100 : null;
+}
+
+export function TransactionModal({
+  open,
+  editing,
+  initialType = 'expense',
+  settings,
+  onClose,
+  onSaved,
+  onCreate,
+  onUpdate,
+  onDelete,
+}: TransactionModalProps) {
+  const t = COPY[settings.language];
+  const symbol = getCurrencySymbol(settings.currency);
+
+  const [type, setType] = useState<TransactionType>('expense');
+  const [amountExpr, setAmountExpr] = useState('');
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState(settings.expenseCategories[0] ?? 'Food');
+  const [account, setAccount] = useState(settings.accounts[0] ?? 'Cash');
+  const [toAccount, setToAccount] = useState(settings.accounts[1] ?? settings.accounts[0] ?? 'bKash');
+  const [date, setDate] = useState(getTodayDate());
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setError('');
+    if (editing) {
+      setType(editing.type);
+      setAmountExpr(String(editing.amount));
+      setTitle(editing.title);
+      setCategory(editing.category);
+      setAccount(editing.account);
+      setToAccount(
+        editing.toAccount ??
+          settings.accounts.find((a) => a !== editing.account) ??
+          settings.accounts[0] ??
+          'bKash'
+      );
+      setDate(editing.date);
+      setNote(editing.note ?? '');
+    } else {
+      setType(initialType);
+      setAmountExpr('');
+      setTitle(
+        initialType === 'transfer'
+          ? settings.language === 'bn'
+            ? 'ওয়ালেট ট্রান্সফার'
+            : 'Account Transfer'
+          : ''
+      );
+      setCategory(
+        initialType === 'income'
+          ? settings.incomeCategories[0] ?? 'Salary'
+          : settings.expenseCategories[0] ?? 'Food'
+      );
+      setAccount(settings.accounts[0] ?? 'Cash');
+      setToAccount(settings.accounts[1] ?? settings.accounts[0] ?? 'bKash');
+      setDate(getTodayDate());
+      setNote('');
+    }
+  }, [open, editing, initialType, settings.accounts, settings.expenseCategories, settings.incomeCategories, settings.language]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [open, onClose]);
+
+  const parsedAmount = useMemo(() => evaluateMathExpression(amountExpr), [amountExpr]);
+  const hasOperator = /[+\-*/]/.test(amountExpr);
+
+  if (!open) return null;
+
+  const categoryList =
+    type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+
+  const handleTypeSwitch = (next: TransactionType) => {
+    setType(next);
+    if (next === 'transfer') {
+      if (toAccount === account) {
+        const alt = settings.accounts.find((a) => a !== account);
+        if (alt) setToAccount(alt);
+      }
+      if (!title.trim()) {
+        setTitle(
+          settings.language === 'bn' ? 'ওয়ালেট ট্রান্সফার' : 'Account Transfer'
+        );
+      }
+      return;
+    }
+    const list = next === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+    if (!list.includes(category)) {
+      setCategory(list[0] ?? (next === 'expense' ? 'Food' : 'Salary'));
+    }
+  };
+
+  const handleQuickAdd = (delta: number) => {
+    const current = parsedAmount ?? 0;
+    setAmountExpr(String(current > 0 ? current + delta : delta));
+  };
+
+  const applyTemplate = (tpl: (typeof QUICK_TEMPLATES)[number]) => {
+    setType(tpl.type);
+    setTitle(settings.language === 'bn' ? tpl.titleBn : tpl.titleEn);
+    setCategory(tpl.category);
+    setAmountExpr(String(tpl.amount));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!title.trim()) {
+      setError(settings.language === 'bn' ? 'শিরোনাম লিখুন।' : 'Please enter a title.');
+      return;
+    }
+    if (!parsedAmount || parsedAmount <= 0) {
+      setError(
+        settings.language === 'bn'
+          ? 'সঠিক পরিমাণ (০-এর বেশি) লিখুন।'
+          : 'Please enter a valid amount greater than zero.'
+      );
+      return;
+    }
+    if (type === 'transfer' && account === toAccount) {
+      setError(
+        settings.language === 'bn'
+          ? 'উৎস এবং গন্তব্য ওয়ালেট ভিন্ন হতে হবে।'
+          : 'Source and destination accounts must be different.'
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'> = {
+        title: title.trim(),
+        amount: parsedAmount,
+        type,
+        category: type === 'transfer' ? 'Transfer' : category,
+        account,
+        ...(type === 'transfer' ? { toAccount } : {}),
+        date,
+        note: note.trim(),
+      };
+      if (editing) {
+        await onUpdate(editing.id, payload);
+      } else {
+        await onCreate(payload);
+      }
+      await onSaved();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save entry');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!editing) return;
+    setSubmitting(true);
+    try {
+      await onDelete(editing.id);
+      await onSaved();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete entry');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDuplicate = async () => {
+    if (!editing) return;
+    if (!title.trim() || !parsedAmount || parsedAmount <= 0) return;
+    if (type === 'transfer' && account === toAccount) return;
+    setSubmitting(true);
+    try {
+      await onCreate({
+        title: title.trim(),
+        amount: parsedAmount,
+        type,
+        category: type === 'transfer' ? 'Transfer' : category,
+        account,
+        ...(type === 'transfer' ? { toAccount } : {}),
+        date: getTodayDate(),
+        note: note.trim(),
+      });
+      await onSaved();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to duplicate entry');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-0 sm:p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tx-modal-title"
+    >
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden pb-safe">
+        <div
+          className="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+          aria-hidden="true"
+        />
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2
+            id="tx-modal-title"
+            className="text-base font-semibold text-slate-900 dark:text-slate-100"
+          >
+            {editing ? t.editEntry : t.addEntry}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label={t.close}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="p-5 sm:p-6 space-y-4 max-h-[82dvh] overflow-y-auto"
+        >
+          {/* 3-way Type segmented toggle */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => handleTypeSwitch('expense')}
+              className={`min-h-[40px] py-2 px-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                type === 'expense'
+                  ? 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {t.expense}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTypeSwitch('income')}
+              className={`min-h-[40px] py-2 px-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                type === 'income'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {t.income}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTypeSwitch('transfer')}
+              className={`min-h-[40px] py-2 px-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                type === 'transfer'
+                  ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {t.transfer}
+            </button>
+          </div>
+
+          {/* Quick 1-tap Templates (only when adding new expense) */}
+          {!editing && type === 'expense' && (
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                {t.quickTemplatesLabel}
+              </p>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {QUICK_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.titleEn}
+                    type="button"
+                    onClick={() => applyTemplate(tpl)}
+                    className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:border-teal-300 dark:hover:border-teal-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {settings.language === 'bn' ? tpl.titleBn : tpl.titleEn} ·{' '}
+                    <span className="font-mono tabular-nums">
+                      {symbol}
+                      {tpl.amount}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Amount input with safe inline calculator */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="tx-amount"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                {t.fieldAmount}
+              </label>
+              {hasOperator && parsedAmount !== null && (
+                <span className="text-xs font-mono tabular-nums font-medium text-teal-700 dark:text-teal-400">
+                  {t.calcResultLabel} = {formatMoney(parsedAmount, settings.currency)}
+                </span>
+              )}
+            </div>
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-mono font-medium text-slate-400 dark:text-slate-500">
+                {symbol}
+              </span>
+              <input
+                id="tx-amount"
+                type="text"
+                inputMode="text"
+                autoFocus
+                value={amountExpr}
+                onChange={(e) => setAmountExpr(e.target.value)}
+                placeholder="0  (e.g. 120+80)"
+                className="w-full pl-10 pr-4 py-3 text-2xl font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none transition-colors"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {QUICK_AMOUNTS.map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleQuickAdd(val)}
+                  className="min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  +{symbol}
+                  {val.toLocaleString()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Title */}
+          <div>
+            <label
+              htmlFor="tx-title"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+            >
+              {t.fieldTitle}
+            </label>
+            <input
+              id="tx-title"
+              type="text"
+              maxLength={140}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t.fieldTitlePlaceholder}
+              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none transition-colors"
+            />
+          </div>
+
+          {/* Account / Category or From / To Transfer */}
+          {type === 'transfer' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="tx-from"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                >
+                  {t.fromAccount}
+                </label>
+                <select
+                  id="tx-from"
+                  value={account}
+                  onChange={(e) => setAccount(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                >
+                  {settings.accounts.map((acc) => (
+                    <option key={acc} value={acc}>
+                      {translateAccount(acc, settings.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="tx-to"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                >
+                  {t.toAccount}
+                </label>
+                <select
+                  id="tx-to"
+                  value={toAccount}
+                  onChange={(e) => setToAccount(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                >
+                  {settings.accounts.map((acc) => (
+                    <option key={acc} value={acc}>
+                      {translateAccount(acc, settings.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="tx-category"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                >
+                  {t.fieldCategory}
+                </label>
+                <select
+                  id="tx-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                >
+                  {categoryList.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {translateCategory(cat, settings.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="tx-account"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                >
+                  {t.fieldAccount}
+                </label>
+                <select
+                  id="tx-account"
+                  value={account}
+                  onChange={(e) => setAccount(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                >
+                  {settings.accounts.map((acc) => (
+                    <option key={acc} value={acc}>
+                      {translateAccount(acc, settings.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {/* Date */}
+          <div>
+            <label
+              htmlFor="tx-date"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+            >
+              {t.fieldDate}
+            </label>
+            <input
+              id="tx-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+
+          {/* Note */}
+          <div>
+            <label
+              htmlFor="tx-note"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+            >
+              {t.fieldNote}
+            </label>
+            <textarea
+              id="tx-note"
+              rows={2}
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={t.fieldNotePlaceholder}
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none resize-none"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-3.5 py-2">
+              {error}
+            </p>
+          )}
+
+          {/* Actions */}
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            {editing ? (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleDelete}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 text-sm font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t.delete}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleDuplicate}
+                  title={t.duplicateEntry}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  <Copy className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t.duplicateEntry}</span>
+                </button>
+              </div>
+            ) : (
+              <span className="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">
+                {t.quickAddHint}
+              </span>
+            )}
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[42px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="min-h-[42px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                {t.save}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
