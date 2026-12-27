@@ -11,6 +11,8 @@ import {
   Plus,
   Repeat,
   Trash2,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -24,6 +26,7 @@ import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { findDuplicateRecurringRules } from '../lib/duplicates';
 import {
   getMonthlyNormalizedTotal,
+  getRecurringPriceChange,
   getRecurringRuleStatus,
   sortRecurringByUrgency,
   type RecurringRuleStatus,
@@ -610,6 +613,7 @@ export function RecurringView({
               const StatusIcon = meta.icon;
               const isPaid = status.state === 'paid';
               const isConfirmingDelete = confirmDeleteId === rule.id;
+              const priceChange = getRecurringPriceChange(rule, allTransactions);
 
               return (
                 <div
@@ -641,6 +645,39 @@ export function RecurringView({
                           <StatusIcon className="w-3 h-3 shrink-0" />
                           <span>{meta.label}</span>
                         </span>
+                        {priceChange && rule.type === 'expense' && (
+                          <span
+                            title={
+                              bn
+                                ? `আগের চক্র: ${money(priceChange.previousAmount)} → সর্বশেষ: ${money(priceChange.latestAmount)}`
+                                : `Previous cycle: ${money(priceChange.previousAmount)} → Latest: ${money(priceChange.latestAmount)}`
+                            }
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-lg border whitespace-nowrap ${
+                              priceChange.deltaPct > 0
+                                ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70'
+                                : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+                            }`}
+                          >
+                            {priceChange.deltaPct > 0 ? (
+                              <TrendingUp className="w-3 h-3 shrink-0" />
+                            ) : (
+                              <TrendingDown className="w-3 h-3 shrink-0" />
+                            )}
+                            <span className={numCls}>
+                              {priceChange.deltaPct > 0 ? '+' : ''}
+                              {priceChange.deltaPct.toFixed(1)}%
+                            </span>
+                            <span>
+                              {priceChange.deltaPct > 0
+                                ? bn
+                                  ? 'বেড়েছে'
+                                  : 'higher'
+                                : bn
+                                  ? 'কমেছে'
+                                  : 'lower'}
+                            </span>
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-1">

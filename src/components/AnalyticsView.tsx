@@ -194,7 +194,7 @@ export function AnalyticsView({
       case 4:
         return 'bg-amber-500 dark:bg-amber-600 text-white border-amber-600 dark:border-amber-500';
       default:
-        return 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-slate-800';
+        return 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-[#163948]';
     }
   };
 
@@ -204,36 +204,116 @@ export function AnalyticsView({
 
   return (
     <div className="space-y-6">
-      {/* Print-only financial statement header */}
-      <div className="hidden print:block pb-4 mb-4 border-b border-slate-300">
-        <h1 className="text-2xl font-bold text-slate-900">
-          {t.brand} — {t.navAnalytics}
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          {settings.profileName} · {formatMonthLabel(selectedMonth, settings.language)} ·{' '}
-          {formatShortDate(getTodayDate(), settings.language)}
-        </p>
-        {analytics && (
-          <div className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-sm">
-            <span>
-              {t.kpiTotalIncome}:{' '}
-              <span className="font-mono tabular-nums font-medium">
-                {money(analytics.summary.totalIncome, { decimals: 0 })}
-              </span>
-            </span>
-            <span>
-              {t.kpiTotalExpense}:{' '}
-              <span className="font-mono tabular-nums font-medium">
-                {money(analytics.summary.totalExpense, { decimals: 0 })}
-              </span>
-            </span>
-            <span>
-              {t.kpiNetBalance}:{' '}
-              <span className="font-mono tabular-nums font-medium">
-                {money(analytics.summary.netBalance, { signed: true, decimals: 0 })}
-              </span>
-            </span>
+      {/* Print-only executive monthly PDF report */}
+      <div className="hidden print:block pb-6 mb-6 border-b-2 border-slate-300 space-y-5 text-slate-900">
+        <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              {t.brand} — {settings.language === 'bn' ? 'মাসিক আর্থিক প্রতিবেদন' : 'Monthly Financial Report'}
+            </h1>
+            <p className="text-sm text-slate-600 mt-1">
+              {settings.profileName} · {formatMonthLabel(selectedMonth, settings.language)}
+            </p>
           </div>
+          <div className="text-right text-xs text-slate-500">
+            <p>{settings.language === 'bn' ? 'প্রস্তুতির তারিখ' : 'Generated on'}</p>
+            <p className={`${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums font-medium text-slate-700`}>
+              {formatShortDate(getTodayDate(), settings.language)}
+            </p>
+          </div>
+        </div>
+
+        {analytics && (
+          <>
+            <div className="grid grid-cols-4 gap-3">
+              <div className="rounded-xl border border-slate-300 p-3">
+                <p className="text-[11px] font-medium text-slate-500">{t.kpiTotalIncome}</p>
+                <p className={`mt-1 text-base font-bold text-emerald-800 ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                  {money(analytics.summary.totalIncome, { decimals: 0 })}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-300 p-3">
+                <p className="text-[11px] font-medium text-slate-500">{t.kpiTotalExpense}</p>
+                <p className={`mt-1 text-base font-bold text-slate-900 ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                  {money(analytics.summary.totalExpense, { decimals: 0 })}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-300 p-3">
+                <p className="text-[11px] font-medium text-slate-500">{t.kpiNetBalance}</p>
+                <p className={`mt-1 text-base font-bold text-slate-900 ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                  {money(analytics.summary.netBalance, { signed: true, decimals: 0 })}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-300 p-3">
+                <p className="text-[11px] font-medium text-slate-500">{t.kpiSavingsRate}</p>
+                <p className={`mt-1 text-base font-bold text-slate-900 ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                  {privacyMode ? '••%' : `${analytics.summary.savingsRate.toFixed(1)}%`}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 pt-1">
+              {analytics.categoryBreakdown.length > 0 && (
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                    {settings.language === 'bn' ? 'শীর্ষ খরচের খাত' : 'Top Spending Categories'}
+                  </h2>
+                  <table className="w-full text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-300 text-left text-slate-500">
+                        <th className="py-1.5 font-semibold">{settings.language === 'bn' ? 'ক্যাটাগরি' : 'Category'}</th>
+                        <th className="py-1.5 text-right font-semibold">{settings.language === 'bn' ? 'পরিমাণ' : 'Amount'}</th>
+                        <th className="py-1.5 text-right font-semibold">{settings.language === 'bn' ? 'অংশ' : 'Share'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analytics.categoryBreakdown.slice(0, 8).map((item) => (
+                        <tr key={item.category} className="border-b border-slate-100">
+                          <td className="py-1.5 text-slate-800">
+                            {translateCategory(item.category, settings.language)}
+                          </td>
+                          <td className={`py-1.5 text-right font-medium ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                            {money(item.amount, { decimals: 0 })}
+                          </td>
+                          <td className={`py-1.5 text-right text-slate-600 ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                            {item.percent.toFixed(1)}%
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {analytics.walletBalances.length > 0 && (
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                    {settings.language === 'bn' ? 'ওয়ালেট ব্যালেন্স' : 'Wallet Balances'}
+                  </h2>
+                  <table className="w-full text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-300 text-left text-slate-500">
+                        <th className="py-1.5 font-semibold">{settings.language === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}</th>
+                        <th className="py-1.5 text-right font-semibold">{settings.language === 'bn' ? 'বর্তমান ব্যালেন্স' : 'Current Balance'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analytics.walletBalances.map((w) => (
+                        <tr key={w.account} className="border-b border-slate-100">
+                          <td className="py-1.5 text-slate-800">
+                            {translateAccount(w.account, settings.language)}
+                          </td>
+                          <td className={`py-1.5 text-right font-medium ${settings.language === 'bn' ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                            {money(w.balance, { decimals: 0 })}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
 
@@ -288,25 +368,25 @@ export function AnalyticsView({
       {/* Period KPI Summary Strip */}
       {analytics && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiTotalIncome}</p>
             <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
               {money(analytics.summary.totalIncome, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiTotalExpense}</p>
             <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {money(analytics.summary.totalExpense, { decimals: 0 })}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiSavingsRate}</p>
             <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
               {privacyMode ? '••%' : `${analytics.summary.savingsRate.toFixed(1)}%`}
             </p>
           </div>
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {settings.language === 'bn' ? 'দৈনিক গড় খরচ' : 'Avg daily spend'}
             </p>
@@ -318,7 +398,7 @@ export function AnalyticsView({
       )}
 
       {/* Interactive Daily Spending Heatmap Calendar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4 sm:p-6 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -403,7 +483,7 @@ export function AnalyticsView({
         </div>
 
         {activeSelectedDay && (
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#163948] space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {formatShortDate(activeSelectedDay, settings.language)} · {selectedDayTxs.length}{' '}
@@ -476,7 +556,7 @@ export function AnalyticsView({
       />
 
       {/* Monthly Bar Chart */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4 sm:p-6 min-w-0">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4 sm:mb-5">
           {t.monthlyComparison}
         </h2>
@@ -517,7 +597,7 @@ export function AnalyticsView({
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="flex flex-wrap items-center gap-6 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-6 mt-4 pt-3 border-t border-slate-100 dark:border-[#163948] text-xs text-slate-600 dark:text-slate-400">
           <span className="inline-flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-sm bg-teal-700" />
             {t.income}
@@ -534,7 +614,7 @@ export function AnalyticsView({
       </div>
 
       {/* Cumulative daily curve */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4 sm:p-6 min-w-0">
         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4 sm:mb-5">
           {t.dailyCumulative}
         </h2>
@@ -587,7 +667,7 @@ export function AnalyticsView({
 
       {/* Weekday Pattern & Top Spending Items */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4 sm:p-6 min-w-0">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.weekdayTitle}
@@ -625,8 +705,8 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.topPayeesTitle}
             </h2>
@@ -668,8 +748,8 @@ export function AnalyticsView({
 
       {/* Ranking tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.categoryRanking}
             </h2>
@@ -729,8 +809,8 @@ export function AnalyticsView({
           )}
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.walletSummary}
             </h2>
@@ -743,7 +823,7 @@ export function AnalyticsView({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/40">
+                  <tr className="border-b border-slate-200 dark:border-[#163948] text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/40">
                     <th className="py-3 pl-6 pr-3">{t.colAccount}</th>
                     <th className="py-3 px-3 text-right">{t.income}</th>
                     <th className="py-3 px-3 text-right">{t.expense}</th>

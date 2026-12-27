@@ -120,7 +120,7 @@ function CashFlowTooltip({
           {formatValue(expense)}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-[#163948]">
         <span className="text-slate-500 dark:text-slate-400">Net</span>
         <span
           className={`font-mono tabular-nums font-semibold ${
@@ -358,7 +358,7 @@ export function OverviewView({
           </div>
 
           {/* Integrated Secondary Financial Columns */}
-          <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-slate-800/80 shrink-0">
+          <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-[#163948] shrink-0">
             <div className="min-w-0 space-y-1">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                 {t.kpiTotalIncome}
@@ -850,14 +850,14 @@ export function OverviewView({
                   dataKey="expense"
                   stroke="#E11D48"
                   strokeWidth={2}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#0D121D' : '#FFFFFF' }}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
                   fill="url(#expenseGrad)"
                   isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-[#163948] text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-2">
               <span className="w-3 h-0.5 bg-teal-600 dark:bg-teal-400 rounded-full" />
               {t.income}
@@ -963,7 +963,7 @@ export function OverviewView({
       {/* Bottom Split: Recent Activity + Budget Pace & Upcoming Bills */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
                 {t.recentTransactions}

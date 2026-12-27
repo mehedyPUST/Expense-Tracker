@@ -1,4 +1,5 @@
 import type { AppSettings, TransactionType } from '../types';
+import { loadCategoryRules, matchCategoryRule, type CategoryRule } from './categoryRules';
 import { banglaToEnglishDigits } from './digits';
 import { getTodayDate } from './format';
 
@@ -62,7 +63,11 @@ const CATEGORY_KEYWORDS: Array<{ category: string; type: 'expense' | 'income'; p
   { category: 'Shopping', type: 'expense', patterns: ['জামা', 'শার্ট', 'জুতা', 'পাঞ্জাবি', 'কাপড়', 'কেনাকাটা', 'shopping', 'clothes', 'shoes', 'daraz', 'দারাজ', 'গ্যাজেট'] },
 ];
 
-export function parseQuickEntry(rawInput: string, settings: AppSettings): ParsedQuickEntry | null {
+export function parseQuickEntry(
+  rawInput: string,
+  settings: AppSettings,
+  learnedRules?: CategoryRule[]
+): ParsedQuickEntry | null {
   const raw = rawInput.trim();
   if (!raw) return null;
 
@@ -111,13 +116,19 @@ export function parseQuickEntry(rawInput: string, settings: AppSettings): Parsed
         : settings.expenseCategories[0] ?? 'Food';
 
   if (type !== 'transfer') {
-    for (const rule of CATEGORY_KEYWORDS) {
-      if (rule.type !== type) continue;
-      const pool = type === 'income' ? settings.incomeCategories : settings.expenseCategories;
-      if (!pool.includes(rule.category)) continue;
-      if (rule.patterns.some((p) => lower.includes(p.toLowerCase()))) {
-        category = rule.category;
-        break;
+    const pool = type === 'income' ? settings.incomeCategories : settings.expenseCategories;
+    const activeRules = learnedRules ?? loadCategoryRules();
+    const learnedMatch = matchCategoryRule(normalized, type, activeRules, pool);
+    if (learnedMatch) {
+      category = learnedMatch.category;
+    } else {
+      for (const rule of CATEGORY_KEYWORDS) {
+        if (rule.type !== type) continue;
+        if (!pool.includes(rule.category)) continue;
+        if (rule.patterns.some((p) => lower.includes(p.toLowerCase()))) {
+          category = rule.category;
+          break;
+        }
       }
     }
   }

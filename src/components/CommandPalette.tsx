@@ -310,8 +310,8 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Command palette"
     >
-      <div className="w-full max-w-lg rounded-2xl surface-elevated bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 overflow-hidden animate-modal-in">
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div className="w-full max-w-lg rounded-2xl surface-elevated bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] overflow-hidden animate-modal-in">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200/80 dark:border-[#163948]">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
           <input
             type="text"
@@ -491,7 +491,7 @@ export function CommandPalette({
         </div>
 
         {/* Keyboard hint bar */}
-        <div className="hidden sm:flex items-center justify-between px-4 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="hidden sm:flex items-center justify-between px-4 py-2 border-t border-slate-100 dark:border-[#163948] bg-slate-50/70 dark:bg-slate-950/50 text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 font-mono text-[10px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">

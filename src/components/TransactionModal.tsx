@@ -17,6 +17,7 @@ import {
   type DuplicateTxResult,
 } from '../lib/duplicates';
 import { DuplicateAlertModal } from './DuplicateAlertModal';
+import { loadCategoryRules, matchCategoryRule } from '../lib/categoryRules';
 
 interface TransactionModalProps {
   open: boolean;
@@ -141,6 +142,7 @@ export function TransactionModal({
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [categoryTouched, setCategoryTouched] = useState(false);
   const [dupState, setDupState] = useState<{
     candidate: DuplicateTxCandidate;
     result: DuplicateTxResult;
@@ -151,6 +153,7 @@ export function TransactionModal({
     if (!open) return;
     setError('');
     setDupState(null);
+    setCategoryTouched(Boolean(editing || prefill?.category));
     if (editing) {
       setType(editing.type);
       setAmountExpr(String(editing.amount));
@@ -468,12 +471,12 @@ export function TransactionModal({
       aria-modal="true"
       aria-labelledby="tx-modal-title"
     >
-      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
+      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
         <div
           className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
           aria-hidden="true"
         />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#163948]">
           <h2
             id="tx-modal-title"
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
@@ -618,7 +621,19 @@ export function TransactionModal({
               type="text"
               maxLength={140}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                const nextTitle = e.target.value;
+                setTitle(nextTitle);
+                if (!editing && !categoryTouched && type !== 'transfer' && nextTitle.trim().length >= 3) {
+                  const matched = matchCategoryRule(
+                    nextTitle,
+                    type,
+                    loadCategoryRules(),
+                    categoryList
+                  );
+                  if (matched) setCategory(matched.category);
+                }
+              }}
               placeholder={t.fieldTitlePlaceholder}
               className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none transition-colors"
             />
@@ -633,7 +648,10 @@ export function TransactionModal({
                     type="button"
                     onClick={() => {
                       setTitle(s.title);
-                      if (categoryList.includes(s.category)) setCategory(s.category);
+                      if (categoryList.includes(s.category)) {
+                        setCategory(s.category);
+                        setCategoryTouched(true);
+                      }
                       if (settings.accounts.includes(s.account)) setAccount(s.account);
                       if (!amountExpr.trim()) setAmountExpr(String(s.amount));
                     }}
@@ -730,7 +748,10 @@ export function TransactionModal({
                 <select
                   id="tx-category"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setCategoryTouched(true);
+                  }}
                   className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
                 >
                   {categoryList.map((cat) => (
@@ -854,7 +875,7 @@ export function TransactionModal({
           )}
 
           {/* Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#163948]">
             {editing ? (
               <div className="flex items-center gap-1">
                 <button

@@ -114,6 +114,55 @@ export function sortRecurringByUrgency(statuses: RecurringRuleStatus[]): Recurri
   });
 }
 
+export interface RecurringPriceChange {
+  latestAmount: number;
+  previousAmount: number;
+  latestDate: string;
+  previousDate: string;
+  deltaAmount: number;
+  deltaPct: number;
+}
+
+export function getRecurringPriceChange(
+  rule: RecurringRule,
+  allTransactions: Transaction[] = []
+): RecurringPriceChange | null {
+  const matches = allTransactions
+    .filter((tx) => {
+      if (isBalanceAdjustmentTx(tx)) return false;
+      if (tx.type !== rule.type) return false;
+      if (areTitlesSimilar(tx.title, rule.title)) return true;
+      return tx.category === rule.category && Math.abs(tx.amount - rule.amount) < 0.01;
+    })
+    .sort((a, b) =>
+      b.date === a.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)
+    );
+
+  if (matches.length < 2) return null;
+
+  const latest = matches[0];
+  // Find the most recent match from an earlier billing cycle (or earlier date)
+  const previous = matches.slice(1).find((tx) => {
+    if (rule.frequency === 'yearly') return tx.date.slice(0, 4) < latest.date.slice(0, 4);
+    if (rule.frequency === 'weekly') return getDaysUntilDate(latest.date, tx.date) >= 5;
+    return tx.date.slice(0, 7) < latest.date.slice(0, 7);
+  });
+
+  if (!previous || previous.amount <= 0) return null;
+  const deltaAmount = Math.round((latest.amount - previous.amount) * 100) / 100;
+  const deltaPct = Math.round(((latest.amount - previous.amount) / previous.amount) * 1000) / 10;
+  if (Math.abs(deltaPct) < 1) return null;
+
+  return {
+    latestAmount: latest.amount,
+    previousAmount: previous.amount,
+    latestDate: latest.date,
+    previousDate: previous.date,
+    deltaAmount,
+    deltaPct,
+  };
+}
+
 export function getMonthlyNormalizedTotal(rules: RecurringRule[]): number {
   const total = rules.reduce((sum, r) => {
     if (!r.active) return sum;
@@ -123,3 +172,4 @@ export function getMonthlyNormalizedTotal(rules: RecurringRule[]): number {
   }, 0);
   return Math.round(total);
 }
+

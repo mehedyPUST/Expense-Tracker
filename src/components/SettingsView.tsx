@@ -39,6 +39,7 @@ import { NumericInput } from './NumericInput';
 import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { CategoryIcon } from './CategoryIcon';
+import { SmartCategoryRulesCard } from './SmartCategoryRulesCard';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -883,6 +884,8 @@ export function SettingsView({
               </button>
             </div>
           </div>
+
+          <SmartCategoryRulesCard settings={settings} />
         </div>
       )}
 
