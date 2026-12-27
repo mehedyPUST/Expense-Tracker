@@ -10,7 +10,7 @@ interface MobileNavDrawerProps {
   children: ReactNode;
 }
 
-const MAX_DRAWER_WIDTH = 272;
+const MAX_DRAWER_WIDTH = 300;
 const LOCK_DISTANCE_PX = 12;
 const OPEN_COMMIT_RATIO = 0.28;
 const CLOSE_COMMIT_RATIO = 0.25;
@@ -20,7 +20,7 @@ const TRANSITION_DURATION_MS = 240;
 
 function getDrawerWidth(): number {
   if (typeof window === 'undefined') return MAX_DRAWER_WIDTH;
-  return Math.min(MAX_DRAWER_WIDTH, Math.round(window.innerWidth * 0.84));
+  return Math.min(MAX_DRAWER_WIDTH, Math.round(window.innerWidth * 0.86));
 }
 
 function shouldIgnoreSwipeStart(target: EventTarget | null, isOpen: boolean): boolean {
@@ -319,14 +319,14 @@ export function MobileNavDrawer({
         if (suppressBackdropClickRef.current) return;
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/55 will-change-[opacity]"
+      className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/50 backdrop-blur-[2px] will-change-[opacity]"
     >
       <aside
         ref={asideRef}
         style={{
           transform: 'translate3d(-100%, 0, 0)',
         }}
-        className="w-[272px] max-w-[84vw] h-full bg-white dark:bg-[#001e2b] classic:bg-white border-r border-slate-200/80 dark:border-[#163948] surface-elevated touch-pan-y will-change-transform"
+        className="w-[300px] max-w-[86vw] h-full rounded-r-[26px] overflow-hidden bg-white dark:bg-[#001a24] classic:bg-white border-r border-slate-200/80 dark:border-[#163948] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_64px_-12px_rgba(0,0,0,0.78)] touch-pan-y will-change-transform"
       >
         {children}
       </aside>
