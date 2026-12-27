@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Calculator, Check, Pencil, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import type { AppSettings, ShoppingItem } from '../types';
-import { COPY, translateAccount } from '../lib/i18n';
+import type { AppSettings, ShoppingItem, WalletBalance } from '../types';
+import { COPY } from '../lib/i18n';
+import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { NumericInput } from './NumericInput';
 import { banglaToEnglishDigits, formatDigitsForLanguage } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
@@ -11,6 +12,7 @@ import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
 interface ShoppingViewProps {
   settings: AppSettings;
   items: ShoppingItem[];
+  walletBalances?: WalletBalance[];
   privacyMode?: boolean;
   onAdd: (data: { name: string; quantity?: string; estimatedPrice?: number }) => Promise<void>;
   onUpdate?: (
@@ -101,6 +103,7 @@ function parseQuantityMeta(
 export function ShoppingView({
   settings,
   items,
+  walletBalances = [],
   privacyMode = false,
   onAdd,
   onUpdate,
@@ -111,6 +114,7 @@ export function ShoppingView({
   const t = COPY[settings.language];
   const bn = settings.language === 'bn';
   const symbol = getCurrencySymbol(settings.currency);
+  const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const money = (amount: number) =>
     privacyMode
       ? '•••••'
@@ -125,6 +129,12 @@ export function ShoppingView({
   const [account, setAccount] = useState(settings.accounts[0] ?? 'Cash');
   const [actualTotal, setActualTotal] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!settings.accounts.includes(account) && settings.accounts.length > 0) {
+      setAccount(settings.accounts[0]);
+    }
+  }, [settings.accounts, account]);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -529,7 +539,7 @@ export function ShoppingView({
             >
               {settings.accounts.map((acc) => (
                 <option key={acc} value={acc} className="bg-white dark:bg-[#001e2b]">
-                  {translateAccount(acc, settings.language)}
+                  {formatAccountOptionLabel(acc, balanceMap, settings, privacyMode)}
                 </option>
               ))}
             </select>

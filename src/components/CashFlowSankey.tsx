@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { AppSettings, Transaction } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
 import { formatMoney, getCategoryColor } from '../lib/format';
+import { isBalanceAdjustmentTx } from '../lib/wallets';
 
 interface CashFlowSankeyProps {
   settings: AppSettings;
@@ -36,6 +37,7 @@ export function CashFlowSankey({
     let totalExpense = 0;
 
     for (const tx of transactions) {
+      if (isBalanceAdjustmentTx(tx)) continue;
       if (tx.type === 'income') {
         totalIncome += tx.amount;
         incomeMap.set(tx.category, (incomeMap.get(tx.category) ?? 0) + tx.amount);

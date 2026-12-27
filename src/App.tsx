@@ -42,11 +42,17 @@ import { api, clearAllClientCaches } from './lib/api';
 import { downloadTransactionsCsv, getPreviousMonth } from './lib/analytics';
 import { COPY } from './lib/i18n';
 import {
+  formatMoney,
   formatMonthLabel,
   getCurrentMonth,
   getRecentMonthOptions,
   getTodayDate,
 } from './lib/format';
+import {
+  BALANCE_ADJUSTMENT_CATEGORY,
+  computeNetWorthBreakdown,
+  OPENING_BALANCE_CATEGORY,
+} from './lib/wallets';
 import { OverviewView } from './components/OverviewView';
 import { TransactionsView } from './components/TransactionsView';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -58,6 +64,10 @@ import { ShoppingView } from './components/ShoppingView';
 import { SettingsView } from './components/SettingsView';
 import { AdminView } from './components/AdminView';
 import { TransactionModal } from './components/TransactionModal';
+import {
+  WalletManagerModal,
+  type WalletAdjustment,
+} from './components/WalletManagerModal';
 import { CommandPalette } from './components/CommandPalette';
 import { UndoToast } from './components/UndoToast';
 import { AuthGate } from './components/AuthGate';
@@ -169,6 +179,7 @@ export default function App() {
   const [accountRole, setAccountRole] = useState<DirectoryRole>('user');
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [walletManagerOpen, setWalletManagerOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [modalInitialType, setModalInitialType] = useState<TransactionType>('expense');
   const [commandOpen, setCommandOpen] = useState(false);
@@ -476,6 +487,7 @@ export default function App() {
     navigateToTab('overview');
     setMobileNavOpen(false);
     setModalOpen(false);
+    setWalletManagerOpen(false);
     setEditingTx(null);
     setCommandOpen(false);
   }, [navigateToTab]);
@@ -496,7 +508,7 @@ export default function App() {
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable);
-      if (isInput || modalOpen || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isInput || modalOpen || walletManagerOpen || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setEditingTx(null);
@@ -505,7 +517,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, commandOpen]);
+  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, walletManagerOpen, commandOpen]);
 
   // Prevent background page scrolling while overlays are open
   useEffect(() => {
@@ -806,6 +818,58 @@ export default function App() {
     setSettings(next);
   };
 
+  const handleSaveWallets = async ({
+    accounts,
+    adjustments,
+  }: {
+    accounts: string[];
+    adjustments: WalletAdjustment[];
+  }) => {
+    const accountsChanged =
+      accounts.length !== settings.accounts.length ||
+      accounts.some((acc, idx) => acc !== settings.accounts[idx]);
+
+    if (accountsChanged) {
+      const next = await api.updateSettings({ accounts });
+      setSettings(next);
+    }
+
+    const today = getTodayDate();
+    for (const adj of adjustments) {
+      const isIncrease = adj.delta > 0;
+      const amount = Math.round(Math.abs(adj.delta) * 100) / 100;
+      if (amount < 0.01) continue;
+      await api.createTransaction({
+        title: isIncrease
+          ? settings.language === 'bn'
+            ? `প্রাথমিক ব্যালেন্স (${adj.account})`
+            : `Opening Balance (${adj.account})`
+          : settings.language === 'bn'
+            ? `ব্যালেন্স সমন্বয় (${adj.account})`
+            : `Balance Adjustment (${adj.account})`,
+        amount,
+        type: isIncrease ? 'income' : 'expense',
+        category: isIncrease
+          ? OPENING_BALANCE_CATEGORY
+          : BALANCE_ADJUSTMENT_CATEGORY,
+        account: adj.account,
+        date: today,
+        note: `Adjusted ${adj.currentBalance} → ${adj.targetBalance}`,
+      });
+    }
+
+    await refreshCore();
+    showToast(
+      settings.language === 'bn'
+        ? adjustments.length > 0
+          ? 'টাকার সোর্স ও ব্যালেন্স আপডেট হয়েছে'
+          : 'টাকার সোর্স সংরক্ষিত হয়েছে'
+        : adjustments.length > 0
+          ? 'Money sources and live balances updated'
+          : 'Money sources saved'
+    );
+  };
+
   const handleSelectThemeMode = useCallback(
     async (nextMode: AppThemeMode) => {
       setThemeMode(nextMode);
@@ -996,8 +1060,46 @@ export default function App() {
         ))}
       </nav>
 
-      {/* Bottom PWA Install, Theme Cycle, Profile & Quick Controls */}
+      {/* Bottom Live Net Snapshot, PWA Install, Theme Cycle, Profile & Quick Controls */}
       <div className="p-3 border-t border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb] space-y-2 shrink-0">
+        {!collapsed && (() => {
+          const nw = computeNetWorthBreakdown(analytics?.walletBalances ?? [], debtTotals);
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                setWalletManagerOpen(true);
+              }}
+              className="w-full rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 classic:border-[#f85606]/30 bg-emerald-50/70 dark:bg-[#082b39]/80 classic:bg-[#fff5ef] px-3 py-2 text-left hover:border-emerald-400/80 dark:hover:border-emerald-400/50 transition-colors cursor-pointer"
+              title={settings.language === 'bn' ? 'ব্যালেন্স সেট ও সোর্স দেখুন' : 'View & set money source balances'}
+            >
+              <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <span>{settings.language === 'bn' ? 'হাতে ও ব্যাংকে মোট' : 'Total Liquid'}</span>
+                <span className="text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] normal-case tracking-normal">
+                  {settings.language === 'bn' ? 'সেট' : 'Edit'}
+                </span>
+              </div>
+              <p
+                className={`text-sm font-mono tabular-nums font-bold truncate mt-0.5 ${
+                  nw.totalLiquid < 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
+                }`}
+              >
+                {privacyMode ? '•••••' : formatMoney(nw.totalLiquid, settings.currency, { decimals: 0 })}
+              </p>
+              {(nw.receivables > 0 || nw.payables > 0) && (
+                <p className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {settings.language === 'bn' ? 'নেট সম্পদ:' : 'Net Worth:'}{' '}
+                  <strong className="text-slate-700 dark:text-slate-200">
+                    {privacyMode ? '•••••' : formatMoney(nw.netWorth, settings.currency, { decimals: 0 })}
+                  </strong>
+                </p>
+              )}
+            </button>
+          );
+        })()}
         <PWAInstallButton
           language={settings.language}
           variant="sidebar"
@@ -1428,10 +1530,12 @@ export default function App() {
               budgets={budgets}
               recurring={recurring}
               recentTransactions={recentTx}
+              debtTotals={debtTotals}
               loading={loading}
               privacyMode={privacyMode}
               onAddEntry={handleOpenAdd}
               onOpenTransfer={handleOpenTransfer}
+              onManageWallets={() => setWalletManagerOpen(true)}
               onRecordRecurring={handleRecordRecurring}
               onQuickCreate={handleQuickCreate}
               onEditEntry={handleOpenEdit}
@@ -1449,6 +1553,7 @@ export default function App() {
           {activeTab === 'transactions' && (
             <TransactionsView
               settings={settings}
+              walletBalances={analytics?.walletBalances ?? []}
               selectedMonth={selectedMonth}
               refreshToken={refreshToken}
               initialCategory={txDrill.category}
@@ -1505,6 +1610,7 @@ export default function App() {
             <RecurringView
               settings={settings}
               items={recurring}
+              walletBalances={analytics?.walletBalances ?? []}
               privacyMode={privacyMode}
               onCreate={handleCreateRecurring}
               onRecord={handleRecordRecurring}
@@ -1530,6 +1636,7 @@ export default function App() {
             <ShoppingView
               settings={settings}
               items={shoppingItems}
+              walletBalances={analytics?.walletBalances ?? []}
               privacyMode={privacyMode}
               onAdd={handleAddShopping}
               onUpdate={handleUpdateShopping}
@@ -1542,6 +1649,8 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsView
               settings={settings}
+              walletBalances={analytics?.walletBalances ?? []}
+              privacyMode={privacyMode}
               themeMode={themeMode}
               onChangeThemeMode={(next) => void handleSelectThemeMode(next)}
               health={health}
@@ -1549,6 +1658,7 @@ export default function App() {
               onRequireReauth={() => void handleGoogleSignIn()}
               onSignOut={() => void handleGoogleSignOut()}
               onUpdateSettings={handleUpdateSettings}
+              onManageWallets={() => setWalletManagerOpen(true)}
               onDataChanged={async (msg) => {
                 await loadAll();
                 showToast(msg);
@@ -1695,6 +1805,8 @@ export default function App() {
         editing={editingTx}
         initialType={modalInitialType}
         settings={settings}
+        walletBalances={analytics?.walletBalances ?? []}
+        privacyMode={privacyMode}
         recentTransactions={recentTx}
         onClose={() => {
           setModalOpen(false);
@@ -1705,6 +1817,17 @@ export default function App() {
         onCreate={handleCreateTx}
         onUpdate={handleUpdateTx}
         onDelete={handleDeleteTx}
+      />
+
+      {/* Money Sources & Live Balances Modal */}
+      <WalletManagerModal
+        open={walletManagerOpen}
+        settings={settings}
+        walletBalances={analytics?.walletBalances ?? []}
+        debtTotals={debtTotals}
+        privacyMode={privacyMode}
+        onClose={() => setWalletManagerOpen(false)}
+        onSave={handleSaveWallets}
       />
 
       {/* Toast with live progress & Undo support */}

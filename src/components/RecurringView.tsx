@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import type {
   AppSettings,
   RecurringFrequency,
   RecurringRule,
+  WalletBalance,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { DateInput } from './DateInput';
 import { NumericInput } from './NumericInput';
 import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
@@ -14,6 +16,7 @@ import { CategoryIcon } from './CategoryIcon';
 interface RecurringViewProps {
   settings: AppSettings;
   items: RecurringRule[];
+  walletBalances?: WalletBalance[];
   privacyMode?: boolean;
   onCreate: (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => Promise<void>;
   onRecord: (id: string) => Promise<void>;
@@ -23,6 +26,7 @@ interface RecurringViewProps {
 export function RecurringView({
   settings,
   items,
+  walletBalances = [],
   privacyMode = false,
   onCreate,
   onRecord,
@@ -30,6 +34,7 @@ export function RecurringView({
 }: RecurringViewProps) {
   const t = COPY[settings.language];
   const symbol = getCurrencySymbol(settings.currency);
+  const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const money = (amount: number, signed = false) =>
     privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed });
 
@@ -42,6 +47,12 @@ export function RecurringView({
   const [frequency, setFrequency] = useState<RecurringFrequency>('monthly');
   const [nextDueDate, setNextDueDate] = useState(getTodayDate());
   const [recordingId, setRecordingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!settings.accounts.includes(account) && settings.accounts.length > 0) {
+      setAccount(settings.accounts[0]);
+    }
+  }, [settings.accounts, account]);
 
   const categoryList = type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
 
@@ -166,7 +177,7 @@ export function RecurringView({
               >
                 {settings.accounts.map((a) => (
                   <option key={a} value={a}>
-                    {translateAccount(a, settings.language)}
+                    {formatAccountOptionLabel(a, balanceMap, settings, privacyMode)}
                   </option>
                 ))}
               </select>

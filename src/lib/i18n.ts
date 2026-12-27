@@ -22,14 +22,31 @@ export const CATEGORY_LABELS: Record<string, { bn: string; en: string }> = {
   Tech: { bn: 'প্রযুক্তি', en: 'Technology' },
   Travel: { bn: 'ভ্রমণ', en: 'Travel' },
   Transfer: { bn: 'ট্রান্সফার', en: 'Transfer' },
+  'Opening Balance': { bn: 'প্রাথমিক ব্যালেন্স', en: 'Opening Balance' },
+  'Balance Adjustment': { bn: 'ব্যালেন্স সমন্বয়', en: 'Balance Adjustment' },
 };
 
 export const ACCOUNT_LABELS: Record<string, { bn: string; en: string }> = {
   Cash: { bn: 'নগদ (Cash)', en: 'Cash' },
+  'Hand Wallet': { bn: 'হাতের মানিব্যাগ (Hand Wallet)', en: 'Hand Wallet' },
+  'Home Cash': { bn: 'বাসার ক্যাশ (Home Cash)', en: 'Home Cash' },
+  'Office Cash': { bn: 'অফিস ক্যাশ (Office Cash)', en: 'Office Cash' },
+  'Safe / Locker': { bn: 'সেফ / লকার (Safe)', en: 'Safe / Locker' },
   bKash: { bn: 'বিকাশ (bKash)', en: 'bKash' },
-  Nagad: { bn: 'নগদ ওয়ালেট', en: 'Nagad' },
+  Nagad: { bn: 'নগদ ওয়ালেট (Nagad)', en: 'Nagad' },
+  Rocket: { bn: 'রকেট (Rocket)', en: 'Rocket' },
+  Upay: { bn: 'উপায় (Upay)', en: 'Upay' },
+  CellFin: { bn: 'সেলফিন (CellFin)', en: 'CellFin' },
   Bank: { bn: 'ব্যাংক অ্যাকাউন্ট', en: 'Bank Account' },
+  'City Bank': { bn: 'সিটি ব্যাংক (City Bank)', en: 'City Bank' },
+  DBBL: { bn: 'ডাচ্-বাংলা ব্যাংক (DBBL)', en: 'DBBL' },
+  'Islami Bank': { bn: 'ইসলামী ব্যাংক (IBBL)', en: 'Islami Bank' },
+  'BRAC Bank': { bn: 'ব্র্যাক ব্যাংক (BRAC Bank)', en: 'BRAC Bank' },
+  EBL: { bn: 'ইস্টার্ন ব্যাংক (EBL)', en: 'EBL' },
+  'Sonali Bank': { bn: 'সোনালী ব্যাংক (Sonali Bank)', en: 'Sonali Bank' },
   Card: { bn: 'ডেবিট কার্ড', en: 'Debit Card' },
+  'Debit Card': { bn: 'ডেবিট কার্ড (Debit Card)', en: 'Debit Card' },
+  'Credit Card': { bn: 'ক্রেডিট কার্ড (Credit Card)', en: 'Credit Card' },
 };
 
 export function translateCategory(key: string, lang: Language): string {

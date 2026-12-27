@@ -1,16 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Trash2, X } from 'lucide-react';
-import type { AppSettings, Transaction, TransactionType } from '../types';
-import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import type { AppSettings, Transaction, TransactionType, WalletBalance } from '../types';
+import { COPY, translateCategory } from '../lib/i18n';
 import { DateInput } from './DateInput';
 import { formatDigitsForLanguage, normalizeMathExpression } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
+import {
+  BALANCE_ADJUSTMENT_CATEGORY,
+  buildBalanceMap,
+  formatAccountOptionLabel,
+  OPENING_BALANCE_CATEGORY,
+} from '../lib/wallets';
 
 interface TransactionModalProps {
   open: boolean;
   editing: Transaction | null;
   initialType?: TransactionType;
   settings: AppSettings;
+  walletBalances?: WalletBalance[];
+  privacyMode?: boolean;
   recentTransactions?: Transaction[];
   onClose: () => void;
   onSaved: () => Promise<void>;
@@ -97,6 +105,8 @@ export function TransactionModal({
   editing,
   initialType = 'expense',
   settings,
+  walletBalances = [],
+  privacyMode = false,
   recentTransactions = [],
   onClose,
   onSaved,
@@ -106,6 +116,9 @@ export function TransactionModal({
 }: TransactionModalProps) {
   const t = COPY[settings.language];
   const symbol = getCurrencySymbol(settings.currency);
+  const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
+  const optionLabel = (acc: string) =>
+    formatAccountOptionLabel(acc, balanceMap, settings, privacyMode);
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amountExpr, setAmountExpr] = useState('');
@@ -192,12 +205,51 @@ export function TransactionModal({
     return results;
   }, [editing, type, title, recentTransactions]);
 
+  const baseCategoryList =
+    type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+  const categoryList = useMemo(() => {
+    const filtered = baseCategoryList.filter(
+      (c) => c !== OPENING_BALANCE_CATEGORY && c !== BALANCE_ADJUSTMENT_CATEGORY
+    );
+    if (
+      editing &&
+      editing.type === type &&
+      (editing.category === OPENING_BALANCE_CATEGORY ||
+        editing.category === BALANCE_ADJUSTMENT_CATEGORY) &&
+      !filtered.includes(editing.category)
+    ) {
+      return [editing.category, ...filtered];
+    }
+    return filtered;
+  }, [baseCategoryList, editing, type]);
+
+  const accountOptions = useMemo(() => {
+    if (editing && !settings.accounts.includes(editing.account)) {
+      return [...settings.accounts, editing.account];
+    }
+    return settings.accounts;
+  }, [settings.accounts, editing]);
+
+  const toAccountOptions = useMemo(() => {
+    if (editing?.toAccount && !settings.accounts.includes(editing.toAccount)) {
+      return [...settings.accounts, editing.toAccount];
+    }
+    return settings.accounts;
+  }, [settings.accounts, editing]);
+
+  const currentAccountBal = balanceMap.has(account) ? (balanceMap.get(account) ?? 0) : null;
+  const currentToBal = balanceMap.has(toAccount) ? (balanceMap.get(toAccount) ?? 0) : null;
+  const effectiveEditDelta = useMemo(() => {
+    if (currentAccountBal === null || !parsedAmount || parsedAmount <= 0) return null;
+    if (editing) return null;
+    const next =
+      type === 'income' ? currentAccountBal + parsedAmount : currentAccountBal - parsedAmount;
+    return Math.round(next * 100) / 100;
+  }, [currentAccountBal, parsedAmount, editing, type]);
+
   const [savedAnotherNotice, setSavedAnotherNotice] = useState(false);
 
   if (!open) return null;
-
-  const categoryList =
-    type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
 
   const handleTypeSwitch = (next: TransactionType) => {
     setType(next);
@@ -523,46 +575,74 @@ export function TransactionModal({
 
           {/* Account / Category or From / To Transfer */}
           {type === 'transfer' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="tx-from"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  {t.fromAccount}
-                </label>
-                <select
-                  id="tx-from"
-                  value={account}
-                  onChange={(e) => setAccount(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-                >
-                  {settings.accounts.map((acc) => (
-                    <option key={acc} value={acc}>
-                      {translateAccount(acc, settings.language)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="tx-to"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                >
-                  {t.toAccount}
-                </label>
-                <select
-                  id="tx-to"
-                  value={toAccount}
-                  onChange={(e) => setToAccount(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-                >
-                  {settings.accounts.map((acc) => (
-                    <option key={acc} value={acc}>
-                      {translateAccount(acc, settings.language)}
-                    </option>
-                  ))}
-                </select>
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="tx-from"
+                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                  >
+                    {t.fromAccount}
+                  </label>
+                  <select
+                    id="tx-from"
+                    value={account}
+                    onChange={(e) => setAccount(e.target.value)}
+                    className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                  >
+                    {accountOptions.map((acc) => (
+                      <option key={acc} value={acc}>
+                        {optionLabel(acc)}
+                      </option>
+                    ))}
+                  </select>
+                  {currentAccountBal !== null && (
+                    <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
+                      <span className={currentAccountBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}>
+                        {privacyMode ? '••••' : formatMoney(currentAccountBal, settings.currency, { decimals: 0 })}
+                      </span>
+                      {effectiveEditDelta !== null && (
+                        <span className={effectiveEditDelta < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400 font-semibold'}>
+                          {' → '}{privacyMode ? '••••' : formatMoney(effectiveEditDelta, settings.currency, { decimals: 0 })}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label
+                    htmlFor="tx-to"
+                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                  >
+                    {t.toAccount}
+                  </label>
+                  <select
+                    id="tx-to"
+                    value={toAccount}
+                    onChange={(e) => setToAccount(e.target.value)}
+                    className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                  >
+                    {toAccountOptions.map((acc) => (
+                      <option key={acc} value={acc}>
+                        {optionLabel(acc)}
+                      </option>
+                    ))}
+                  </select>
+                  {currentToBal !== null && (
+                    <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
+                      <span className="text-slate-700 dark:text-slate-300">
+                        {privacyMode ? '••••' : formatMoney(currentToBal, settings.currency, { decimals: 0 })}
+                      </span>
+                      {!editing && parsedAmount && parsedAmount > 0 && account !== toAccount && (
+                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          {' → '}{privacyMode ? '••••' : formatMoney(currentToBal + parsedAmount, settings.currency, { decimals: 0 })}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
@@ -600,12 +680,25 @@ export function TransactionModal({
                   onChange={(e) => setAccount(e.target.value)}
                   className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
                 >
-                  {settings.accounts.map((acc) => (
+                  {accountOptions.map((acc) => (
                     <option key={acc} value={acc}>
-                      {translateAccount(acc, settings.language)}
+                      {optionLabel(acc)}
                     </option>
                   ))}
                 </select>
+                {currentAccountBal !== null && (
+                  <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                    {settings.language === 'bn' ? 'বর্তমান ব্যালেন্স:' : 'Available:'}{' '}
+                    <span className={currentAccountBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}>
+                      {privacyMode ? '••••' : formatMoney(currentAccountBal, settings.currency, { decimals: 0 })}
+                    </span>
+                    {effectiveEditDelta !== null && (
+                      <span className={effectiveEditDelta < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400 font-semibold'}>
+                        {' → '}{privacyMode ? '••••' : formatMoney(effectiveEditDelta, settings.currency, { decimals: 0 })}
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
           )}

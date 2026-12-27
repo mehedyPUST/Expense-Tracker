@@ -11,16 +11,18 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { AppSettings, Transaction, TransactionType } from '../types';
+import type { AppSettings, Transaction, TransactionType, WalletBalance } from '../types';
 import { api } from '../lib/api';
 import { downloadTransactionsCsv } from '../lib/analytics';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
 
 interface TransactionsViewProps {
   settings: AppSettings;
+  walletBalances?: WalletBalance[];
   selectedMonth: string;
   refreshToken: number;
   initialCategory?: string;
@@ -52,6 +54,7 @@ function getDaysAgoDate(days: number): string {
 
 export function TransactionsView({
   settings,
+  walletBalances = [],
   selectedMonth,
   refreshToken,
   initialCategory = 'all',
@@ -65,6 +68,7 @@ export function TransactionsView({
   onBulkRecategorize,
 }: TransactionsViewProps) {
   const t = COPY[settings.language];
+  const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const [search, setSearch] = useState('');
   const [type, setType] = useState<'all' | TransactionType>('all');
   const [category, setCategory] = useState(initialCategory);
@@ -427,7 +431,7 @@ export function TransactionsView({
                 <option value="all" className="bg-white dark:bg-[#001e2b]">{t.allAccounts}</option>
                 {settings.accounts.map((a) => (
                   <option key={a} value={a} className="bg-white dark:bg-[#001e2b]">
-                    {translateAccount(a, settings.language)}
+                    {formatAccountOptionLabel(a, balanceMap, settings, privacyMode)}
                   </option>
                 ))}
               </select>

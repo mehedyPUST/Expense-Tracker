@@ -4,6 +4,7 @@ import {
   Download,
   Plus,
   RefreshCw,
+  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -13,9 +14,12 @@ import type {
   CurrencyCode,
   HealthStatus,
   Language,
+  WalletBalance,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { api } from '../lib/api';
+import { formatMoney } from '../lib/format';
+import { buildBalanceMap, getWalletMeta } from '../lib/wallets';
 import type { GoogleUser } from '../lib/googleAuth';
 import type { AppThemeMode } from '../lib/routes';
 import { GoogleDriveBackupCard } from './GoogleDriveBackupCard';
@@ -25,6 +29,8 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface SettingsViewProps {
   settings: AppSettings;
+  walletBalances?: WalletBalance[];
+  privacyMode?: boolean;
   themeMode?: AppThemeMode;
   onChangeThemeMode?: (next: AppThemeMode) => void;
   health: HealthStatus | null;
@@ -32,6 +38,7 @@ interface SettingsViewProps {
   onRequireReauth?: () => void;
   onSignOut?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  onManageWallets?: () => void;
   onDataChanged: (message: string) => Promise<void>;
   onToast?: (message: string) => void;
 }
@@ -46,6 +53,8 @@ const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
 
 export function SettingsView({
   settings,
+  walletBalances = [],
+  privacyMode = false,
   themeMode,
   onChangeThemeMode,
   health,
@@ -53,9 +62,18 @@ export function SettingsView({
   onRequireReauth,
   onSignOut,
   onUpdateSettings,
+  onManageWallets,
   onDataChanged,
   onToast,
 }: SettingsViewProps) {
+  const walletBalanceMap = buildBalanceMap(walletBalances);
+  const totalLiquid = walletBalances.reduce((s, w) => s + w.balance, 0);
+  const money = (amount: number) =>
+    privacyMode
+      ? '•••••'
+      : formatMoney(amount, settings.currency, {
+          decimals: Math.abs(amount) % 1 === 0 ? 0 : 2,
+        });
   const effectiveThemeMode: AppThemeMode = themeMode ?? settings.theme;
   const t = COPY[settings.language];
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -315,38 +333,79 @@ export function SettingsView({
         </form>
       </div>
 
-      {/* Wallets */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {t.walletsTitle}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.walletsSub}</p>
+      {/* Wallets & Live Balances */}
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {t.walletsTitle}
+              </h2>
+              <span className="text-sm font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                {money(totalLiquid)}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.walletsSub}</p>
+          </div>
+          {onManageWallets && (
+            <button
+              type="button"
+              onClick={onManageWallets}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 text-xs font-bold rounded-xl text-white dark:text-[#001118] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              {settings.language === 'bn' ? 'ব্যালেন্স সেট ও সোর্স যোগ' : 'Set Balances & Add Sources'}
+            </button>
+          )}
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-          {settings.accounts.map((acc) => (
-            <div key={acc} className="flex items-center justify-between py-2.5 text-sm">
-              <span className="text-slate-800 dark:text-slate-200">
-                {translateAccount(acc, settings.language)}
-              </span>
-              {settings.accounts.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveWallet(acc)}
-                  className="p-1 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
-                  aria-label={t.delete}
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
+        <div className="divide-y divide-slate-100 dark:divide-[#163948]">
+          {settings.accounts.map((acc) => {
+            const meta = getWalletMeta(acc);
+            const Icon = meta.icon;
+            const bal = walletBalanceMap.get(acc) ?? 0;
+            return (
+              <div key={acc} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${meta.bgSoft}`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${meta.accent}`} />
+                  </span>
+                  <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                    {translateAccount(acc, settings.language)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span
+                    className={`font-mono tabular-nums font-semibold ${
+                      bal < 0
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-slate-900 dark:text-slate-100'
+                    }`}
+                  >
+                    {money(bal)}
+                  </span>
+                  {settings.accounts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveWallet(acc)}
+                      className="p-1 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
+                      aria-label={t.delete}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="flex gap-2 pt-2">
           <input
             type="text"
+            maxLength={64}
             value={newWallet}
             onChange={(e) => setNewWallet(e.target.value)}
             placeholder={t.addWalletPlaceholder}
@@ -356,12 +415,12 @@ export function SettingsView({
                 void handleAddWallet();
               }
             }}
-            className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
           />
           <button
             type="button"
             onClick={handleAddWallet}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900/60 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             {t.addButton}

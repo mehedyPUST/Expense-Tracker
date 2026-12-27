@@ -15,18 +15,15 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
-  Building2,
   CalendarClock,
   CheckCircle2,
   CornerDownLeft,
-  CreditCard,
   Pencil,
   Plus,
-  Smartphone,
+  SlidersHorizontal,
   Target,
   Trash2,
   TrendingUp,
-  Wallet,
   Zap,
 } from 'lucide-react';
 import type {
@@ -39,6 +36,7 @@ import type {
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate, getCategoryColor } from '../lib/format';
 import { parseQuickEntry } from '../lib/quickParse';
+import { computeNetWorthBreakdown, getWalletMeta } from '../lib/wallets';
 import { CategoryIcon } from './CategoryIcon';
 
 interface OverviewViewProps {
@@ -47,53 +45,18 @@ interface OverviewViewProps {
   budgets: Budget[];
   recurring?: RecurringRule[];
   recentTransactions: Transaction[];
+  debtTotals?: { totalLent: number; totalBorrowed: number; net: number };
   loading: boolean;
   privacyMode?: boolean;
   onAddEntry: () => void;
   onOpenTransfer?: () => void;
+  onManageWallets?: () => void;
   onRecordRecurring?: (id: string) => Promise<void>;
   onQuickCreate?: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   onEditEntry: (tx: Transaction) => void;
   onDeleteEntry: (id: string) => Promise<void>;
   onNavigate: (tab: 'transactions' | 'budgets' | 'analytics' | 'recurring') => void;
   onDrillDown?: (filter: { category?: string; account?: string }) => void;
-}
-
-function getWalletMeta(account: string) {
-  const lower = account.toLowerCase();
-  if (lower.includes('bank')) {
-    return {
-      icon: Building2,
-      accent: 'text-sky-600 dark:text-sky-400',
-      bar: 'bg-sky-500/80 dark:bg-sky-400/80',
-    };
-  }
-  if (lower.includes('card')) {
-    return {
-      icon: CreditCard,
-      accent: 'text-indigo-600 dark:text-indigo-400',
-      bar: 'bg-indigo-500/80 dark:bg-indigo-400/80',
-    };
-  }
-  if (lower.includes('bkash')) {
-    return {
-      icon: Smartphone,
-      accent: 'text-pink-600 dark:text-pink-400',
-      bar: 'bg-pink-500/80 dark:bg-pink-400/80',
-    };
-  }
-  if (lower.includes('nagad') || lower.includes('rocket')) {
-    return {
-      icon: Smartphone,
-      accent: 'text-orange-600 dark:text-orange-400',
-      bar: 'bg-orange-500/80 dark:bg-orange-400/80',
-    };
-  }
-  return {
-    icon: Wallet,
-    accent: 'text-teal-600 dark:text-teal-400',
-    bar: 'bg-teal-600/80 dark:bg-teal-400/80',
-  };
 }
 
 interface CustomTooltipPayloadItem {
@@ -167,10 +130,12 @@ export function OverviewView({
   budgets,
   recurring = [],
   recentTransactions,
+  debtTotals = { totalLent: 0, totalBorrowed: 0, net: 0 },
   loading,
   privacyMode = false,
   onAddEntry,
   onOpenTransfer,
+  onManageWallets,
   onRecordRecurring,
   onQuickCreate,
   onEditEntry,
@@ -277,7 +242,12 @@ export function OverviewView({
   const billsPct = Math.min(Math.max(0, 100 - spentPct), (upcomingBillsTotal / allocBase) * 100);
   const remainPct = Math.max(0, 100 - spentPct - billsPct);
 
-  const totalLiquid = analytics?.insights.totalLiquidBalance ?? 0;
+  const netWorthInfo = computeNetWorthBreakdown(
+    analytics?.walletBalances ?? [],
+    debtTotals
+  );
+  const totalLiquid = netWorthInfo.totalLiquid;
+  const positiveLiquidTotal = netWorthInfo.liquidAssets;
 
   const handleQuickSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -588,43 +558,99 @@ export function OverviewView({
           </section>
         )}
 
-      {/* Tactile Wallet Balances Strip */}
+      {/* Live Wallet Balances & Net Worth Strip */}
       {(analytics?.walletBalances ?? []).length > 0 && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3 px-0.5">
-            <div className="flex items-baseline gap-2.5 min-w-0">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {t.walletBalancesTitle}
-              </h2>
-              <span className="hidden sm:inline text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                {money(totalLiquid, { decimals: 0 })}
-              </span>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {t.walletBalancesTitle}
+                </h2>
+                <span
+                  className={`text-sm font-mono tabular-nums font-bold ${
+                    totalLiquid < 0
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]'
+                  }`}
+                >
+                  {money(totalLiquid, { decimals: 0 })}
+                </span>
+                {(netWorthInfo.receivables > 0 || netWorthInfo.payables > 0) && (
+                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                    · {settings.language === 'bn' ? 'নেট সম্পদ' : 'Net Worth'}:{' '}
+                    <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                      {money(netWorthInfo.netWorth, { decimals: 0 })}
+                    </strong>
+                  </span>
+                )}
+              </div>
+              {(netWorthInfo.receivables > 0 || netWorthInfo.payables > 0 || netWorthInfo.negativeWallets > 0) && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {netWorthInfo.receivables > 0 && (
+                    <span>
+                      {settings.language === 'bn' ? 'পাওনা' : 'Receivable'}:{' '}
+                      <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                        +{money(netWorthInfo.receivables, { decimals: 0 })}
+                      </span>
+                    </span>
+                  )}
+                  {netWorthInfo.payables > 0 && (
+                    <span>
+                      {settings.language === 'bn' ? 'দেনা' : 'Payable'}:{' '}
+                      <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                        -{money(netWorthInfo.payables, { decimals: 0 })}
+                      </span>
+                    </span>
+                  )}
+                  {netWorthInfo.negativeWallets > 0 && (
+                    <span>
+                      {settings.language === 'bn' ? 'মাইনাস/কার্ড বকেয়া' : 'Overdrawn/Due'}:{' '}
+                      <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                        -{money(netWorthInfo.negativeWallets, { decimals: 0 })}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
-            {onOpenTransfer && (
-              <button
-                type="button"
-                onClick={onOpenTransfer}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/35 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" />
-                {t.quickTransferBtn}
-              </button>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {onManageWallets && (
+                <button
+                  type="button"
+                  onClick={onManageWallets}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-emerald-200/90 dark:border-emerald-500/35 classic:border-[#f85606]/35 bg-emerald-50/75 dark:bg-emerald-950/40 classic:bg-[#fff5ef] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00] hover:bg-emerald-100/80 dark:hover:bg-emerald-950/65 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  {settings.language === 'bn' ? 'ব্যালেন্স সেট / যোগ' : 'Set Balances'}
+                </button>
+              )}
+              {onOpenTransfer && (
+                <button
+                  type="button"
+                  onClick={onOpenTransfer}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/35 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  {t.quickTransferBtn}
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-1 no-scrollbar">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             {analytics!.walletBalances.map((w) => {
               const meta = getWalletMeta(w.account);
               const Icon = meta.icon;
               const sharePct =
-                totalLiquid > 0 && w.balance > 0
-                  ? Math.min(100, (w.balance / totalLiquid) * 100)
+                positiveLiquidTotal > 0 && w.balance > 0
+                  ? Math.min(100, (w.balance / positiveLiquidTotal) * 100)
                   : 0;
               return (
                 <button
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className="group min-w-[168px] lg:min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-4 shrink-0 text-left transition-colors cursor-pointer"
+                  className="group min-w-0 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-emerald-400/60 active:scale-[0.99] p-3.5 sm:p-4 text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -634,7 +660,7 @@ export function OverviewView({
                     <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors shrink-0" />
                   </div>
                   <p
-                    className={`mt-2.5 text-lg font-mono tabular-nums font-semibold tracking-tight truncate ${
+                    className={`mt-2.5 text-base sm:text-lg font-mono tabular-nums font-semibold tracking-tight truncate ${
                       w.balance < 0
                         ? 'text-rose-600 dark:text-rose-400'
                         : 'text-slate-900 dark:text-slate-50'
@@ -642,7 +668,7 @@ export function OverviewView({
                   >
                     {money(w.balance, { decimals: 0 })}
                   </p>
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-2.5 flex items-center gap-2">
                     <div className="flex-1 h-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${meta.bar}`}

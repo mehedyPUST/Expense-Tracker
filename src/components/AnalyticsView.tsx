@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import type { AnalyticsResponse, AppSettings, Transaction } from '../types';
 import { downloadTransactionsCsv } from '../lib/analytics';
+import { isBalanceAdjustmentTx } from '../lib/wallets';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import {
   formatMoney,
@@ -82,6 +83,7 @@ export function AnalyticsView({
     const dailySpend = new Map<string, number>();
     const dailyCount = new Map<string, number>();
     for (const tx of transactions) {
+      if (isBalanceAdjustmentTx(tx)) continue;
       if (!tx.date.startsWith(`${activeMonth}-`)) continue;
       dailyCount.set(tx.date, (dailyCount.get(tx.date) ?? 0) + 1);
       if (tx.type === 'expense') {
@@ -144,6 +146,7 @@ export function AnalyticsView({
     const totals = [0, 0, 0, 0, 0, 0, 0];
     const counts = [0, 0, 0, 0, 0, 0, 0];
     for (const tx of transactions) {
+      if (isBalanceAdjustmentTx(tx)) continue;
       if (tx.type !== 'expense') continue;
       const [y, m, d] = tx.date.split('-').map(Number);
       if (!y || !m || !d) continue;
@@ -161,6 +164,7 @@ export function AnalyticsView({
   const topPayees = useMemo(() => {
     const map = new Map<string, { title: string; category: string; total: number; count: number }>();
     for (const tx of transactions) {
+      if (isBalanceAdjustmentTx(tx)) continue;
       if (tx.type !== 'expense') continue;
       const key = tx.title.trim().toLowerCase();
       const prev = map.get(key);

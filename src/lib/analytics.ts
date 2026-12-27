@@ -9,6 +9,9 @@ import type {
   WalletBalance,
 } from '../types';
 import { formatShortDate, getCurrentMonth } from './format';
+import { isBalanceAdjustmentTx } from './wallets';
+
+export { isBalanceAdjustmentTx };
 
 export interface TransactionFilterParams {
   search?: string;
@@ -114,6 +117,7 @@ export function filterAndSortTransactions(
   let income = 0;
   let expense = 0;
   for (const tx of sorted) {
+    if (isBalanceAdjustmentTx(tx)) continue;
     if (tx.type === 'income') income += tx.amount;
     else if (tx.type === 'expense') expense += tx.amount;
   }
@@ -132,6 +136,7 @@ export function computeBudgetsWithUsage(
   const daysRemaining = getDaysRemainingInMonth(month);
   const spendByCategory = new Map<string, number>();
   for (const tx of transactions) {
+    if (isBalanceAdjustmentTx(tx)) continue;
     if (tx.type === 'expense' && tx.date.startsWith(month)) {
       spendByCategory.set(tx.category, (spendByCategory.get(tx.category) ?? 0) + tx.amount);
     }
@@ -189,12 +194,14 @@ export function buildAnalytics(
   const targetMonth = isAll ? getCurrentMonth() : periodMonth;
   const prevMonth = getPreviousMonth(targetMonth);
 
+  const flowTransactions = transactions.filter((t) => !isBalanceAdjustmentTx(t));
+
   const inPeriod = isAll
-    ? transactions
-    : transactions.filter((t) => t.date.startsWith(targetMonth));
+    ? flowTransactions
+    : flowTransactions.filter((t) => t.date.startsWith(targetMonth));
   const inPrev = isAll
     ? []
-    : transactions.filter((t) => t.date.startsWith(prevMonth));
+    : flowTransactions.filter((t) => t.date.startsWith(prevMonth));
 
   const totalIncome = inPeriod
     .filter((t) => t.type === 'income')
@@ -290,7 +297,7 @@ export function buildAnalytics(
     const dt = new Date(ty, tm - 1 - i, 1);
     const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
     const label = `${monthNames[dt.getMonth()]} ${String(dt.getFullYear()).slice(-2)}`;
-    const slice = transactions.filter((t) => t.date.startsWith(key));
+    const slice = flowTransactions.filter((t) => t.date.startsWith(key));
     const income = slice.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const expense = slice.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     monthlySeries.push({ month: key, label, income, expense, savings: income - expense });
@@ -303,7 +310,7 @@ export function buildAnalytics(
     targetMonth === getCurrentMonth() ? Math.min(daysInTargetMonth, now.getDate()) : daysInTargetMonth;
   for (let d = 1; d <= maxDayPlot; d += 1) {
     const dateKey = `${targetMonth}-${String(d).padStart(2, '0')}`;
-    const dayTx = transactions.filter((t) => t.date === dateKey);
+    const dayTx = flowTransactions.filter((t) => t.date === dateKey);
     const income = dayTx.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const expense = dayTx.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     cumulativeExpense += expense;
