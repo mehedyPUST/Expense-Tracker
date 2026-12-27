@@ -91,6 +91,8 @@ export interface AppSettings {
   accounts: string[];
   expenseCategories: string[];
   incomeCategories: string[];
+  basicAddress?: string;
+  onboardingCompleted?: boolean;
 }
 
 export interface StoreSnapshot {

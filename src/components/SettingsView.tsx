@@ -5,6 +5,7 @@ import {
   Plus,
   RefreshCw,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -39,6 +40,7 @@ interface SettingsViewProps {
   onSignOut?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
   onManageWallets?: () => void;
+  onOpenOnboarding?: () => void;
   onDataChanged: (message: string) => Promise<void>;
   onToast?: (message: string) => void;
 }
@@ -63,6 +65,7 @@ export function SettingsView({
   onSignOut,
   onUpdateSettings,
   onManageWallets,
+  onOpenOnboarding,
   onDataChanged,
   onToast,
 }: SettingsViewProps) {
@@ -76,15 +79,18 @@ export function SettingsView({
         });
   const effectiveThemeMode: AppThemeMode = themeMode ?? settings.theme;
   const t = COPY[settings.language];
+  const bn = settings.language === 'bn';
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [profileName, setProfileName] = useState(settings.profileName);
+  const [basicAddress, setBasicAddress] = useState(settings.basicAddress ?? '');
   const [monthlyIncomeGoal, setMonthlyIncomeGoal] = useState(String(settings.monthlyIncomeGoal));
 
   useEffect(() => {
     setProfileName(settings.profileName);
+    setBasicAddress(settings.basicAddress ?? '');
     setMonthlyIncomeGoal(String(settings.monthlyIncomeGoal));
-  }, [settings.profileName, settings.monthlyIncomeGoal]);
+  }, [settings.profileName, settings.basicAddress, settings.monthlyIncomeGoal]);
   const [newWallet, setNewWallet] = useState('');
   const [catTab, setCatTab] = useState<'expense' | 'income'>('expense');
   const [newCategory, setNewCategory] = useState('');
@@ -107,6 +113,7 @@ export function SettingsView({
     try {
       await onUpdateSettings({
         profileName: profileName.trim() || settings.profileName,
+        basicAddress: basicAddress.trim().slice(0, 160),
         monthlyIncomeGoal: Math.max(0, Number(monthlyIncomeGoal) || 0),
       });
       flash(t.settingsSaved);
@@ -234,9 +241,21 @@ export function SettingsView({
 
       {/* Preferences */}
       <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-6 space-y-6">
-        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-          {t.preferencesTitle}
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            {t.preferencesTitle}
+          </h2>
+          {onOpenOnboarding && (
+            <button
+              type="button"
+              onClick={onOpenOnboarding}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-500/35 classic:border-[#f85606]/35 bg-emerald-50/70 dark:bg-emerald-950/35 classic:bg-[#fff5ef] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00] hover:bg-emerald-100/80 dark:hover:bg-emerald-900/45 transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {bn ? 'সেটআপ গাইড' : 'Setup Guide'}
+            </button>
+          )}
+        </div>
 
         <div className="space-y-2.5">
           <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -300,32 +319,53 @@ export function SettingsView({
 
         <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            <label htmlFor="pref-profile-name" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.profileNameLabel}
             </label>
             <input
+              id="pref-profile-name"
               type="text"
               value={profileName}
               onChange={(e) => setProfileName(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            <label htmlFor="pref-income-goal" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.monthlyIncomeGoalLabel}
             </label>
             <NumericInput
+              id="pref-income-goal"
               language={settings.language}
               value={monthlyIncomeGoal}
               onValueChange={setMonthlyIncomeGoal}
-              className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              className="w-full min-h-[40px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
             />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="pref-basic-address" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {bn ? 'সাধারণ ঠিকানা (এলাকা / শহর)' : 'Basic Address (Area / City)'}
+            </label>
+            <input
+              id="pref-basic-address"
+              type="text"
+              maxLength={160}
+              value={basicAddress}
+              onChange={(e) => setBasicAddress(e.target.value)}
+              placeholder={bn ? 'যেমন: মিরপুর, ঢাকা, বাংলাদেশ' : 'e.g. Mirpur, Dhaka, Bangladesh'}
+              className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            />
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {bn
+                ? 'শুধু এলাকা, শহর বা দেশ লিখুন — এনআইডি, বাসার ঠিকানা বা কোনো গোপন তথ্য দেবেন না।'
+                : 'Area, city, or country only — never enter NID, street address, or confidential details.'}
+            </p>
           </div>
           <div className="sm:col-span-2 flex justify-end">
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
             >
               {t.saveSettings}
             </button>
@@ -435,7 +475,11 @@ export function SettingsView({
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.categoriesTitle}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.categoriesSub}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {bn
+                ? 'খরচের ক্যাটাগরি ও আয়ের উৎসগুলো এখান থেকে যেকোনো সময় যোগ বা পরিবর্তন করতে পারবেন।'
+                : 'Manage expense categories and your sources of income anytime from here.'}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
             {(['expense', 'income'] as const).map((kind) => (

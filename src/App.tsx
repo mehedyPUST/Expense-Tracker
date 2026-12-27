@@ -72,6 +72,14 @@ import {
   WalletManagerModal,
   type WalletAdjustment,
 } from './components/WalletManagerModal';
+import {
+  OnboardingWizard,
+  type OnboardingCompletePayload,
+} from './components/OnboardingWizard';
+import {
+  readLocalOnboardingDone,
+  writeLocalOnboardingDone,
+} from './lib/onboarding';
 import { CommandPalette } from './components/CommandPalette';
 import { UndoToast } from './components/UndoToast';
 import { AuthGate } from './components/AuthGate';
@@ -185,6 +193,9 @@ export default function App() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [walletManagerOpen, setWalletManagerOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingMode, setOnboardingMode] = useState<'first-run' | 'edit'>('first-run');
+  const onboardingCheckedRef = useRef(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [modalPrefill, setModalPrefill] = useState<
     Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>> | null
@@ -332,6 +343,28 @@ export default function App() {
       setShoppingItems(loadedShopping.items);
       setRefreshToken((n) => n + 1);
 
+      if (!onboardingCheckedRef.current) {
+        onboardingCheckedRef.current = true;
+        const hasAnyData =
+          loadedAllTx.items.length > 0 ||
+          loadedBudgets.items.length > 0 ||
+          loadedGoals.items.length > 0 ||
+          loadedRecurring.items.length > 0 ||
+          loadedDebts.items.length > 0 ||
+          loadedShopping.items.length > 0;
+        const uid = googleUser?.uid;
+        if (hasAnyData) {
+          if (uid) writeLocalOnboardingDone(uid);
+        } else if (
+          uid &&
+          !loadedSettings.onboardingCompleted &&
+          !readLocalOnboardingDone(uid)
+        ) {
+          setOnboardingMode('first-run');
+          setOnboardingOpen(true);
+        }
+      }
+
       // Non-blocking sync of basic non-personal metadata & aggregate record counts
       void api
         .exportSnapshot()
@@ -427,6 +460,7 @@ export default function App() {
   useEffect(() => {
     if (needsAuth) {
       hasLoadedRef.current = false;
+      onboardingCheckedRef.current = false;
       return;
     }
     if (!hasLoadedRef.current) {
@@ -495,6 +529,7 @@ export default function App() {
     clearAllClientCaches();
     await signOutGoogle();
     hasLoadedRef.current = false;
+    onboardingCheckedRef.current = false;
     setAccountSuspended(false);
     setAccountRole('user');
     setGoogleUser(null);
@@ -503,6 +538,7 @@ export default function App() {
     setMobileNavOpen(false);
     setModalOpen(false);
     setWalletManagerOpen(false);
+    setOnboardingOpen(false);
     setEditingTx(null);
     setModalPrefill(null);
     setOverviewRecordingRule(null);
@@ -525,7 +561,7 @@ export default function App() {
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable);
-      if (isInput || modalOpen || walletManagerOpen || overviewRecordingRule || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isInput || modalOpen || walletManagerOpen || onboardingOpen || overviewRecordingRule || commandOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setEditingTx(null);
@@ -535,17 +571,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, walletManagerOpen, overviewRecordingRule, commandOpen]);
+  }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, walletManagerOpen, onboardingOpen, overviewRecordingRule, commandOpen]);
 
   // Prevent background page scrolling while overlays are open
   useEffect(() => {
-    if (!modalOpen && !commandOpen && !mobileNavOpen) return;
+    if (!modalOpen && !commandOpen && !mobileNavOpen && !onboardingOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [modalOpen, commandOpen, mobileNavOpen]);
+  }, [modalOpen, commandOpen, mobileNavOpen, onboardingOpen]);
 
   const handleOpenAdd = () => {
     setEditingTx(null);
@@ -766,6 +802,15 @@ export default function App() {
     await refreshRecurring();
   };
 
+  const handleUpdateRecurring = async (
+    id: string,
+    patch: Partial<Omit<RecurringRule, 'id'>>
+  ) => {
+    await api.updateRecurring(id, patch);
+    await refreshRecurring();
+    showToast(settings.language === 'bn' ? 'নিয়মিত লেনদেন আপডেট হয়েছে' : 'Recurring rule updated');
+  };
+
   const handleRecordRecurring = async (
     id: string,
     overrides?: RecurringRecordOverrides
@@ -842,6 +887,29 @@ export default function App() {
     setSettings(next);
   };
 
+  const createWalletAdjustmentTx = async (adj: WalletAdjustment, lang: AppSettings['language']) => {
+    const isIncrease = adj.delta > 0;
+    const amount = Math.round(Math.abs(adj.delta) * 100) / 100;
+    if (amount < 0.01) return;
+    await api.createTransaction({
+      title: isIncrease
+        ? lang === 'bn'
+          ? `প্রাথমিক ব্যালেন্স (${adj.account})`
+          : `Opening Balance (${adj.account})`
+        : lang === 'bn'
+          ? `ব্যালেন্স সমন্বয় (${adj.account})`
+          : `Balance Adjustment (${adj.account})`,
+      amount,
+      type: isIncrease ? 'income' : 'expense',
+      category: isIncrease
+        ? OPENING_BALANCE_CATEGORY
+        : BALANCE_ADJUSTMENT_CATEGORY,
+      account: adj.account,
+      date: getTodayDate(),
+      note: `Adjusted ${adj.currentBalance} → ${adj.targetBalance}`,
+    });
+  };
+
   const handleSaveWallets = async ({
     accounts,
     adjustments,
@@ -858,28 +926,8 @@ export default function App() {
       setSettings(next);
     }
 
-    const today = getTodayDate();
     for (const adj of adjustments) {
-      const isIncrease = adj.delta > 0;
-      const amount = Math.round(Math.abs(adj.delta) * 100) / 100;
-      if (amount < 0.01) continue;
-      await api.createTransaction({
-        title: isIncrease
-          ? settings.language === 'bn'
-            ? `প্রাথমিক ব্যালেন্স (${adj.account})`
-            : `Opening Balance (${adj.account})`
-          : settings.language === 'bn'
-            ? `ব্যালেন্স সমন্বয় (${adj.account})`
-            : `Balance Adjustment (${adj.account})`,
-        amount,
-        type: isIncrease ? 'income' : 'expense',
-        category: isIncrease
-          ? OPENING_BALANCE_CATEGORY
-          : BALANCE_ADJUSTMENT_CATEGORY,
-        account: adj.account,
-        date: today,
-        note: `Adjusted ${adj.currentBalance} → ${adj.targetBalance}`,
-      });
+      await createWalletAdjustmentTx(adj, settings.language);
     }
 
     await refreshCore();
@@ -891,6 +939,44 @@ export default function App() {
         : adjustments.length > 0
           ? 'Money sources and live balances updated'
           : 'Money sources saved'
+    );
+  };
+
+  const handleOnboardingComplete = async (payload: OnboardingCompletePayload) => {
+    const nextSettings = await api.updateSettings(payload.settingsPatch);
+    setSettings(nextSettings);
+    if (googleUser?.uid) writeLocalOnboardingDone(googleUser.uid);
+
+    const lang = nextSettings.language;
+    for (const adj of payload.walletAdjustments) {
+      await createWalletAdjustmentTx(adj, lang);
+    }
+    for (const rule of payload.newRecurring) {
+      await api.createRecurring(rule);
+    }
+
+    await Promise.all([refreshCore(), refreshRecurring()]);
+    setOnboardingOpen(false);
+    showToast(
+      lang === 'bn'
+        ? onboardingMode === 'edit'
+          ? 'আপনার সেটআপ আপডেট হয়েছে। সব কিছু সেটিংস ও ওয়ালেট থেকেও বদলাতে পারবেন।'
+          : 'স্বাগতম! আপনার ওয়াফির অ্যাকাউন্ট সাজানো হয়েছে।'
+        : onboardingMode === 'edit'
+          ? 'Setup updated. You can edit any detail anytime from Settings, Wallets, or Recurring.'
+          : 'Welcome! Your Wafir account is ready to go.'
+    );
+  };
+
+  const handleOnboardingSkipAll = async () => {
+    const nextSettings = await api.updateSettings({ onboardingCompleted: true });
+    setSettings(nextSettings);
+    if (googleUser?.uid) writeLocalOnboardingDone(googleUser.uid);
+    setOnboardingOpen(false);
+    showToast(
+      nextSettings.language === 'bn'
+        ? 'যেকোনো সময় সেটিংস → সেটআপ গাইড থেকে এগুলো সাজিয়ে নিতে পারবেন।'
+        : 'You can complete these anytime from Settings → Setup Guide.'
     );
   };
 
@@ -1319,7 +1405,7 @@ export default function App() {
 
       <PullToRefresh
         language={settings.language}
-        disabled={modalOpen || walletManagerOpen || Boolean(overviewRecordingRule) || commandOpen || mobileNavOpen}
+        disabled={modalOpen || walletManagerOpen || onboardingOpen || Boolean(overviewRecordingRule) || commandOpen || mobileNavOpen}
         onRefresh={handleManualRefresh}
       />
 
@@ -1646,6 +1732,7 @@ export default function App() {
               allTransactions={allTx}
               privacyMode={privacyMode}
               onCreate={handleCreateRecurring}
+              onUpdate={handleUpdateRecurring}
               onRecord={handleRecordRecurring}
               onDelete={handleDeleteRecurring}
             />
@@ -1693,6 +1780,10 @@ export default function App() {
               onSignOut={() => void handleGoogleSignOut()}
               onUpdateSettings={handleUpdateSettings}
               onManageWallets={() => setWalletManagerOpen(true)}
+              onOpenOnboarding={() => {
+                setOnboardingMode('edit');
+                setOnboardingOpen(true);
+              }}
               onDataChanged={async (msg) => {
                 await loadAll();
                 showToast(msg);
@@ -1876,6 +1967,21 @@ export default function App() {
         privacyMode={privacyMode}
         onClose={() => setWalletManagerOpen(false)}
         onSave={handleSaveWallets}
+      />
+
+      {/* First-Time & Re-runnable Onboarding Setup Wizard */}
+      <OnboardingWizard
+        open={onboardingOpen}
+        mode={onboardingMode}
+        settings={settings}
+        walletBalances={analytics?.walletBalances ?? []}
+        existingRecurring={recurring}
+        onChangeLanguage={(lang) => {
+          void handleUpdateSettings({ language: lang });
+        }}
+        onComplete={handleOnboardingComplete}
+        onSkipAll={handleOnboardingSkipAll}
+        onClose={() => setOnboardingOpen(false)}
       />
 
       {/* Toast with live progress & Undo support */}

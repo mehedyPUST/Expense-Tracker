@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import type {
   AppSettings,
   RecurringFrequency,
@@ -27,6 +27,7 @@ interface RecurringViewProps {
   allTransactions?: Transaction[];
   privacyMode?: boolean;
   onCreate: (data: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => Promise<void>;
+  onUpdate?: (id: string, patch: Partial<Omit<RecurringRule, 'id'>>) => Promise<void>;
   onRecord: (id: string, overrides?: RecurringRecordOverrides) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
@@ -38,6 +39,7 @@ export function RecurringView({
   allTransactions = [],
   privacyMode = false,
   onCreate,
+  onUpdate,
   onRecord,
   onDelete,
 }: RecurringViewProps) {
@@ -48,6 +50,7 @@ export function RecurringView({
     privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed });
 
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState<'expense' | 'income'>('expense');
@@ -60,6 +63,7 @@ export function RecurringView({
   const [dupRuleState, setDupRuleState] = useState<{
     candidate: Omit<RecurringRule, 'id' | 'lastRecordedAt'>;
     matches: RecurringRule[];
+    editingId?: string | null;
   } | null>(null);
 
   useEffect(() => {
@@ -73,12 +77,50 @@ export function RecurringView({
   const freqLabel = (f: RecurringFrequency) =>
     f === 'weekly' ? t.freqWeekly : f === 'yearly' ? t.freqYearly : t.freqMonthly;
 
-  const commitCreate = async (payload: Omit<RecurringRule, 'id' | 'lastRecordedAt'>) => {
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setAmount('');
+    setType('expense');
+    setCategory(settings.expenseCategories[0] ?? 'Rent');
+    setAccount(settings.accounts[0] ?? 'Bank');
+    setFrequency('monthly');
+    setNextDueDate(getTodayDate());
+  };
+
+  const openNewForm = () => {
+    if (showForm && !editingId) {
+      setShowForm(false);
+      return;
+    }
+    resetForm();
+    setShowForm(true);
+  };
+
+  const openEditForm = (rule: RecurringRule) => {
+    setEditingId(rule.id);
+    setTitle(rule.title);
+    setAmount(String(rule.amount));
+    setType(rule.type);
+    setCategory(rule.category);
+    setAccount(rule.account);
+    setFrequency(rule.frequency);
+    setNextDueDate(rule.nextDueDate);
+    setShowForm(true);
+  };
+
+  const commitSave = async (
+    payload: Omit<RecurringRule, 'id' | 'lastRecordedAt'>,
+    targetEditId: string | null = null
+  ) => {
     setSavingRule(true);
     try {
-      await onCreate(payload);
-      setTitle('');
-      setAmount('');
+      if (targetEditId && onUpdate) {
+        await onUpdate(targetEditId, payload);
+      } else {
+        await onCreate(payload);
+      }
+      resetForm();
       setDupRuleState(null);
       setShowForm(false);
     } finally {
@@ -100,6 +142,7 @@ export function RecurringView({
       nextDueDate,
       active: true,
     };
+    const pool = editingId ? items.filter((r) => r.id !== editingId) : items;
     const matches = findDuplicateRecurringRules(
       {
         title: payload.title,
@@ -108,13 +151,13 @@ export function RecurringView({
         category: payload.category,
         frequency: payload.frequency,
       },
-      items
+      pool
     );
     if (matches.length > 0) {
-      setDupRuleState({ candidate: payload, matches });
+      setDupRuleState({ candidate: payload, matches, editingId });
       return;
     }
-    await commitCreate(payload);
+    await commitSave(payload, editingId);
   };
 
   return (
@@ -123,7 +166,7 @@ export function RecurringView({
         <p className="text-sm text-slate-500 dark:text-slate-400">{t.recurringSubtitle}</p>
         <button
           type="button"
-          onClick={() => setShowForm((v) => !v)}
+          onClick={openNewForm}
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
@@ -239,20 +282,37 @@ export function RecurringView({
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
-            >
-              {t.cancel}
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
-            >
-              {t.save}
-            </button>
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {editingId
+                ? settings.language === 'bn'
+                  ? 'নিয়মিত লেনদেন সম্পাদনা করছেন'
+                  : 'Editing recurring rule'
+                : ''}
+            </span>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setShowForm(false);
+                }}
+                className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={savingRule}
+                className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer disabled:opacity-60"
+              >
+                {editingId
+                  ? settings.language === 'bn'
+                    ? 'আপডেট করুন'
+                    : 'Update'
+                  : t.save}
+              </button>
+            </div>
           </div>
         </form>
       )}
@@ -310,6 +370,18 @@ export function RecurringView({
                     {t.recordNow}
                   </button>
 
+                  {onUpdate && (
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(rule)}
+                      className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
+                      aria-label={t.edit}
+                      title={t.edit}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => onDelete(rule.id)}
@@ -346,13 +418,16 @@ export function RecurringView({
         submitting={savingRule}
         onCancel={() => {
           setDupRuleState(null);
+          resetForm();
           setShowForm(false);
         }}
         onModify={() => {
           setDupRuleState(null);
         }}
         onForceAdd={() => {
-          if (dupRuleState) void commitCreate(dupRuleState.candidate);
+          if (dupRuleState) {
+            void commitSave(dupRuleState.candidate, dupRuleState.editingId ?? null);
+          }
         }}
       />
     </div>

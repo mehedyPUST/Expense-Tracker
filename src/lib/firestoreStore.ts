@@ -45,6 +45,7 @@ import {
   loadOfflineSnapshot,
   saveOfflineSnapshot,
 } from './offlineCache';
+import { readLocalProfileMeta, writeLocalProfileMeta } from './onboarding';
 
 export interface CloudBackupCounts {
   transactions: number;
@@ -175,7 +176,7 @@ function normalizeSettings(raw: Partial<AppSettings> | undefined, fallbackName: 
     40,
     DEFAULT_SETTINGS.incomeCategories
   );
-  return {
+  const result: AppSettings = {
     language,
     currency,
     theme,
@@ -184,6 +185,26 @@ function normalizeSettings(raw: Partial<AppSettings> | undefined, fallbackName: 
     accounts,
     expenseCategories,
     incomeCategories,
+  };
+  if (typeof raw?.basicAddress === 'string') {
+    result.basicAddress = raw.basicAddress.trim().slice(0, 160);
+  }
+  if (typeof raw?.onboardingCompleted === 'boolean') {
+    result.onboardingCompleted = raw.onboardingCompleted;
+  }
+  return result;
+}
+
+function toFirestoreSettingsPayload(settings: AppSettings) {
+  return {
+    language: settings.language,
+    currency: settings.currency,
+    theme: settings.theme,
+    profileName: settings.profileName,
+    monthlyIncomeGoal: settings.monthlyIncomeGoal,
+    accounts: settings.accounts,
+    expenseCategories: settings.expenseCategories,
+    incomeCategories: settings.incomeCategories,
   };
 }
 
@@ -427,13 +448,31 @@ async function ensureLoaded(forceRefresh = false): Promise<{ uid: string; snapsh
         ]);
 
       let settings: AppSettings;
+      const localMeta = readLocalProfileMeta(uid);
       if (settingsSnap.exists()) {
-        settings = normalizeSettings(settingsSnap.data() as Partial<AppSettings>, displayName);
+        settings = normalizeSettings(
+          {
+            ...(settingsSnap.data() as Partial<AppSettings>),
+            ...(localMeta.basicAddress !== undefined
+              ? { basicAddress: localMeta.basicAddress }
+              : {}),
+            ...(localMeta.onboardingCompleted !== undefined
+              ? { onboardingCompleted: localMeta.onboardingCompleted }
+              : {}),
+          },
+          displayName
+        );
       } else {
-        settings = normalizeSettings(undefined, displayName);
+        settings = normalizeSettings(
+          {
+            basicAddress: localMeta.basicAddress ?? '',
+            onboardingCompleted: localMeta.onboardingCompleted ?? false,
+          },
+          displayName
+        );
         await setDoc(settingsRef, {
           ownerUid: uid,
-          ...settings,
+          ...toFirestoreSettingsPayload(settings),
           updatedAt: serverTimestamp(),
         });
       }
@@ -1296,16 +1335,41 @@ export const firestoreStore = {
       displayName: requireUid().displayName,
     };
     const next = normalizeSettings({ ...snapshot.settings, ...patch }, displayName);
-    const docPath = `users/${uid}/settings/default`;
-    const synced = await execFirestoreWrite(
-      () =>
-        updateDoc(doc(db, 'users', uid, 'settings', 'default'), {
-          ...next,
-          updatedAt: serverTimestamp(),
-        }),
-      OperationType.UPDATE,
-      docPath
-    );
+
+    // Always persist optional local profile metadata safely without violating deployed Firestore rules
+    if (patch.basicAddress !== undefined || patch.onboardingCompleted !== undefined) {
+      writeLocalProfileMeta(uid, {
+        ...(patch.basicAddress !== undefined ? { basicAddress: next.basicAddress ?? '' } : {}),
+        ...(patch.onboardingCompleted !== undefined
+          ? { onboardingCompleted: Boolean(next.onboardingCompleted) }
+          : {}),
+      });
+    }
+
+    const remoteKeysChanged =
+      patch.language !== undefined ||
+      patch.currency !== undefined ||
+      patch.theme !== undefined ||
+      patch.profileName !== undefined ||
+      patch.monthlyIncomeGoal !== undefined ||
+      patch.accounts !== undefined ||
+      patch.expenseCategories !== undefined ||
+      patch.incomeCategories !== undefined;
+
+    let synced = true;
+    if (remoteKeysChanged) {
+      const docPath = `users/${uid}/settings/default`;
+      synced = await execFirestoreWrite(
+        () =>
+          updateDoc(doc(db, 'users', uid, 'settings', 'default'), {
+            ...toFirestoreSettingsPayload(next),
+            updatedAt: serverTimestamp(),
+          }),
+        OperationType.UPDATE,
+        docPath
+      );
+    }
+
     snapshot.settings = next;
     syncSnapshot(uid, snapshot, synced);
     return { ...next };
@@ -1522,10 +1586,20 @@ export const firestoreStore = {
     ops.push((b) =>
       b.set(doc(db, 'users', uid, 'settings', 'default'), {
         ownerUid: uid,
-        ...nextSettings,
+        ...toFirestoreSettingsPayload(nextSettings),
         updatedAt: serverTimestamp(),
       })
     );
+    if (nextSettings.basicAddress !== undefined || nextSettings.onboardingCompleted !== undefined) {
+      writeLocalProfileMeta(uid, {
+        ...(nextSettings.basicAddress !== undefined
+          ? { basicAddress: nextSettings.basicAddress }
+          : {}),
+        ...(nextSettings.onboardingCompleted !== undefined
+          ? { onboardingCompleted: nextSettings.onboardingCompleted }
+          : {}),
+      });
+    }
 
     try {
       await commitInChunks(ops);
