@@ -31,18 +31,32 @@ export function getPreviousMonth(monthStr: string): string {
 }
 
 export function advanceDueDate(dateStr: string, frequency: RecurringFrequency): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  if (frequency === 'weekly') {
-    dt.setDate(dt.getDate() + 7);
-  } else if (frequency === 'yearly') {
-    dt.setFullYear(dt.getFullYear() + 1);
-  } else {
-    const targetMonth = dt.getMonth() + 1;
-    dt.setMonth(targetMonth);
+  const parts = (dateStr || '').split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return dateStr;
   }
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
-    dt.getDate()
+  const [y, m, d] = parts;
+  if (frequency === 'weekly') {
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + 7);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+      dt.getDate()
+    ).padStart(2, '0')}`;
+  }
+  if (frequency === 'yearly') {
+    const targetYear = y + 1;
+    const maxDay = new Date(targetYear, m, 0).getDate();
+    return `${targetYear}-${String(m).padStart(2, '0')}-${String(Math.min(d, maxDay)).padStart(
+      2,
+      '0'
+    )}`;
+  }
+  const targetTotalMonth = y * 12 + (m - 1) + 1;
+  const targetYear = Math.floor(targetTotalMonth / 12);
+  const targetMonth = (targetTotalMonth % 12) + 1;
+  const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+  return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(
+    Math.min(d, maxDay)
   ).padStart(2, '0')}`;
 }
 

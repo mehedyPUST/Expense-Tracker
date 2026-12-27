@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, X } from 'lucide-react';
+import { AlertTriangle, CalendarArrowUp, Check, X } from 'lucide-react';
 import type {
   AppSettings,
   RecurringRule,
@@ -10,7 +10,8 @@ import type {
   WalletBalance,
 } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
-import { formatMoney, getCurrencySymbol } from '../lib/format';
+import { formatMoney, formatShortDate, getCurrencySymbol } from '../lib/format';
+import { advanceDueDate } from '../lib/analytics';
 import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import {
   findDuplicateTransactions,
@@ -51,6 +52,7 @@ export function RecurringRecordModal({
   const t = COPY[settings.language];
   const bn = settings.language === 'bn';
   const symbol = getCurrencySymbol(settings.currency);
+  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
 
   const [mounted, setMounted] = useState(false);
   const [title, setTitle] = useState('');
@@ -119,6 +121,33 @@ export function RecurringRecordModal({
         ) / 100
       : null;
 
+  const liveDup = useMemo(() => {
+    if (!rule || !date) return null;
+    const safeTitle = title.trim();
+    const safeAmount = Number(amount);
+    if (!safeTitle || !Number.isFinite(safeAmount) || safeAmount <= 0) return null;
+    return findDuplicateTransactions(
+      {
+        title: safeTitle,
+        amount: Math.round(safeAmount * 100) / 100,
+        type: rule.type,
+        category: rule.category,
+        account,
+        date,
+      },
+      allTransactions,
+      {
+        periodMode: rule.frequency,
+        matchLooseTitle: true,
+      }
+    );
+  }, [rule, title, amount, account, date, allTransactions]);
+
+  const nextScheduleDate = useMemo(
+    () => (rule ? advanceDueDate(rule.nextDueDate, rule.frequency) : ''),
+    [rule]
+  );
+
   if (!mounted || !rule) return null;
 
   const commitRecord = async (payload: RecurringRecordOverrides) => {
@@ -158,6 +187,10 @@ export function RecurringRecordModal({
       );
       return;
     }
+    if (!date) {
+      setError(bn ? 'তারিখ নির্বাচন করুন।' : 'Please select a date.');
+      return;
+    }
 
     const payload: RecurringRecordOverrides = {
       title: safeTitle,
@@ -177,7 +210,8 @@ export function RecurringRecordModal({
     };
 
     const dup = findDuplicateTransactions(candidate, allTransactions, {
-      checkSameMonth: rule.frequency === 'monthly',
+      periodMode: rule.frequency,
+      matchLooseTitle: true,
     });
 
     if (dup) {
@@ -201,10 +235,6 @@ export function RecurringRecordModal({
           aria-labelledby="rec-record-title"
         >
           <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-            <div
-              className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
-              aria-hidden="true"
-            />
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#163948]">
               <div className="min-w-0">
                 <h2
@@ -230,6 +260,26 @@ export function RecurringRecordModal({
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
+              {liveDup && (
+                <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0 leading-relaxed">
+                    <p className="font-semibold">
+                      {bn ? 'সতর্কতা: একই চক্রে মিল থাকা লেনদেন আছে' : 'Heads up: matching entry already exists'}
+                    </p>
+                    <p className="text-[11px] opacity-90 mt-0.5 truncate">
+                      {liveDup.matches[0].title} ·{' '}
+                      <span className={numCls}>
+                        {privacyMode
+                          ? '••••'
+                          : formatMoney(liveDup.matches[0].amount, settings.currency, { decimals: 0 })}
+                      </span>{' '}
+                      · <span className={numCls}>{formatShortDate(liveDup.matches[0].date, settings.language)}</span>
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                   {t.fieldTitle}
@@ -253,7 +303,7 @@ export function RecurringRecordModal({
                     required
                     value={amount}
                     onValueChange={setAmount}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                    className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
                   />
                 </div>
                 <div>
@@ -264,12 +314,11 @@ export function RecurringRecordModal({
                     value={date}
                     required
                     onChange={setDate}
-                    className="w-full min-h-[42px] px-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100"
+                    className={`w-full min-h-[42px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 ${numCls}`}
                   />
                 </div>
               </div>
 
-              {/* Change Source of Money with live balance preview */}
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                   {bn ? 'টাকার সোর্স (পরিবর্তন করতে পারেন)' : 'Source of Money (Wallet / Bank / MFS)'}
@@ -286,14 +335,14 @@ export function RecurringRecordModal({
                   ))}
                 </select>
                 {currentBal !== null && (
-                  <p className="mt-1.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                     {bn ? 'বর্তমান ব্যালেন্স:' : 'Available:'}{' '}
                     <span
-                      className={
+                      className={`${numCls} ${
                         currentBal < 0
                           ? 'text-rose-600 dark:text-rose-400'
                           : 'text-slate-700 dark:text-slate-300'
-                      }
+                      }`}
                     >
                       {privacyMode
                         ? '••••'
@@ -301,11 +350,11 @@ export function RecurringRecordModal({
                     </span>
                     {projectedBal !== null && (
                       <span
-                        className={
+                        className={`${numCls} ${
                           projectedBal < 0
                             ? 'text-rose-600 dark:text-rose-400 font-semibold'
                             : 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                        }
+                        }`}
                       >
                         {' → '}
                         {privacyMode
@@ -329,6 +378,18 @@ export function RecurringRecordModal({
                   className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
+
+              {nextScheduleDate && (
+                <div className="flex items-center gap-2 text-[11.5px] text-slate-500 dark:text-slate-400">
+                  <CalendarArrowUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    {bn ? 'যুক্ত হলে পরবর্তী নির্ধারিত তারিখ হবে:' : 'Next due date will advance to:'}{' '}
+                    <span className={`font-semibold text-slate-700 dark:text-slate-200 ${numCls}`}>
+                      {formatShortDate(nextScheduleDate, settings.language)}
+                    </span>
+                  </span>
+                </div>
+              )}
 
               {error && (
                 <p className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2">
@@ -378,7 +439,6 @@ export function RecurringRecordModal({
           onClose();
         }}
         onModify={() => {
-          // Return to RecurringRecordModal so user can change source, amount, date, or title
           setDupState(null);
         }}
         onForceAdd={() => {

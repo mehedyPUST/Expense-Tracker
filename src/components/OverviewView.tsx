@@ -34,7 +34,7 @@ import type {
   Transaction,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
-import { formatMoney, formatShortDate, getCategoryColor } from '../lib/format';
+import { formatMoney, formatShortDate, getCategoryColor, getTodayDate } from '../lib/format';
 import { parseQuickEntry } from '../lib/quickParse';
 import { computeNetWorthBreakdown, getWalletMeta } from '../lib/wallets';
 import {
@@ -42,6 +42,7 @@ import {
   type DuplicateTxCandidate,
   type DuplicateTxResult,
 } from '../lib/duplicates';
+import { getRecurringRuleStatus, sortRecurringByUrgency } from '../lib/recurring';
 import { CategoryIcon } from './CategoryIcon';
 import { DuplicateAlertModal } from './DuplicateAlertModal';
 
@@ -175,13 +176,14 @@ export function OverviewView({
     [quickText, settings]
   );
 
-  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const todayStr = getTodayDate();
   const upcomingBills = useMemo(() => {
-    return recurring.filter((r) => {
-      if (r.type !== 'expense' || r.frequency !== 'monthly') return false;
-      return !(r.lastRecordedAt && r.lastRecordedAt.startsWith(currentMonthPrefix));
-    });
-  }, [recurring, currentMonthPrefix]);
+    const monthlyExpenseStatuses = recurring
+      .filter((r) => r.active && r.type === 'expense' && r.frequency === 'monthly')
+      .map((r) => getRecurringRuleStatus(r, allTransactions, todayStr))
+      .filter((s) => s.state !== 'paid');
+    return sortRecurringByUrgency(monthlyExpenseStatuses).map((s) => s.rule);
+  }, [recurring, allTransactions, todayStr]);
 
   const upcomingBillsTotal = useMemo(
     () => upcomingBills.reduce((sum, r) => sum + r.amount, 0),

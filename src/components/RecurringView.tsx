@@ -1,5 +1,17 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Clock,
+  Pencil,
+  Plus,
+  Repeat,
+  Trash2,
+} from 'lucide-react';
 import type {
   AppSettings,
   RecurringFrequency,
@@ -10,6 +22,12 @@ import type {
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { findDuplicateRecurringRules } from '../lib/duplicates';
+import {
+  getMonthlyNormalizedTotal,
+  getRecurringRuleStatus,
+  sortRecurringByUrgency,
+  type RecurringRuleStatus,
+} from '../lib/recurring';
 import { DateInput } from './DateInput';
 import { NumericInput } from './NumericInput';
 import { DuplicateAlertModal } from './DuplicateAlertModal';
@@ -44,10 +62,12 @@ export function RecurringView({
   onDelete,
 }: RecurringViewProps) {
   const t = COPY[settings.language];
+  const bn = settings.language === 'bn';
   const symbol = getCurrencySymbol(settings.currency);
+  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
   const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const money = (amount: number, signed = false) =>
-    privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed });
+    privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed, decimals: 0 });
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -60,6 +80,10 @@ export function RecurringView({
   const [nextDueDate, setNextDueDate] = useState(getTodayDate());
   const [recordingRule, setRecordingRule] = useState<RecurringRule | null>(null);
   const [savingRule, setSavingRule] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [formError, setFormError] = useState('');
+  const [listError, setListError] = useState('');
   const [dupRuleState, setDupRuleState] = useState<{
     candidate: Omit<RecurringRule, 'id' | 'lastRecordedAt'>;
     matches: RecurringRule[];
@@ -72,10 +96,110 @@ export function RecurringView({
     }
   }, [settings.accounts, account]);
 
-  const categoryList = type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+  const baseCategoryList =
+    type === 'expense' ? settings.expenseCategories : settings.incomeCategories;
+  const categoryList = useMemo(() => {
+    if (category && !baseCategoryList.includes(category)) {
+      return [...baseCategoryList, category];
+    }
+    return baseCategoryList;
+  }, [baseCategoryList, category]);
+
+  const today = getTodayDate();
+  const statuses = useMemo(
+    () =>
+      sortRecurringByUrgency(
+        items.map((rule) => getRecurringRuleStatus(rule, allTransactions, today))
+      ),
+    [items, allTransactions, today]
+  );
+
+  const summary = useMemo(() => {
+    const expenseRules = items.filter((r) => r.type === 'expense');
+    const incomeRules = items.filter((r) => r.type === 'income');
+    const monthlyExpense = getMonthlyNormalizedTotal(expenseRules);
+    const monthlyIncome = getMonthlyNormalizedTotal(incomeRules);
+
+    const pendingStatuses = statuses.filter(
+      (s) => s.rule.type === 'expense' && s.state !== 'paid'
+    );
+    const overdueCount = statuses.filter(
+      (s) => s.rule.type === 'expense' && s.state === 'overdue'
+    ).length;
+    const paidCount = statuses.filter((s) => s.state === 'paid').length;
+    const pendingTotal = pendingStatuses.reduce((sum, s) => sum + s.rule.amount, 0);
+
+    return {
+      monthlyExpense,
+      monthlyIncome,
+      pendingTotal,
+      pendingCount: pendingStatuses.length,
+      overdueCount,
+      paidCount,
+    };
+  }, [items, statuses]);
+
+  // Live duplicate check while user types inside form
+  const liveRuleMatches = useMemo(() => {
+    if (!showForm) return [];
+    const safeTitle = title.trim();
+    const num = Number(amount);
+    if (!safeTitle && (!Number.isFinite(num) || num <= 0)) return [];
+    const pool = editingId ? items.filter((r) => r.id !== editingId) : items;
+    return findDuplicateRecurringRules(
+      {
+        title: safeTitle,
+        amount: Number.isFinite(num) && num > 0 ? num : 0,
+        type,
+        category,
+        frequency,
+      },
+      pool
+    );
+  }, [showForm, title, amount, type, category, frequency, items, editingId]);
 
   const freqLabel = (f: RecurringFrequency) =>
     f === 'weekly' ? t.freqWeekly : f === 'yearly' ? t.freqYearly : t.freqMonthly;
+
+  const statusMeta = (s: RecurringRuleStatus) => {
+    if (s.state === 'paid') {
+      return {
+        label: s.paidViaTx
+          ? bn
+            ? 'এই চক্রে পরিশোধিত'
+            : 'Paid this cycle'
+          : bn
+            ? 'যুক্ত হয়েছে'
+            : 'Recorded',
+        badgeCls:
+          'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70',
+        icon: CheckCircle2,
+      };
+    }
+    if (s.state === 'overdue') {
+      const days = Math.abs(s.daysDiff);
+      return {
+        label: bn ? `${days} দিন মেয়াদোত্তীর্ণ` : `${days}d overdue`,
+        badgeCls:
+          'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
+        icon: AlertCircle,
+      };
+    }
+    if (s.state === 'due_today') {
+      return {
+        label: bn ? 'আজকেই দেয়ার দিন' : 'Due today',
+        badgeCls:
+          'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70',
+        icon: Clock,
+      };
+    }
+    return {
+      label: bn ? `${s.daysDiff} দিন পর` : `In ${s.daysDiff}d`,
+      badgeCls:
+        'bg-slate-100/90 dark:bg-[#082b39] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[#163948]',
+      icon: Clock,
+    };
+  };
 
   const resetForm = () => {
     setEditingId(null);
@@ -86,6 +210,7 @@ export function RecurringView({
     setAccount(settings.accounts[0] ?? 'Bank');
     setFrequency('monthly');
     setNextDueDate(getTodayDate());
+    setFormError('');
   };
 
   const openNewForm = () => {
@@ -106,6 +231,7 @@ export function RecurringView({
     setAccount(rule.account);
     setFrequency(rule.frequency);
     setNextDueDate(rule.nextDueDate);
+    setFormError('');
     setShowForm(true);
   };
 
@@ -114,6 +240,7 @@ export function RecurringView({
     targetEditId: string | null = null
   ) => {
     setSavingRule(true);
+    setFormError('');
     try {
       if (targetEditId && onUpdate) {
         await onUpdate(targetEditId, payload);
@@ -123,6 +250,15 @@ export function RecurringView({
       resetForm();
       setDupRuleState(null);
       setShowForm(false);
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : bn
+            ? 'নিয়মিত বিল সংরক্ষণ করা যায়নি।'
+            : 'Could not save recurring rule.'
+      );
+      setDupRuleState(null);
     } finally {
       setSavingRule(false);
     }
@@ -130,18 +266,38 @@ export function RecurringView({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
+    const safeTitle = title.trim();
     const num = Number(amount);
-    if (!title.trim() || !Number.isFinite(num) || num <= 0) return;
+    if (!safeTitle) {
+      setFormError(bn ? 'শিরোনাম লিখুন।' : 'Please enter a title.');
+      return;
+    }
+    if (!Number.isFinite(num) || num <= 0) {
+      setFormError(
+        bn
+          ? 'সঠিক পরিমাণ (০-এর বেশি) লিখুন।'
+          : 'Please enter a valid amount greater than zero.'
+      );
+      return;
+    }
+    if (!nextDueDate) {
+      setFormError(bn ? 'পরবর্তী তারিখ নির্বাচন করুন।' : 'Please select a due date.');
+      return;
+    }
+
+    const existingRule = editingId ? items.find((r) => r.id === editingId) : undefined;
     const payload: Omit<RecurringRule, 'id' | 'lastRecordedAt'> = {
-      title: title.trim(),
-      amount: num,
+      title: safeTitle,
+      amount: Math.round(num * 100) / 100,
       type,
       category,
       account,
       frequency,
       nextDueDate,
-      active: true,
+      active: existingRule ? existingRule.active : true,
     };
+
     const pool = editingId ? items.filter((r) => r.id !== editingId) : items;
     const matches = findDuplicateRecurringRules(
       {
@@ -160,28 +316,112 @@ export function RecurringView({
     await commitSave(payload, editingId);
   };
 
+  const handleDeleteRule = async (id: string) => {
+    setDeletingId(id);
+    setListError('');
+    try {
+      await onDelete(id);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setListError(
+        err instanceof Error
+          ? err.message
+          : bn
+            ? 'মুছে ফেলা যায়নি। আবার চেষ্টা করুন।'
+            : 'Could not delete rule. Please try again.'
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-sm text-slate-500 dark:text-slate-400">{t.recurringSubtitle}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t.recurringSubtitle}</p>
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           {t.addRecurring}
         </button>
       </div>
 
+      {/* Logical Cycle Summary Strip */}
+      {items.length > 0 && (
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            summary.monthlyIncome > 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+          } gap-3`}
+        >
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {bn ? 'মাসিক মোট বিল (গড়)' : 'Monthly Bills (est.)'}
+            </p>
+            <p className={`mt-1 text-xl font-bold text-slate-900 dark:text-white ${numCls}`}>
+              {money(summary.monthlyExpense)}
+            </p>
+          </div>
+
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {bn ? 'এই চক্রে বাকি' : 'Due This Cycle'}
+            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <p
+                className={`text-xl font-bold ${numCls} ${
+                  summary.overdueCount > 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-900 dark:text-white'
+                }`}
+              >
+                {money(summary.pendingTotal)}
+              </p>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className={numCls}>{summary.pendingCount}</span>{' '}
+                {bn ? 'টি বিল' : summary.pendingCount === 1 ? 'bill' : 'bills'}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {bn ? 'এই চক্রে পরিশোধিত' : 'Paid This Cycle'}
+            </p>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <p className={`text-xl font-bold text-emerald-700 dark:text-[#00ed64] ${numCls}`}>
+                {summary.paidCount}
+              </p>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                / <span className={numCls}>{items.length}</span>{' '}
+                {bn ? 'টি নিয়ম' : 'rules'}
+              </span>
+            </div>
+          </div>
+
+          {summary.monthlyIncome > 0 && (
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {bn ? 'মাসিক নিয়মিত আয়' : 'Monthly Income (est.)'}
+              </p>
+              <p className={`mt-1 text-xl font-bold text-emerald-700 dark:text-[#00ed64] ${numCls}`}>
+                {money(summary.monthlyIncome)}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-4"
+          className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 space-y-4"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.fieldTitle}
               </label>
               <input
@@ -189,12 +429,12 @@ export function RecurringView({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Internet Bill"
-                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                placeholder={bn ? 'যেমন: বাসা ভাড়া, ইন্টারনেট বিল' : 'e.g. Internet Bill'}
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.fieldType}
               </label>
               <select
@@ -205,14 +445,14 @@ export function RecurringView({
                   const list = next === 'expense' ? settings.expenseCategories : settings.incomeCategories;
                   setCategory(list[0] ?? 'Rent');
                 }}
-                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 <option value="expense">{t.expense}</option>
                 <option value="income">{t.income}</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.fieldAmount} ({symbol})
               </label>
               <NumericInput
@@ -220,17 +460,17 @@ export function RecurringView({
                 required
                 value={amount}
                 onValueChange={setAmount}
-                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.fieldCategory}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 {categoryList.map((c) => (
                   <option key={c} value={c}>
@@ -240,13 +480,13 @@ export function RecurringView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.fieldAccount}
               </label>
               <select
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 {settings.accounts.map((a) => (
                   <option key={a} value={a}>
@@ -256,7 +496,7 @@ export function RecurringView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.nextDue}
               </label>
               <DateInput
@@ -264,17 +504,17 @@ export function RecurringView({
                 required
                 ariaLabel={t.nextDue}
                 onChange={setNextDueDate}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 ${numCls}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-                {settings.language === 'bn' ? 'পুনরাবৃত্তি' : 'Frequency'}
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                {bn ? 'পুনরাবৃত্তি' : 'Frequency'}
               </label>
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as RecurringFrequency)}
-                className="w-full px-3.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 <option value="weekly">{t.freqWeekly}</option>
                 <option value="monthly">{t.freqMonthly}</option>
@@ -282,11 +522,30 @@ export function RecurringView({
               </select>
             </div>
           </div>
+
+          {/* Live Inline Duplicate Warning */}
+          {liveRuleMatches.length > 0 && (
+            <div className="flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                {bn
+                  ? `একই ধরনের একটি নিয়ম আগে থেকেই আছে: "${liveRuleMatches[0].title}" (${money(liveRuleMatches[0].amount)} · ${freqLabel(liveRuleMatches[0].frequency)})।`
+                  : `A similar rule already exists: "${liveRuleMatches[0].title}" (${money(liveRuleMatches[0].amount)} · ${freqLabel(liveRuleMatches[0].frequency)}).`}
+              </span>
+            </div>
+          )}
+
+          {formError && (
+            <div className="rounded-xl px-3.5 py-2.5 text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300">
+              {formError}
+            </div>
+          )}
+
           <div className="flex items-center justify-between gap-2 pt-1">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {editingId
-                ? settings.language === 'bn'
-                  ? 'নিয়মিত লেনদেন সম্পাদনা করছেন'
+                ? bn
+                  ? 'নিয়মিত বিল সম্পাদনা করছেন'
                   : 'Editing recurring rule'
                 : ''}
             </span>
@@ -297,17 +556,17 @@ export function RecurringView({
                   resetForm();
                   setShowForm(false);
                 }}
-                className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl cursor-pointer"
               >
                 {t.cancel}
               </button>
               <button
                 type="submit"
                 disabled={savingRule}
-                className="min-h-[40px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl cursor-pointer disabled:opacity-60"
               >
                 {editingId
-                  ? settings.language === 'bn'
+                  ? bn
                     ? 'আপডেট করুন'
                     : 'Update'
                   : t.save}
@@ -317,82 +576,186 @@ export function RecurringView({
         </form>
       )}
 
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
+      {listError && (
+        <div className="rounded-xl px-4 py-2.5 text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 flex items-center justify-between gap-3">
+          <span>{listError}</span>
+          <button
+            type="button"
+            onClick={() => setListError('')}
+            className="underline cursor-pointer shrink-0"
+          >
+            {t.close}
+          </button>
+        </div>
+      )}
+
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
         {items.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noRecurring}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noRecurringSub}</p>
+          <div className="px-6 py-16 text-center space-y-2">
+            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#082b39] text-slate-400 flex items-center justify-center mx-auto">
+              <Repeat className="w-5 h-5" />
+            </div>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t.noRecurring}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+              {t.noRecurringSub}
+            </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {items.map((rule) => (
-              <div
-                key={rule.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <CategoryIcon category={rule.category} size="md" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                      {rule.title}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      <span>{translateCategory(rule.category, settings.language)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{translateAccount(rule.account, settings.language)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{freqLabel(rule.frequency)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        {t.nextDue}: {formatShortDate(rule.nextDueDate, settings.language)}
-                      </span>
+          <div className="divide-y divide-slate-100 dark:divide-[#163948]/80">
+            {statuses.map((status) => {
+              const { rule } = status;
+              const meta = statusMeta(status);
+              const StatusIcon = meta.icon;
+              const isPaid = status.state === 'paid';
+              const isConfirmingDelete = confirmDeleteId === rule.id;
+
+              return (
+                <div
+                  key={rule.id}
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 px-5 sm:px-6 py-4 transition-colors ${
+                    isPaid
+                      ? 'bg-slate-50/45 dark:bg-[#001822]/40'
+                      : 'hover:bg-slate-50/70 dark:hover:bg-[#082b39]/35'
+                  }`}
+                >
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    <div className={isPaid ? 'opacity-70' : ''}>
+                      <CategoryIcon category={rule.category} size="md" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p
+                          className={`text-sm font-semibold truncate ${
+                            isPaid
+                              ? 'text-slate-600 dark:text-slate-300'
+                              : 'text-slate-900 dark:text-slate-100'
+                          }`}
+                        >
+                          {rule.title}
+                        </p>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-lg border whitespace-nowrap ${meta.badgeCls}`}
+                        >
+                          <StatusIcon className="w-3 h-3 shrink-0" />
+                          <span>{meta.label}</span>
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <span>{translateCategory(rule.category, settings.language)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{translateAccount(rule.account, settings.language)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{freqLabel(rule.frequency)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {t.nextDue}:{' '}
+                          <span className={numCls}>
+                            {formatShortDate(rule.nextDueDate, settings.language)}
+                          </span>
+                        </span>
+                        {status.paidViaTx && status.cycleMatches[0] && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-emerald-700 dark:text-emerald-400">
+                              {bn ? 'ম্যাচড:' : 'Matched:'}{' '}
+                              <span className={numCls}>
+                                {formatShortDate(status.cycleMatches[0].date, settings.language)}
+                              </span>
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                  <span
-                    className={`text-sm font-mono tabular-nums font-semibold ${
-                      rule.type === 'income'
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-slate-900 dark:text-slate-100'
-                    }`}
-                  >
-                    {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => setRecordingRule(rule)}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    {t.recordNow}
-                  </button>
-
-                  {onUpdate && (
-                    <button
-                      type="button"
-                      onClick={() => openEditForm(rule)}
-                      className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
-                      aria-label={t.edit}
-                      title={t.edit}
+                  <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                    <span
+                      className={`text-sm font-bold whitespace-nowrap ${numCls} ${
+                        rule.type === 'income'
+                          ? 'text-emerald-700 dark:text-[#00ed64]'
+                          : isPaid
+                            ? 'text-slate-500 dark:text-slate-400'
+                            : 'text-slate-900 dark:text-slate-100'
+                      }`}
                     >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                  )}
+                      {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
+                    </span>
 
-                  <button
-                    type="button"
-                    onClick={() => onDelete(rule.id)}
-                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                    aria-label={t.delete}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    {isConfirmingDelete ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={deletingId === rule.id}
+                          onClick={() => void handleDeleteRule(rule.id)}
+                          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          {deletingId === rule.id
+                            ? bn
+                              ? 'মুছছে...'
+                              : '...'
+                            : bn
+                              ? 'মুছুন'
+                              : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="min-h-[36px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
+                        >
+                          {t.cancel}
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setRecordingRule(rule)}
+                          className={`inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            isPaid
+                              ? 'text-slate-600 dark:text-slate-300 bg-white dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] hover:bg-slate-100 dark:hover:bg-[#082b39]'
+                              : status.state === 'overdue'
+                                ? 'text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60'
+                                : 'text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          {isPaid
+                            ? bn
+                              ? 'পরবর্তী চক্র'
+                              : 'Record Next'
+                            : t.recordNow}
+                        </button>
+
+                        {onUpdate && (
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(rule)}
+                            className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 dark:hover:text-[#00ed64] hover:bg-emerald-50 dark:hover:bg-[#082b39] cursor-pointer"
+                            aria-label={t.edit}
+                            title={t.edit}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(rule.id)}
+                          className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                          aria-label={t.delete}
+                          title={t.delete}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

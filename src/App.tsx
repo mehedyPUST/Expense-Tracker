@@ -1375,24 +1375,9 @@ export default function App() {
           </Link>
         </div>
 
-        {/* Quick Search Trigger */}
-        <div className="px-3.5 pt-3 pb-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileNavOpen(false);
-              setCommandOpen(true);
-            }}
-            className="w-full min-h-[40px] flex items-center gap-2.5 px-3.5 rounded-xl bg-slate-100/85 dark:bg-[#06222e] classic:bg-[#f4f5f7] border border-slate-200/70 dark:border-[#163948]/80 classic:border-[#e5e7eb] text-[13px] text-slate-500 dark:text-slate-400 active:scale-[0.99] transition-transform cursor-pointer"
-          >
-            <Search className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" />
-            <span className="truncate">{bn ? 'দ্রুত খুঁজুন...' : 'Quick jump...'}</span>
-          </button>
-        </div>
-
         {/* Touch-Friendly Grouped Navigation */}
         <nav
-          className="flex-1 px-3 py-2 space-y-4 overflow-y-auto scrollbar-subtle"
+          className="flex-1 px-3 pt-3 pb-2 space-y-4 overflow-y-auto scrollbar-subtle"
           aria-label="Mobile drawer navigation"
         >
           {navGroups.map((group) => (
