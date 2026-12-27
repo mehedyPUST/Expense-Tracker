@@ -424,6 +424,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isCheckingAuth, needsAuth, accountSuspended, modalOpen, commandOpen]);
 
+  // Prevent background page scrolling while overlays are open
+  useEffect(() => {
+    if (!modalOpen && !commandOpen && !mobileNavOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [modalOpen, commandOpen, mobileNavOpen]);
+
   const handleOpenAdd = () => {
     setEditingTx(null);
     setModalInitialType('expense');

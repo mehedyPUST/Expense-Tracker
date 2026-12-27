@@ -292,7 +292,7 @@ export function TransactionModal({
       aria-modal="true"
       aria-labelledby="tx-modal-title"
     >
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
+      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/90 dark:border-slate-800 surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
         <div
           className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
           aria-hidden="true"
@@ -316,7 +316,7 @@ export function TransactionModal({
 
         <form
           onSubmit={handleSubmit}
-          className="p-5 sm:p-6 space-y-4 max-h-[82dvh] overflow-y-auto"
+          className="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
           {/* 3-way Type segmented toggle */}
           <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">

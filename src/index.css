@@ -19,8 +19,10 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   html.dark body {
