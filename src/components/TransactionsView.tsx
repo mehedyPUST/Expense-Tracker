@@ -302,23 +302,23 @@ export function TransactionsView({
   return (
     <div className="space-y-4">
       {/* Compact Search + Collapsible Filter Toolbar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-3.5 sm:p-4 space-y-3">
+      <div className="rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full h-10 pl-9 pr-8 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              className="w-full h-10 pl-9 pr-8 text-sm rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#f85606] focus:outline-none"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label={t.close}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -329,16 +329,16 @@ export function TransactionsView({
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
             aria-expanded={filtersOpen}
-            className={`inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               filtersOpen || activeFilterCount > 0
-                ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200'
-                : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 classic:bg-[#fff5ef] border-emerald-300 dark:border-emerald-600 classic:border-[#f85606]/40 text-emerald-800 dark:text-emerald-300 classic:text-[#c43c00]'
+                : 'bg-white dark:bg-[#082b39] border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#163948]/60'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
             <span>{settings.language === 'bn' ? 'ফিল্টার' : 'Filter'}</span>
             {activeFilterCount > 0 && (
-              <span className="font-mono tabular-nums text-[11px] font-semibold">
+              <span className="font-mono tabular-nums text-[11px] font-bold">
                 ({activeFilterCount})
               </span>
             )}
@@ -354,7 +354,7 @@ export function TransactionsView({
                 ? `${t.exportCsv} (${selectedIds.length})`
                 : t.exportCsv
             }
-            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] bg-white dark:bg-[#082b39] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#163948]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">{t.exportCsv}</span>
@@ -380,17 +380,17 @@ export function TransactionsView({
 
         {/* Expanded Filter Drawer */}
         {filtersOpen && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3 animate-panel-in">
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+          <div className="pt-3 border-t border-slate-200/70 dark:border-[#163948] space-y-3 animate-panel-in">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39]">
               {(['all', 'expense', 'income', 'transfer'] as const).map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setType(key)}
-                  className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
+                  className={`py-1.5 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap truncate cursor-pointer ${
                     type === key
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {key === 'all'
@@ -408,11 +408,11 @@ export function TransactionsView({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
-                <option value="all">{t.allCategories}</option>
+                <option value="all" className="bg-white dark:bg-[#001e2b]">{t.allCategories}</option>
                 {allCategories.map((c) => (
-                  <option key={c} value={c}>
+                  <option key={c} value={c} className="bg-white dark:bg-[#001e2b]">
                     {translateCategory(c, settings.language)}
                   </option>
                 ))}
@@ -421,11 +421,11 @@ export function TransactionsView({
               <select
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
-                <option value="all">{t.allAccounts}</option>
+                <option value="all" className="bg-white dark:bg-[#001e2b]">{t.allAccounts}</option>
                 {settings.accounts.map((a) => (
-                  <option key={a} value={a}>
+                  <option key={a} value={a} className="bg-white dark:bg-[#001e2b]">
                     {translateAccount(a, settings.language)}
                   </option>
                 ))}
@@ -434,16 +434,16 @@ export function TransactionsView({
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none col-span-2 sm:col-span-1"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none col-span-2 sm:col-span-1"
               >
-                <option value="date_desc">{t.sortNewest}</option>
-                <option value="date_asc">{t.sortOldest}</option>
-                <option value="amount_desc">{t.sortHighest}</option>
-                <option value="amount_asc">{t.sortLowest}</option>
+                <option value="date_desc" className="bg-white dark:bg-[#001e2b]">{t.sortNewest}</option>
+                <option value="date_asc" className="bg-white dark:bg-[#001e2b]">{t.sortOldest}</option>
+                <option value="amount_desc" className="bg-white dark:bg-[#001e2b]">{t.sortHighest}</option>
+                <option value="amount_asc" className="bg-white dark:bg-[#001e2b]">{t.sortLowest}</option>
               </select>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <input
                 type="date"
                 value={from}
@@ -452,9 +452,9 @@ export function TransactionsView({
                   setFrom(e.target.value);
                   setPreset('custom');
                 }}
-                className="flex-1 min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
-              <span>–</span>
+              <span className="hidden sm:inline text-center">–</span>
               <input
                 type="date"
                 value={to}
@@ -463,11 +463,11 @@ export function TransactionsView({
                   setTo(e.target.value);
                   setPreset('custom');
                 }}
-                className="flex-1 min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:border-teal-600 focus:outline-none"
+                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
               {(
                 [
                   { key: 'month', label: settings.language === 'bn' ? 'এই মাস' : 'This Month' },
@@ -480,10 +480,10 @@ export function TransactionsView({
                   key={item.key}
                   type="button"
                   onClick={() => applyPreset(item.key)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     preset === item.key
-                      ? 'bg-teal-700 text-white dark:bg-teal-600'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'bg-emerald-600 dark:bg-emerald-400 classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#082b39] hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {item.label}
@@ -491,12 +491,12 @@ export function TransactionsView({
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-[#163948]">
               {hasFilters ? (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 classic:text-[#c43c00] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   {t.clearFilters}
@@ -507,7 +507,7 @@ export function TransactionsView({
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="px-4 py-1.5 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-1.5 text-xs font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer"
               >
                 {settings.language === 'bn' ? 'সম্পন্ন' : 'Done'}
               </button>
@@ -518,12 +518,12 @@ export function TransactionsView({
 
       {/* Totals or Batch Action Strip */}
       {selectedIds.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 classic:bg-[#fff5ef] border border-emerald-200 dark:border-emerald-700 classic:border-[#f85606]/30 px-4 py-2.5">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleSelectAll}
-              className="text-xs font-medium text-teal-800 dark:text-teal-300 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 classic:text-[#c43c00] hover:underline cursor-pointer"
             >
               {allSelected
                 ? settings.language === 'bn'
@@ -533,7 +533,7 @@ export function TransactionsView({
                   ? `সব (${items.length})`
                   : `Select all (${items.length})`}
             </button>
-            <span className="text-xs font-semibold text-teal-900 dark:text-teal-200 font-mono tabular-nums">
+            <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200 classic:text-[#7c2808] font-mono tabular-nums">
               {selectedIds.length} {t.selectedCount}
             </span>
           </div>
@@ -544,7 +544,7 @@ export function TransactionsView({
                   value={bulkCategory}
                   onChange={(e) => setBulkCategory(e.target.value)}
                   aria-label={settings.language === 'bn' ? 'ক্যাটাগরি পরিবর্তন' : 'Change category'}
-                  className="h-8 px-2 text-xs rounded-lg bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-700 text-slate-800 dark:text-slate-100 focus:outline-none"
+                  className="h-8 px-2 text-xs rounded-lg bg-white dark:bg-[#001e2b] border border-emerald-200 dark:border-[#163948] text-slate-800 dark:text-slate-100 focus:outline-none"
                 >
                   <option value="">
                     {settings.language === 'bn' ? 'ক্যাটাগরি...' : 'Move to...'}
@@ -560,7 +560,7 @@ export function TransactionsView({
                     type="button"
                     disabled={deletingBulk}
                     onClick={() => void handleBulkCategoryApply()}
-                    className="h-8 px-2.5 text-xs font-medium rounded-lg bg-teal-700 hover:bg-teal-800 text-white cursor-pointer disabled:opacity-60"
+                    className="h-8 px-2.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white cursor-pointer disabled:opacity-60"
                   >
                     {settings.language === 'bn' ? 'প্রয়োগ' : 'Apply'}
                   </button>
@@ -570,7 +570,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-medium rounded-lg bg-white/80 dark:bg-slate-900/80 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 hover:bg-white cursor-pointer"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-semibold rounded-lg bg-white/90 dark:bg-[#001e2b] border border-emerald-200 dark:border-[#163948] text-emerald-800 dark:text-emerald-200 hover:bg-white cursor-pointer"
             >
               <Download className="w-3 h-3" />
               CSV
@@ -578,7 +578,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="h-8 px-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
+              className="h-8 px-2.5 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-[#082b39] cursor-pointer"
             >
               {t.clearSelection}
             </button>
@@ -586,7 +586,7 @@ export function TransactionsView({
               type="button"
               disabled={deletingBulk}
               onClick={handleBulkDelete}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-60"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {t.deleteSelected}
@@ -594,59 +594,56 @@ export function TransactionsView({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-1 flex-1 min-w-0">
-            <span className="hidden sm:inline text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-              {totals.count} {t.entries}
-            </span>
-            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.income}</p>
-              <p className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
-                {money(totals.income)}
-              </p>
-            </div>
-            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.expense}</p>
-              <p className="font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400 truncate">
-                {money(totals.expense)}
-              </p>
-            </div>
-            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5 text-right sm:text-left">
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                {t.net}
-                <span className="sm:hidden font-mono tabular-nums text-slate-400">
-                  {' '}
-                  · {totals.count}
-                </span>
-              </p>
-              <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 truncate">
-                {money(totals.net, { signed: true })}
-              </p>
-            </div>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="rounded-2xl surface-card amanah-card-emerald bg-white dark:bg-[#001e2b] border px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              {t.income}
+            </p>
+            <p className="mt-0.5 text-xs sm:text-base font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 truncate">
+              {money(totals.income, { decimals: 0 })}
+            </p>
           </div>
-          {items.length > 0 && (
-            <button
-              type="button"
-              onClick={toggleSelectAll}
-              className="hidden sm:inline text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {settings.language === 'bn' ? 'সব নির্বাচন' : 'Select all'}
-            </button>
-          )}
+          <div className="rounded-2xl surface-card amanah-card-rose bg-white dark:bg-[#001e2b] border px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              {t.expense}
+            </p>
+            <p className="mt-0.5 text-xs sm:text-base font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400 truncate">
+              {money(totals.expense, { decimals: 0 })}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border px-3 sm:px-4 py-2.5 sm:py-3 min-w-0 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                {t.net} · <span className="font-mono tabular-nums">{totals.count}</span>
+              </p>
+              <p className="mt-0.5 text-xs sm:text-base font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100 truncate">
+                {money(totals.net, { signed: true, decimals: 0 })}
+              </p>
+            </div>
+            {items.length > 0 && (
+              <button
+                type="button"
+                onClick={toggleSelectAll}
+                className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 classic:text-[#c43c00] hover:bg-emerald-50 dark:hover:bg-[#082b39] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {settings.language === 'bn' ? 'সব নির্বাচন' : 'Select all'}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Ledger */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 overflow-hidden">
+      {/* Ledger (no overflow-hidden so sticky date headers work seamlessly inside both mobile & desktop scroll containers) */}
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-x-clip">
         {loading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-12 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" />
+              <div key={i} className="h-12 rounded-xl bg-slate-100 dark:bg-[#082b39] animate-pulse" />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {t.noTransactions}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -655,7 +652,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={onAddEntry}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer"
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               {t.addFirstEntry}
@@ -663,158 +660,219 @@ export function TransactionsView({
           </div>
         ) : useDateGrouping ? (
           <div>
-            {groupedByDate.map((group) => (
-              <div key={group.date}>
-                <div className="sticky top-14 lg:top-16 z-10 flex items-center justify-between px-4 sm:px-6 py-2.5 bg-slate-50 dark:bg-[#0A0E17] border-y border-slate-100 dark:border-slate-800/80 first:border-t-0">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {group.label}
-                  </span>
-                  <span
-                    className={`text-xs font-mono tabular-nums font-medium ${
-                      group.net > 0
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : group.net < 0
-                          ? 'text-slate-600 dark:text-slate-400'
-                          : 'text-slate-400'
+            {groupedByDate.map((group, groupIdx) => {
+              const isFirst = groupIdx === 0;
+              const isLast = groupIdx === groupedByDate.length - 1;
+              return (
+                <div key={group.date}>
+                  <div
+                    className={`sticky top-14 lg:top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-2.5 bg-slate-50/95 dark:bg-[#082b39]/95 classic:bg-[#f5f5f5]/95 backdrop-blur-xs border-b border-slate-200/70 dark:border-[#163948] ${
+                      isFirst ? 'rounded-t-2xl' : 'border-t'
                     }`}
                   >
-                    {group.net === 0 ? money(0) : money(group.net, { signed: true, decimals: 0 })}
-                  </span>
-                </div>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                  {group.rows.map((tx) => {
-                    const checked = selectedIds.includes(tx.id);
-                    return (
-                      <div
-                        key={tx.id}
-                        className={`group flex items-center gap-3 px-4 sm:px-6 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${
-                          checked ? 'bg-teal-50/50 dark:bg-teal-950/25' : ''
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleSelect(tx.id)}
-                          aria-label={`Select ${tx.title}`}
-                          className={`hidden sm:flex w-4.5 h-4.5 rounded border items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                            checked
-                              ? 'bg-teal-700 border-teal-700 text-white'
-                              : 'border-slate-300 dark:border-slate-700 opacity-50 group-hover:opacity-100 focus:opacity-100'
-                          }`}
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      {group.label}
+                    </span>
+                    <span
+                      className={`text-xs font-mono tabular-nums font-semibold ${
+                        group.net > 0
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : group.net < 0
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {group.net === 0 ? money(0) : money(group.net, { signed: true, decimals: 0 })}
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 dark:divide-[#163948]/70">
+                    {group.rows.map((tx, rowIdx) => {
+                      const checked = selectedIds.includes(tx.id);
+                      const isVeryLast = isLast && rowIdx === group.rows.length - 1;
+                      return (
+                        <div
+                          key={tx.id}
+                          className={`group flex items-center gap-3 px-4 sm:px-6 py-3 hover:bg-slate-50/90 dark:hover:bg-[#082b39]/55 classic:hover:bg-[#f5f5f5]/80 transition-colors ${
+                            checked ? 'bg-emerald-50/60 dark:bg-emerald-950/35 classic:bg-[#fff5ef]' : ''
+                          } ${isVeryLast ? 'rounded-b-2xl' : ''}`}
                         >
-                          {checked && <Check className="w-3 h-3" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onEditEntry(tx)}
-                          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
-                        >
-                          <CategoryIcon category={tx.category} size="md" />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                              {tx.title}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                              {translateCategory(tx.category, settings.language)}
-                              <span aria-hidden="true"> · </span>
-                              {tx.type === 'transfer' && tx.toAccount
-                                ? `${translateAccount(tx.account, settings.language)} → ${translateAccount(tx.toAccount, settings.language)}`
-                                : translateAccount(tx.account, settings.language)}
-                              {tx.note ? ` · ${tx.note}` : ''}
-                            </p>
-                          </div>
-                        </button>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={`text-sm font-mono tabular-nums font-semibold ${
-                              tx.type === 'income'
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : tx.type === 'transfer'
-                                  ? 'text-teal-700 dark:text-teal-400'
-                                  : 'text-slate-900 dark:text-slate-100'
+                          <button
+                            type="button"
+                            onClick={() => toggleSelect(tx.id)}
+                            aria-label={`Select ${tx.title}`}
+                            className={`hidden sm:flex w-[18px] h-[18px] rounded border items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                              checked
+                                ? 'bg-emerald-600 border-emerald-600 dark:bg-emerald-400 dark:border-emerald-400 classic:bg-[#f85606] classic:border-[#f85606] text-white dark:text-[#001118] classic:text-white'
+                                : 'border-slate-300 dark:border-[#2b586b] opacity-60 group-hover:opacity-100 focus:opacity-100'
                             }`}
                           >
-                            {tx.type === 'transfer'
-                              ? money(tx.amount)
-                              : money(tx.type === 'income' ? tx.amount : -tx.amount, {
-                                  signed: true,
-                                })}
-                          </span>
-                          <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                            {onDuplicateEntry && (
+                            {checked && <Check className="w-3 h-3" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onEditEntry(tx)}
+                            className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <CategoryIcon category={tx.category} size="md" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                {tx.title}
+                              </p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                                {translateCategory(tx.category, settings.language)}
+                                <span aria-hidden="true"> · </span>
+                                {tx.type === 'transfer' && tx.toAccount
+                                  ? `${translateAccount(tx.account, settings.language)} → ${translateAccount(tx.toAccount, settings.language)}`
+                                  : translateAccount(tx.account, settings.language)}
+                                {tx.note ? ` · ${tx.note}` : ''}
+                              </p>
+                            </div>
+                          </button>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span
+                              className={`text-sm font-mono tabular-nums font-bold text-right ${
+                                tx.type === 'income'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : tx.type === 'transfer'
+                                    ? 'text-teal-700 dark:text-teal-400 classic:text-[#c43c00]'
+                                    : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {tx.type === 'transfer'
+                                ? money(tx.amount)
+                                : money(tx.type === 'income' ? tx.amount : -tx.amount, {
+                                    signed: true,
+                                  })}
+                            </span>
+                            <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                              {onDuplicateEntry && (
+                                <button
+                                  type="button"
+                                  onClick={() => void onDuplicateEntry(tx)}
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                                  aria-label={t.duplicateEntry}
+                                  title={t.duplicateEntry}
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => void onDuplicateEntry(tx)}
-                                className="p-1.5 rounded-md text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
-                                aria-label={t.duplicateEntry}
-                                title={t.duplicateEntry}
+                                onClick={() => onEditEntry(tx)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-[#163948] cursor-pointer"
+                                aria-label={t.edit}
                               >
-                                <Copy className="w-3.5 h-3.5" />
+                                <Pencil className="w-3.5 h-3.5" />
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => onEditEntry(tx)}
-                              className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700 cursor-pointer"
-                              aria-label={t.edit}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void onDeleteEntry(tx.id)}
-                              className="p-1.5 rounded-md text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                              aria-label={t.delete}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => void onDeleteEntry(tx.id)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                                aria-label={t.delete}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {items.map((tx) => (
-              <button
-                key={tx.id}
-                type="button"
-                onClick={() => onEditEntry(tx)}
-                className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <CategoryIcon category={tx.category} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                      {tx.title}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                      {translateCategory(tx.category, settings.language)} ·{' '}
-                      {translateAccount(tx.account, settings.language)} ·{' '}
-                      <span className="font-mono tabular-nums">
-                        {formatShortDate(tx.date, settings.language)}
-                      </span>
-                    </p>
+                      );
+                    })}
                   </div>
                 </div>
-                <span
-                  className={`text-sm font-mono tabular-nums font-semibold shrink-0 ${
-                    tx.type === 'income'
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : tx.type === 'transfer'
-                        ? 'text-teal-700 dark:text-teal-400'
-                        : 'text-slate-900 dark:text-slate-100'
-                  }`}
+              );
+            })}
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-[#163948]/70">
+            {items.map((tx, idx) => {
+              const checked = selectedIds.includes(tx.id);
+              const isFirst = idx === 0;
+              const isLast = idx === items.length - 1;
+              return (
+                <div
+                  key={tx.id}
+                  className={`group flex items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-slate-50/90 dark:hover:bg-[#082b39]/55 transition-colors ${
+                    checked ? 'bg-emerald-50/60 dark:bg-emerald-950/35 classic:bg-[#fff5ef]' : ''
+                  } ${isFirst ? 'rounded-t-2xl' : ''} ${isLast ? 'rounded-b-2xl' : ''}`}
                 >
-                  {tx.type === 'transfer'
-                    ? money(tx.amount)
-                    : money(tx.type === 'income' ? tx.amount : -tx.amount, { signed: true })}
-                </span>
-              </button>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => toggleSelect(tx.id)}
+                    aria-label={`Select ${tx.title}`}
+                    className={`hidden sm:flex w-[18px] h-[18px] rounded border items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                      checked
+                        ? 'bg-emerald-600 border-emerald-600 dark:bg-emerald-400 dark:border-emerald-400 classic:bg-[#f85606] classic:border-[#f85606] text-white dark:text-[#001118] classic:text-white'
+                        : 'border-slate-300 dark:border-[#2b586b] opacity-60 group-hover:opacity-100 focus:opacity-100'
+                    }`}
+                  >
+                    {checked && <Check className="w-3 h-3" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEditEntry(tx)}
+                    className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                  >
+                    <CategoryIcon category={tx.category} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {tx.title}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {translateCategory(tx.category, settings.language)} ·{' '}
+                        {translateAccount(tx.account, settings.language)} ·{' '}
+                        <span className="font-mono tabular-nums">
+                          {formatShortDate(tx.date, settings.language)}
+                        </span>
+                      </p>
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`text-sm font-mono tabular-nums font-bold text-right ${
+                        tx.type === 'income'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : tx.type === 'transfer'
+                            ? 'text-teal-700 dark:text-teal-400 classic:text-[#c43c00]'
+                            : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {tx.type === 'transfer'
+                        ? money(tx.amount)
+                        : money(tx.type === 'income' ? tx.amount : -tx.amount, { signed: true })}
+                    </span>
+                    <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                      {onDuplicateEntry && (
+                        <button
+                          type="button"
+                          onClick={() => void onDuplicateEntry(tx)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                          aria-label={t.duplicateEntry}
+                          title={t.duplicateEntry}
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onEditEntry(tx)}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-[#163948] cursor-pointer"
+                        aria-label={t.edit}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onDeleteEntry(tx.id)}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        aria-label={t.delete}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
