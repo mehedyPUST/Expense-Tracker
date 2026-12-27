@@ -50,7 +50,6 @@ import {
 } from './lib/format';
 import {
   BALANCE_ADJUSTMENT_CATEGORY,
-  computeNetWorthBreakdown,
   OPENING_BALANCE_CATEGORY,
 } from './lib/wallets';
 import { OverviewView } from './components/OverviewView';
@@ -1168,48 +1167,30 @@ export default function App() {
             })}
           </div>
         ))}
+        <div className="pt-1 border-t border-slate-100 dark:border-[#163948]/80 classic:border-[#e5e7eb]/80">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileNavOpen(false);
+              setWalletManagerOpen(true);
+            }}
+            title={settings.language === 'bn' ? 'ওয়ালেট ম্যানেজ' : 'Manage Wallets'}
+            className={`w-full flex items-center rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-[#082b39]/75 classic:hover:bg-[#f5f5f5] transition-colors whitespace-nowrap cursor-pointer ${
+              collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
+            }`}
+          >
+            <Wallet className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" />
+            {!collapsed && (
+              <span className="truncate">
+                {settings.language === 'bn' ? 'ওয়ালেট ম্যানেজ' : 'Manage Wallets'}
+              </span>
+            )}
+          </button>
+        </div>
       </nav>
 
-      {/* Bottom Live Net Snapshot, PWA Install, Theme Cycle, Profile & Quick Controls */}
+      {/* Bottom PWA Install, Theme Cycle, Profile & Quick Controls */}
       <div className="p-3 border-t border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb] space-y-2 shrink-0">
-        {!collapsed && (() => {
-          const nw = computeNetWorthBreakdown(analytics?.walletBalances ?? [], debtTotals);
-          return (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileNavOpen(false);
-                setWalletManagerOpen(true);
-              }}
-              className="w-full rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 classic:border-[#f85606]/30 bg-emerald-50/70 dark:bg-[#082b39]/80 classic:bg-[#fff5ef] px-3 py-2 text-left hover:border-emerald-400/80 dark:hover:border-emerald-400/50 transition-colors cursor-pointer"
-              title={settings.language === 'bn' ? 'ব্যালেন্স সেট ও সোর্স দেখুন' : 'View & set money source balances'}
-            >
-              <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                <span>{settings.language === 'bn' ? 'হাতে ও ব্যাংকে মোট' : 'Total Liquid'}</span>
-                <span className="text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] normal-case tracking-normal">
-                  {settings.language === 'bn' ? 'সেট' : 'Edit'}
-                </span>
-              </div>
-              <p
-                className={`text-sm font-mono tabular-nums font-bold truncate mt-0.5 ${
-                  nw.totalLiquid < 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
-                }`}
-              >
-                {privacyMode ? '•••••' : formatMoney(nw.totalLiquid, settings.currency, { decimals: 0 })}
-              </p>
-              {(nw.receivables > 0 || nw.payables > 0) && (
-                <p className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  {settings.language === 'bn' ? 'নেট সম্পদ:' : 'Net Worth:'}{' '}
-                  <strong className="text-slate-700 dark:text-slate-200">
-                    {privacyMode ? '•••••' : formatMoney(nw.netWorth, settings.currency, { decimals: 0 })}
-                  </strong>
-                </p>
-              )}
-            </button>
-          );
-        })()}
         <PWAInstallButton
           language={settings.language}
           variant="sidebar"
