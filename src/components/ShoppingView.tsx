@@ -398,16 +398,61 @@ export function ShoppingView({
           <button
             type="submit"
             disabled={submitting || !name.trim()}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-5 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] dark:text-[#001118] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] dark:text-[#000f18] classic:from-[#ff4d00] classic:to-[#ff7a00] rounded-xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             {t.addButton}
           </button>
         </div>
+
+        {/* Quick-tap Bengali/English grocery staples */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
+            {bn ? 'দ্রুত যোগ:' : 'Quick add:'}
+          </span>
+          {(bn
+            ? ['চাল', 'ডাল', 'সয়াবিন তেল', 'ডিম', 'দুধ', 'সবজি', 'মুরগি', 'পেঁয়াজ']
+            : ['Rice', 'Lentils', 'Cooking Oil', 'Eggs', 'Milk', 'Vegetables', 'Chicken', 'Onions']
+          ).map((staple) => (
+            <button
+              key={staple}
+              type="button"
+              onClick={() => setName(staple)}
+              className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8] bg-slate-50/80 dark:bg-[#082b39] classic:bg-orange-50/60 text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ff84] classic:hover:border-[#ff4d00] transition-colors cursor-pointer"
+            >
+              + {staple}
+            </button>
+          ))}
+        </div>
       </form>
 
+      {/* Live Shopping Progress Strip */}
+      {items.length > 0 && (
+        <div className="rounded-2xl surface-card bg-white/90 dark:bg-[#001f2f] border border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8]/80 px-4 sm:px-5 py-3.5 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-800 dark:text-slate-100">
+              {bn ? 'কেনাকাটার অগ্রগতি' : 'Cart progress'} ·{' '}
+              <span className="font-mono tabular-nums text-emerald-700 dark:text-[#00ff84] classic:text-[#ff4d00]">
+                {checkedItems.length}/{items.length}
+              </span>
+            </span>
+            <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              {bn ? 'মোট আনুমানিক' : 'Est. total'}: {money(totalEstimated)}
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100 dark:bg-[#082b39] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff9500] transition-all duration-300"
+              style={{
+                width: `${items.length > 0 ? Math.min(100, (checkedItems.length / items.length) * 100) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Checklist */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001f2f] border border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8]/80 overflow-hidden">
         {items.length === 0 ? (
           <div className="px-6 py-14 text-center">
             <ShoppingBag className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />

@@ -1344,6 +1344,7 @@ export default function App() {
               transactions={recentTx}
               selectedMonth={selectedMonth}
               privacyMode={privacyMode}
+              themeMode={themeMode}
               onEditEntry={handleOpenEdit}
               onSelectCategory={(cat) => handleDrillDown({ category: cat })}
             />

@@ -366,6 +366,36 @@ export function TransactionsView({
           </button>
         </div>
 
+        {/* One-tap quick type filter bar */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#082b39] classic:bg-orange-50/90 border border-slate-200/60 dark:border-[#164458]/70 classic:border-[#ffd2b8]/70">
+          {(['all', 'expense', 'income', 'transfer'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setType(key)}
+              className={`min-h-[34px] px-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap truncate cursor-pointer ${
+                type === key
+                  ? key === 'expense'
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : key === 'income'
+                      ? 'bg-emerald-600 dark:bg-[#00ff84] dark:text-[#000f18] classic:bg-[#ff4d00] text-white shadow-xs'
+                      : key === 'transfer'
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'bg-white dark:bg-[#001f2f] text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {key === 'all'
+                ? t.filterAll
+                : key === 'expense'
+                  ? t.filterExpense
+                  : key === 'income'
+                    ? t.filterIncome
+                    : t.transfer}
+            </button>
+          ))}
+        </div>
+
         {/* Quiet inline summary of active filters when panel is collapsed */}
         {!filtersOpen && activeFilterSummary.length > 0 && (
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
@@ -386,29 +416,6 @@ export function TransactionsView({
         {/* Expanded Filter Drawer */}
         {filtersOpen && (
           <div className="pt-3 border-t border-slate-200/70 dark:border-[#163948] space-y-3 animate-panel-in">
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39]">
-              {(['all', 'expense', 'income', 'transfer'] as const).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setType(key)}
-                  className={`py-1.5 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap truncate cursor-pointer ${
-                    type === key
-                      ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  {key === 'all'
-                    ? t.filterAll
-                    : key === 'expense'
-                      ? t.filterExpense
-                      : key === 'income'
-                        ? t.filterIncome
-                        : t.transfer}
-                </button>
-              ))}
-            </div>
-
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <select
                 value={category}

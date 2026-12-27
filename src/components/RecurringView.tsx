@@ -338,6 +338,15 @@ export function RecurringView({
     }
   };
 
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'paid'>('all');
+  const visibleStatuses = useMemo(() => {
+    if (statusFilter === 'pending') return statuses.filter((s) => s.state !== 'paid');
+    if (statusFilter === 'paid') return statuses.filter((s) => s.state === 'paid');
+    return statuses;
+  }, [statuses, statusFilter]);
+
+  const paidPct = items.length > 0 ? Math.min(100, (summary.paidCount / items.length) * 100) : 0;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -345,75 +354,125 @@ export function RecurringView({
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff7a00] rounded-xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           {t.addRecurring}
         </button>
       </div>
 
-      {/* Logical Cycle Summary Strip */}
+      {/* Vibrant Monthly Commitments Hero */}
       {items.length > 0 && (
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 ${
-            summary.monthlyIncome > 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-          } gap-3`}
+          className={`rounded-2xl surface-card border p-5 sm:p-6 space-y-4 ${
+            summary.overdueCount > 0 ? 'amanah-card-rose' : 'amanah-card-emerald'
+          }`}
         >
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {bn ? 'মাসিক মোট বিল (গড়)' : 'Monthly Bills (est.)'}
-            </p>
-            <p className={`mt-1 text-xl font-bold text-slate-900 dark:text-white ${numCls}`}>
-              {money(summary.monthlyExpense)}
-            </p>
-          </div>
-
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {bn ? 'এই চক্রে বাকি' : 'Due This Cycle'}
-            </p>
-            <div className="mt-1 flex items-baseline gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
               <p
-                className={`text-xl font-bold ${numCls} ${
+                className={`text-xs font-medium ${
                   summary.overdueCount > 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-slate-900 dark:text-white'
+                    ? 'text-rose-900/80 dark:text-rose-200/80'
+                    : 'text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]'
+                }`}
+              >
+                {bn ? 'এই চক্রে বাকি বিল' : 'Due this cycle'} ·{' '}
+                <span className="font-mono tabular-nums">
+                  {summary.paidCount}/{items.length}
+                </span>{' '}
+                {bn ? 'পরিশোধিত' : 'paid'}
+                {summary.overdueCount > 0 && (
+                  <>
+                    {' · '}
+                    <span className="font-semibold text-rose-700 dark:text-rose-300">
+                      <span className="font-mono tabular-nums">{summary.overdueCount}</span>{' '}
+                      {bn ? 'মেয়াদোত্তীর্ণ' : 'overdue'}
+                    </span>
+                  </>
+                )}
+              </p>
+              <p
+                className={`font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight ${
+                  summary.overdueCount > 0
+                    ? 'text-rose-700 dark:text-rose-400'
+                    : 'text-emerald-800 dark:text-[#00ff84] classic:text-[#d94100]'
                 }`}
               >
                 {money(summary.pendingTotal)}
               </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                <span className={numCls}>{summary.pendingCount}</span>{' '}
-                {bn ? 'টি বিল' : summary.pendingCount === 1 ? 'bill' : 'bills'}
-              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+              <div>
+                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  {bn ? 'মাসিক মোট বিল' : 'Monthly bills'}
+                </p>
+                <p className={`text-sm sm:text-base font-bold text-slate-900 dark:text-white ${numCls}`}>
+                  {money(summary.monthlyExpense)}
+                </p>
+              </div>
+              {summary.monthlyIncome > 0 && (
+                <div>
+                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    {bn ? 'নিয়মিত আয়' : 'Monthly income'}
+                  </p>
+                  <p className={`text-sm sm:text-base font-bold text-emerald-700 dark:text-[#00ff84] classic:text-[#d94100] ${numCls}`}>
+                    {money(summary.monthlyIncome)}
+                  </p>
+                </div>
+              )}
+              <div>
+                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  {bn ? 'অগ্রগতি' : 'Cycle done'}
+                </p>
+                <p className={`text-sm sm:text-base font-extrabold text-slate-900 dark:text-white ${numCls}`}>
+                  {Math.round(paidPct)}%
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {bn ? 'এই চক্রে পরিশোধিত' : 'Paid This Cycle'}
-            </p>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <p className={`text-xl font-bold text-emerald-700 dark:text-[#00ed64] ${numCls}`}>
-                {summary.paidCount}
-              </p>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                / <span className={numCls}>{items.length}</span>{' '}
-                {bn ? 'টি নিয়ম' : 'rules'}
-              </span>
-            </div>
+          <div className="h-2.5 rounded-full bg-white/75 dark:bg-[#000f18]/70 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                summary.overdueCount > 0
+                  ? 'bg-gradient-to-r from-emerald-500 to-amber-500'
+                  : 'bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff9500]'
+              }`}
+              style={{ width: `${paidPct}%` }}
+            />
           </div>
+        </div>
+      )}
 
-          {summary.monthlyIncome > 0 && (
-            <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {bn ? 'মাসিক নিয়মিত আয়' : 'Monthly Income (est.)'}
-              </p>
-              <p className={`mt-1 text-xl font-bold text-emerald-700 dark:text-[#00ed64] ${numCls}`}>
-                {money(summary.monthlyIncome)}
-              </p>
-            </div>
-          )}
+      {/* Status Filter Tabs */}
+      {items.length > 0 && (
+        <div className="flex items-center gap-1.5">
+          {(
+            [
+              { key: 'all', label: bn ? `সব (${items.length})` : `All (${items.length})` },
+              {
+                key: 'pending',
+                label: bn
+                  ? `বাকি (${items.length - summary.paidCount})`
+                  : `Due (${items.length - summary.paidCount})`,
+              },
+              { key: 'paid', label: bn ? `পরিশোধিত (${summary.paidCount})` : `Paid (${summary.paidCount})` },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => setStatusFilter(opt.key)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                statusFilter === opt.key
+                  ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-[#00ff84] dark:border-[#00ff84] dark:text-[#000f18] classic:bg-[#ff4d00] classic:border-[#ff4d00] classic:text-white'
+                  : 'bg-white/80 dark:bg-[#001f2f] border-slate-200 dark:border-[#164458] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#082b39]'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       )}
 
@@ -605,9 +664,28 @@ export function RecurringView({
               {t.noRecurringSub}
             </p>
           </div>
+        ) : visibleStatuses.length === 0 ? (
+          <div className="px-6 py-12 text-center space-y-1.5">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {statusFilter === 'pending'
+                ? bn
+                  ? 'এই চক্রে সব বিল পরিশোধিত!'
+                  : 'All bills paid for this cycle!'
+                : bn
+                  ? 'এই চক্রে এখনো কোনো পরিশোধিত বিল নেই।'
+                  : 'No paid bills in this cycle yet.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('all')}
+              className="text-xs font-semibold text-emerald-700 dark:text-[#00ff84] classic:text-[#ff4d00] hover:underline cursor-pointer"
+            >
+              {bn ? 'সব নিয়ম দেখুন' : 'Show all rules'}
+            </button>
+          </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-[#163948]/80">
-            {statuses.map((status) => {
+            {visibleStatuses.map((status) => {
               const { rule } = status;
               const meta = statusMeta(status);
               const StatusIcon = meta.icon;
