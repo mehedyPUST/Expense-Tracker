@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { AppSettings, SavingsGoal } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
 import { DateInput } from './DateInput';
+import { NumericInput } from './NumericInput';
 import { formatMoney, formatShortDate, getCurrencySymbol } from '../lib/format';
 
 interface GoalsViewProps {
@@ -123,12 +124,11 @@ export function GoalsView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.goalTarget} ({symbol})
               </label>
-              <input
-                type="number"
+              <NumericInput
+                language={settings.language}
                 required
-                min="1"
                 value={targetAmount}
-                onChange={(e) => setTargetAmount(e.target.value)}
+                onValueChange={setTargetAmount}
                 className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
             </div>
@@ -136,11 +136,10 @@ export function GoalsView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.goalSaved} ({symbol})
               </label>
-              <input
-                type="number"
-                min="0"
+              <NumericInput
+                language={settings.language}
                 value={savedAmount}
-                onChange={(e) => setSavedAmount(e.target.value)}
+                onValueChange={setSavedAmount}
                 className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
             </div>
@@ -338,12 +337,11 @@ export function GoalsView({
                 )}
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    language={settings.language}
                     value={deposits[goal.id] ?? ''}
-                    onChange={(e) =>
-                      setDeposits((prev) => ({ ...prev, [goal.id]: e.target.value }))
+                    onValueChange={(next) =>
+                      setDeposits((prev) => ({ ...prev, [goal.id]: next }))
                     }
                     placeholder={`${t.contributionAmount} (${symbol})`}
                     className="flex-1 min-w-0 min-h-[42px] sm:min-h-0 px-3 py-2 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"

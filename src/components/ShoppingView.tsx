@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { Calculator, Check, Pencil, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { AppSettings, ShoppingItem } from '../types';
 import { COPY, translateAccount } from '../lib/i18n';
+import { NumericInput } from './NumericInput';
+import { banglaToEnglishDigits, formatDigitsForLanguage } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
 
 interface ShoppingViewProps {
@@ -62,7 +64,7 @@ function parseQuantityMeta(
   rawQty: string,
   estimatedPrice: number
 ): { units: string; unit: string; unitPrice: string } {
-  const trimmed = (rawQty || '').trim();
+  const trimmed = banglaToEnglishDigits(rawQty || '').trim();
   const match =
     /^(\d+(?:\.\d+)?)\s*([a-zA-Z\u0980-\u09FF]+)?\s*[×x*]\s*[^\d.]*(\d+(?:\.\d+)?)$/.exec(
       trimmed
@@ -265,12 +267,10 @@ export function ShoppingView({
               <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
                 {bn ? 'ইউনিট / পরিমাণ' : 'Units'}
               </label>
-              <input
-                type="number"
-                min="0"
-                step="any"
+              <NumericInput
+                language={settings.language}
                 value={units}
-                onChange={(e) => setUnits(e.target.value)}
+                onValueChange={setUnits}
                 placeholder="1"
                 className="w-full min-h-[42px] px-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#f85606] focus:outline-none"
               />
@@ -301,12 +301,10 @@ export function ShoppingView({
             <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
               {bn ? `একক দাম (${symbol})` : `Unit Price (${symbol})`}
             </label>
-            <input
-              type="number"
-              min="0"
-              step="any"
+            <NumericInput
+              language={settings.language}
               value={unitPrice}
-              onChange={(e) => setUnitPrice(e.target.value)}
+              onValueChange={setUnitPrice}
               placeholder={`0 ${symbol}`}
               className="w-full min-h-[42px] px-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#f85606] focus:outline-none"
             />
@@ -320,9 +318,9 @@ export function ShoppingView({
             <span className="truncate font-mono tabular-nums">
               {parsedUnitPrice > 0 ? (
                 <>
-                  {formatNumCompact(parsedUnits > 0 ? parsedUnits : 1)}
+                  {formatDigitsForLanguage(formatNumCompact(parsedUnits > 0 ? parsedUnits : 1), settings.language)}
                   {unit ? ` ${unitLabel(unit)}` : ''} × {symbol}
-                  {formatNumCompact(parsedUnitPrice)} ={' '}
+                  {formatDigitsForLanguage(formatNumCompact(parsedUnitPrice), settings.language)} ={' '}
                   <strong className="text-sm text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
                     {money(calculatedTotal)}
                   </strong>
@@ -378,13 +376,11 @@ export function ShoppingView({
                       className="sm:col-span-5 min-h-[38px] px-3 py-1.5 text-sm rounded-lg bg-white dark:bg-[#001118] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                     />
                     <div className="grid grid-cols-[minmax(0,1fr)_80px] gap-1.5 sm:col-span-4">
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
+                      <NumericInput
+                        language={settings.language}
                         value={editUnits}
-                        onChange={(e) => setEditUnits(e.target.value)}
-                        aria-label={bn ? 'ইউনিট' : 'Units'}
+                        onValueChange={setEditUnits}
+                        ariaLabel={bn ? 'ইউনিট' : 'Units'}
                         className="w-full min-h-[38px] px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-[#001118] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                       />
                       <select
@@ -404,12 +400,10 @@ export function ShoppingView({
                         ))}
                       </select>
                     </div>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
+                    <NumericInput
+                      language={settings.language}
                       value={editUnitPrice}
-                      onChange={(e) => setEditUnitPrice(e.target.value)}
+                      onValueChange={setEditUnitPrice}
                       placeholder={`${bn ? 'একক দাম' : 'Price'} (${symbol})`}
                       className="sm:col-span-3 min-h-[38px] px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-[#001118] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                     />
@@ -521,13 +515,11 @@ export function ShoppingView({
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <input
-              type="number"
-              min="0"
-              step="any"
+            <NumericInput
+              language={settings.language}
               value={actualTotal}
-              onChange={(e) => setActualTotal(e.target.value)}
-              placeholder={checkedTotal > 0 ? String(checkedTotal) : `${t.fieldAmount} (${symbol})`}
+              onValueChange={setActualTotal}
+              placeholder={checkedTotal > 0 ? formatDigitsForLanguage(checkedTotal, settings.language) : `${t.fieldAmount} (${symbol})`}
               className="min-h-[42px] px-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-white dark:bg-[#001118] border border-emerald-200 dark:border-[#163948] classic:border-[#ffc6a6] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#f85606] focus:outline-none sm:w-36"
             />
             <select

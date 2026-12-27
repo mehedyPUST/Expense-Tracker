@@ -1,4 +1,5 @@
 import type { AppSettings, TransactionType } from '../types';
+import { banglaToEnglishDigits } from './digits';
 import { getTodayDate } from './format';
 
 export interface ParsedQuickEntry {
@@ -12,22 +13,7 @@ export interface ParsedQuickEntry {
   note: string;
 }
 
-const BN_DIGITS: Record<string, string> = {
-  '০': '0',
-  '১': '1',
-  '২': '2',
-  '৩': '3',
-  '৪': '4',
-  '৫': '5',
-  '৬': '6',
-  '৭': '7',
-  '৮': '8',
-  '৯': '9',
-};
-
-function normalizeDigits(input: string): string {
-  return input.replace(/[০-৯]/g, (ch) => BN_DIGITS[ch] ?? ch);
-}
+const normalizeDigits = banglaToEnglishDigits;
 
 const ACCOUNT_KEYWORDS: Array<{ account: string; patterns: string[] }> = [
   { account: 'bKash', patterns: ['bkash', 'বিকাশ', 'বিকাশে'] },

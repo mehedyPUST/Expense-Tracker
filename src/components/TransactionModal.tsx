@@ -3,6 +3,7 @@ import { Copy, Trash2, X } from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { DateInput } from './DateInput';
+import { formatDigitsForLanguage, normalizeMathExpression } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
 
 interface TransactionModalProps {
@@ -47,7 +48,7 @@ const QUICK_TEMPLATES: Array<{
 
 // Safe arithmetic expression evaluator (supports +, -, *, / without eval)
 function evaluateMathExpression(raw: string): number | null {
-  const cleaned = raw.replace(/\s+/g, '');
+  const cleaned = normalizeMathExpression(raw).replace(/\s+/g, '');
   if (!cleaned) return null;
   if (!/^[0-9+\-*/.]+$/.test(cleaned)) return null;
 
@@ -454,9 +455,13 @@ export function TransactionModal({
                 type="text"
                 inputMode="text"
                 autoFocus
-                value={amountExpr}
-                onChange={(e) => setAmountExpr(e.target.value)}
-                placeholder="0  (e.g. 120+80)"
+                value={formatDigitsForLanguage(amountExpr, settings.language)}
+                onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
+                placeholder={
+                  settings.language === 'bn'
+                    ? '০  (যেমন: ১২০+৮০)'
+                    : '0  (e.g. 120+80)'
+                }
                 className="w-full pl-10 pr-4 py-3 text-2xl font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:shadow-none transition-colors"
               />
             </div>
@@ -469,7 +474,7 @@ export function TransactionModal({
                   className="min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.97] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   +{symbol}
-                  {val.toLocaleString()}
+                  {formatDigitsForLanguage(val.toLocaleString(), settings.language)}
                 </button>
               ))}
             </div>

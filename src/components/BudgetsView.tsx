@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { AppSettings, Budget } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
+import { NumericInput } from './NumericInput';
 import { formatMoney, getCurrencySymbol } from '../lib/format';
 
 interface BudgetsViewProps {
@@ -120,13 +121,11 @@ export function BudgetsView({
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.budgetLimit} ({symbol})
             </label>
-            <input
+            <NumericInput
               id="budget-limit-input"
-              type="number"
-              min="1"
-              step="1"
+              language={settings.language}
               value={limit}
-              onChange={(e) => setLimit(e.target.value)}
+              onValueChange={setLimit}
               placeholder="5000"
               className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
             />
@@ -326,13 +325,11 @@ export function BudgetsView({
                     <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
                       {t.budgetLimit} ({symbol}):
                     </span>
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
+                    <NumericInput
+                      language={settings.language}
                       autoFocus
                       value={editLimit}
-                      onChange={(e) => setEditLimit(e.target.value)}
+                      onValueChange={setEditLimit}
                       className="flex-1 min-w-0 px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-teal-500 text-slate-900 dark:text-slate-100 focus:outline-none"
                     />
                   </form>

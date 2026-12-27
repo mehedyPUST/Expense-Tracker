@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { AppSettings, DebtDirection, DebtEntry } from '../types';
 import { COPY } from '../lib/i18n';
 import { DateInput } from './DateInput';
+import { NumericInput } from './NumericInput';
 import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
 
 interface DebtsViewProps {
@@ -224,12 +225,11 @@ export function DebtsView({
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                     {t.fieldAmount} ({symbol})
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
+                    language={settings.language}
                     required
-                    min="1"
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onValueChange={setAmount}
                     className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
                   />
                 </div>
@@ -358,13 +358,11 @@ export function DebtsView({
 
                     {!debt.settled && (
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <input
-                          type="number"
-                          min="1"
-                          max={remaining}
+                        <NumericInput
+                          language={settings.language}
                           value={payInputs[debt.id] ?? ''}
-                          onChange={(e) =>
-                            setPayInputs((prev) => ({ ...prev, [debt.id]: e.target.value }))
+                          onValueChange={(next) =>
+                            setPayInputs((prev) => ({ ...prev, [debt.id]: next }))
                           }
                           placeholder={`${t.paymentAmount} (${symbol})`}
                           className="flex-1 min-w-0 min-h-[42px] sm:min-h-0 px-3 py-2 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
@@ -398,11 +396,10 @@ export function DebtsView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.splitTotalLabel} ({symbol})
               </label>
-              <input
-                type="number"
-                min="1"
+              <NumericInput
+                language={settings.language}
                 value={splitTotal}
-                onChange={(e) => setSplitTotal(e.target.value)}
+                onValueChange={setSplitTotal}
                 placeholder="1200"
                 className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
@@ -411,12 +408,11 @@ export function DebtsView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.splitPeopleLabel}
               </label>
-              <input
-                type="number"
-                min="2"
-                max="50"
+              <NumericInput
+                language={settings.language}
+                allowDecimal={false}
                 value={splitPeople}
-                onChange={(e) => setSplitPeople(e.target.value)}
+                onValueChange={setSplitPeople}
                 className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
             </div>
@@ -499,12 +495,11 @@ export function DebtsView({
               <label htmlFor="zakat-gold" className="text-slate-600 dark:text-slate-300">
                 {t.zakatGoldSilver}
               </label>
-              <input
+              <NumericInput
                 id="zakat-gold"
-                type="number"
-                min="0"
+                language={settings.language}
                 value={goldSilver}
-                onChange={(e) => setGoldSilver(e.target.value)}
+                onValueChange={setGoldSilver}
                 className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
             </div>
@@ -518,12 +513,11 @@ export function DebtsView({
               <label htmlFor="zakat-nisab" className="text-slate-600 dark:text-slate-300">
                 {t.zakatNisab}
               </label>
-              <input
+              <NumericInput
                 id="zakat-nisab"
-                type="number"
-                min="0"
+                language={settings.language}
                 value={nisab}
-                onChange={(e) => setNisab(e.target.value)}
+                onValueChange={setNisab}
                 className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
               />
             </div>

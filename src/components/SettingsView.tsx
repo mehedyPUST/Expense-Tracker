@@ -19,6 +19,7 @@ import { api } from '../lib/api';
 import type { GoogleUser } from '../lib/googleAuth';
 import type { AppThemeMode } from '../lib/routes';
 import { GoogleDriveBackupCard } from './GoogleDriveBackupCard';
+import { NumericInput } from './NumericInput';
 import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -295,11 +296,10 @@ export function SettingsView({
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.monthlyIncomeGoalLabel}
             </label>
-            <input
-              type="number"
-              min="0"
+            <NumericInput
+              language={settings.language}
               value={monthlyIncomeGoal}
-              onChange={(e) => setMonthlyIncomeGoal(e.target.value)}
+              onValueChange={setMonthlyIncomeGoal}
               className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
             />
           </div>
