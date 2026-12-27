@@ -13,7 +13,7 @@ import {
   Home,
   ListOrdered,
   LogOut,
-  MoreHorizontal,
+  Menu,
   PieChart,
   Plus,
   RefreshCw,
@@ -1435,12 +1435,15 @@ export default function App() {
       {/* Header Bar (col 2, row 1 on desktop, sticky on mobile) */}
       <header className="sticky top-0 lg:static z-20 h-14 lg:h-[60px] px-3.5 sm:px-5 flex items-center justify-between gap-3 bg-white/95 dark:bg-[#001e2b]/95 classic:bg-white/95 border-b lg:border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] lg:rounded-2xl surface-card">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-          <Link
-            href="/"
-            className="lg:hidden w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-700 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0"
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label={settings.language === 'bn' ? 'মেনু খুলুন' : 'Open menu'}
+            aria-expanded={mobileNavOpen}
+            className="lg:hidden min-h-[38px] min-w-[38px] -ml-1 flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors shrink-0 cursor-pointer"
           >
-            <Wallet className="w-3.5 h-3.5" />
-          </Link>
+            <Menu className="w-5 h-5" />
+          </button>
           <span className="hidden lg:inline text-xs font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">
             {t.brand} /
           </span>
@@ -1866,28 +1869,20 @@ export default function App() {
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label={t.navMore}
-            aria-expanded={mobileNavOpen}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-              activeTab === 'analytics' ||
-              activeTab === 'goals' ||
-              activeTab === 'recurring' ||
-              activeTab === 'debts' ||
-              activeTab === 'shopping' ||
-              activeTab === 'settings' ||
-              activeTab === 'admin'
+          <Link
+            href={TAB_PATHS.analytics}
+            aria-current={activeTab === 'analytics' ? 'page' : undefined}
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
+              activeTab === 'analytics'
                 ? 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            <MoreHorizontal className="w-5 h-5" />
+            <BarChart3 className="w-5 h-5" />
             <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
-              {t.navMore}
+              {t.navAnalytics}
             </span>
-          </button>
+          </Link>
         </div>
       </nav>
 
