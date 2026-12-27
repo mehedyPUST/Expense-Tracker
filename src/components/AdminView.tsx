@@ -53,18 +53,6 @@ function formatDateTime(iso: string, _language: Language): string {
   return formatDateTimeDDMMYYYY(dt, { includeTime: false });
 }
 
-function sumUserRecords(user: DirectoryUser): number {
-  const c = user.counts;
-  return (
-    (c?.transactions ?? 0) +
-    (c?.budgets ?? 0) +
-    (c?.goals ?? 0) +
-    (c?.recurring ?? 0) +
-    (c?.debts ?? 0) +
-    (c?.shoppingList ?? 0)
-  );
-}
-
 export function AdminView({
   language,
   currentUser,
@@ -112,19 +100,16 @@ export function AdminView({
     let active = 0;
     let disabled = 0;
     let driveEnabled = 0;
-    let totalRecords = 0;
     for (const u of users) {
       if (u.status === 'disabled') disabled += 1;
       else active += 1;
       if (u.driveBackupEnabled) driveEnabled += 1;
-      totalRecords += sumUserRecords(u);
     }
     return {
       total: users.length,
       active,
       disabled,
       driveEnabled,
-      totalRecords,
     };
   }, [users]);
 
@@ -225,8 +210,8 @@ export function AdminView({
             </div>
             <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
               {bn
-                ? 'এই প্যানেল থেকে শুধুমাত্র ব্যবহারকারীর বেসিক অ্যাকাউন্ট তথ্য, স্ট্যাটাস ও মোট রেকর্ডের সংখ্যা দেখা যায়। কারও লেনদেন, টাকার পরিমাণ, নোট, বাজেট, ঋণ বা Google Drive ফাইল অ্যাডমিন দেখতে পারবেন না।'
-                : 'This panel only displays basic account metadata, status, and aggregate record counts. Personal transactions, amounts, notes, budgets, debts, and Google Drive files are structurally inaccessible to admins.'}
+                ? 'এই প্যানেল থেকে শুধুমাত্র ব্যবহারকারীর বেসিক অ্যাকাউন্ট তথ্য ও স্ট্যাটাস দেখা যায়। কারও লেনদেন, রেকর্ডের সংখ্যা, টাকার পরিমাণ, নোট, বাজেট, ঋণ বা Google Drive ফাইল অ্যাডমিন দেখতে পারবেন না।'
+                : 'This panel only displays basic account metadata and status. Personal transactions, record counts, amounts, notes, budgets, debts, and Google Drive files are not shown here.'}
             </p>
           </div>
         </div>
@@ -242,7 +227,7 @@ export function AdminView({
       </section>
 
       {/* KPI Row */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[
           {
             label: bn ? 'মোট ব্যবহারকারী' : 'Total Users',
@@ -263,11 +248,6 @@ export function AdminView({
             label: bn ? 'Drive ব্যাকআপ চালু' : 'Drive Auto-Backup',
             value: kpis.driveEnabled,
             accent: 'text-blue-700 dark:text-blue-400',
-          },
-          {
-            label: bn ? 'মোট রেকর্ড' : 'Total Records',
-            value: kpis.totalRecords,
-            accent: 'text-slate-900 dark:text-slate-50',
           },
         ].map((item) => (
           <div
@@ -458,9 +438,6 @@ export function AdminView({
                     {bn ? 'ব্যাকআপ' : 'Drive'}
                   </th>
                   <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    {bn ? 'মোট রেকর্ড (গণনা)' : 'Record Counts'}
-                  </th>
-                  <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     {bn ? 'যোগদান / সর্বশেষ সক্রিয়' : 'Joined / Active'}
                   </th>
                   <th className="py-2.5 px-4 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -556,17 +533,6 @@ export function AdminView({
                           <HardDrive className="w-3.5 h-3.5" />
                           {u.driveBackupEnabled ? (bn ? 'চালু' : 'On') : bn ? 'বন্ধ' : 'Off'}
                         </span>
-                      </td>
-
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        <p className="text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200">
-                          {u.counts.transactions} {bn ? 'লেনদেন' : 'Tx'} · {u.counts.budgets}{' '}
-                          {bn ? 'বাজেট' : 'Bdg'} · {u.counts.goals} {bn ? 'লক্ষ্য' : 'Goal'}
-                        </p>
-                        <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-0.5">
-                          {u.counts.recurring} {bn ? 'রিকারিং' : 'Rec'} · {u.counts.debts}{' '}
-                          {bn ? 'ঋণ' : 'Debt'} · {u.counts.shoppingList} {bn ? 'বাজার' : 'Shop'}
-                        </p>
                       </td>
 
                       <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
