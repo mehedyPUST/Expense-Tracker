@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Copy, Trash2, X } from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { DateInput } from './DateInput';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
 
 interface TransactionModalProps {
@@ -640,12 +641,11 @@ export function TransactionModal({
                 })}
               </div>
             </div>
-            <input
+            <DateInput
               id="tx-date"
-              type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+              onChange={setDate}
+              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
             />
           </div>
 

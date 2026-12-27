@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { formatDateTimeDDMMYYYY } from '../lib/format';
 import {
   CheckCircle2,
   Cloud,
@@ -59,20 +60,9 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-const BACKUP_DATE_FORMAT_CACHE = new Map<Language, Intl.DateTimeFormat>();
-
-function formatBackupTime(iso: string, language: Language): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  let formatter = BACKUP_DATE_FORMAT_CACHE.get(language);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
-    BACKUP_DATE_FORMAT_CACHE.set(language, formatter);
-  }
-  return formatter.format(dt);
+function formatBackupTime(iso: string, _language: Language): string {
+  void _language;
+  return formatDateTimeDDMMYYYY(iso);
 }
 
 export function GoogleDriveBackupCard({

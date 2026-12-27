@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { AppSettings, DebtDirection, DebtEntry } from '../types';
 import { COPY } from '../lib/i18n';
+import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
 
 interface DebtsViewProps {
@@ -13,6 +14,7 @@ interface DebtsViewProps {
   onCreateDebt: (data: Omit<DebtEntry, 'id' | 'settled' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   onPayDebt: (id: string, amount: number) => Promise<void>;
   onDeleteDebt: (id: string) => Promise<void>;
+  onToast?: (message: string) => void;
 }
 
 export function DebtsView({
@@ -24,6 +26,7 @@ export function DebtsView({
   onCreateDebt,
   onPayDebt,
   onDeleteDebt,
+  onToast,
 }: DebtsViewProps) {
   const t = COPY[settings.language];
   const symbol = getCurrencySymbol(settings.currency);
@@ -234,11 +237,12 @@ export function DebtsView({
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                     {t.dueDateLabel}
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                    allowClear
+                    ariaLabel={t.dueDateLabel}
+                    onChange={setDueDate}
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -382,7 +386,7 @@ export function DebtsView({
         </>
       ) : subTab === 'split' ? (
         /* Equal Bill Splitter */
-        <div className="max-w-xl rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 space-y-5">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.splitTitle}
@@ -442,6 +446,7 @@ export function DebtsView({
               });
               setSplitFriend('');
               setSplitSavedMsg(t.splitLoggedToast);
+              onToast?.(t.splitLoggedToast);
               window.setTimeout(() => setSplitSavedMsg(''), 2500);
             }}
             className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800"
@@ -469,7 +474,7 @@ export function DebtsView({
         </div>
       ) : (
         /* Zakat Calculator Tab */
-        <div className="max-w-2xl rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 sm:p-6 space-y-5">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t.zakatTitle}

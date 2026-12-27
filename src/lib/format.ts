@@ -8,9 +8,7 @@ const CURRENCY_META: Record<CurrencyCode, { symbol: string; locale: string }> = 
   INR: { symbol: '₹', locale: 'en-IN' },
 };
 
-const CURRENT_YEAR = new Date().getFullYear();
 const NUMBER_FORMAT_CACHE = new Map<string, Intl.NumberFormat>();
-const SHORT_DATE_FORMAT_CACHE = new Map<string, Intl.DateTimeFormat>();
 const MONTH_LABEL_FORMAT_CACHE = new Map<string, Intl.DateTimeFormat>();
 
 function getNumberFormatter(locale: string, decimals: number): Intl.NumberFormat {
@@ -22,20 +20,6 @@ function getNumberFormatter(locale: string, decimals: number): Intl.NumberFormat
       maximumFractionDigits: decimals,
     });
     NUMBER_FORMAT_CACHE.set(key, formatter);
-  }
-  return formatter;
-}
-
-function getShortDateFormatter(lang: Language, includeYear: boolean): Intl.DateTimeFormat {
-  const key = `${lang}:${includeYear ? 1 : 0}`;
-  let formatter = SHORT_DATE_FORMAT_CACHE.get(key);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: includeYear ? 'numeric' : undefined,
-    });
-    SHORT_DATE_FORMAT_CACHE.set(key, formatter);
   }
   return formatter;
 }
@@ -77,11 +61,38 @@ export function formatMoney(
   return `${sign}${meta.symbol}${formatted}`;
 }
 
-export function formatShortDate(dateStr: string, lang: Language): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return getShortDateFormatter(lang, y !== CURRENT_YEAR).format(dt);
+export function formatShortDate(dateStr: string, _lang?: Language): string {
+  void _lang;
+  if (!dateStr) return '';
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    return `${d}/${m}/${y}`;
+  }
+  const dt = new Date(dateStr);
+  if (Number.isNaN(dt.getTime())) return dateStr;
+  return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}/${dt.getFullYear()}`;
+}
+
+export function formatDateTimeDDMMYYYY(
+  value: string | number | Date,
+  options?: { includeTime?: boolean }
+): string {
+  const dt = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(dt.getTime())) return typeof value === 'string' ? value : '—';
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const yyyy = dt.getFullYear();
+  const datePart = `${dd}/${mm}/${yyyy}`;
+  if (options?.includeTime === false) return datePart;
+  const rawHours = dt.getHours();
+  const period = rawHours >= 12 ? 'PM' : 'AM';
+  const hh = String(rawHours % 12 || 12).padStart(2, '0');
+  const min = String(dt.getMinutes()).padStart(2, '0');
+  return `${datePart}, ${hh}:${min} ${period}`;
 }
 
 export function formatMonthLabel(monthStr: string, lang: Language): string {

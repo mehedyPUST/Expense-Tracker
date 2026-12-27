@@ -10,6 +10,7 @@ import {
   Smartphone,
   X,
 } from 'lucide-react';
+import { formatDateTimeDDMMYYYY } from '../lib/format';
 import type { Language } from '../types';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { getOfflineMeta, subscribeOfflineMeta } from '../lib/offlineCache';
@@ -271,12 +272,7 @@ export function PWAInstallButton({
           </p>
           <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 mt-0.5 truncate">
             {lastSyncedAt
-              ? new Date(lastSyncedAt).toLocaleString(bn ? 'bn-BD' : 'en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })
+              ? formatDateTimeDDMMYYYY(lastSyncedAt)
               : bn
                 ? 'চলমান সেশন'
                 : 'Active session'}

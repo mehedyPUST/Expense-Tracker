@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { AppSettings, SavingsGoal } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
+import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getCurrencySymbol } from '../lib/format';
 
 interface GoalsViewProps {
@@ -147,12 +148,12 @@ export function GoalsView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.goalDeadline}
               </label>
-              <input
-                type="date"
-                required
+              <DateInput
                 value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                required
+                ariaLabel={t.goalDeadline}
+                onChange={setDeadline}
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>

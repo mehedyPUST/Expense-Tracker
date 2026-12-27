@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { DisableNumberInputWheel } from '../components/DisableNumberInputWheel';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="bg-[#ebf3f0] text-slate-900 dark:bg-[#001118] dark:text-[#e8f1f2] classic:bg-[#eff0f5] classic:text-[#212121] antialiased">
+        <DisableNumberInputWheel />
         <ErrorBoundary>{children}</ErrorBoundary>
       </body>
     </html>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatDateTimeDDMMYYYY } from '../lib/format';
 import {
   CheckCircle2,
   Database,
@@ -44,21 +45,12 @@ type ConfirmAction =
   | { kind: 'delete'; user: DirectoryUser }
   | null;
 
-const ADMIN_DATE_CACHE = new Map<Language, Intl.DateTimeFormat>();
-
-function formatDateTime(iso: string, language: Language): string {
+function formatDateTime(iso: string, _language: Language): string {
+  void _language;
+  if (!iso) return '—';
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return '—';
-  let formatter = ADMIN_DATE_CACHE.get(language);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-    ADMIN_DATE_CACHE.set(language, formatter);
-  }
-  return formatter.format(dt);
+  return formatDateTimeDDMMYYYY(dt, { includeTime: false });
 }
 
 function sumUserRecords(user: DirectoryUser): number {

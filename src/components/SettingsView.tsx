@@ -32,6 +32,7 @@ interface SettingsViewProps {
   onSignOut?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
   onDataChanged: (message: string) => Promise<void>;
+  onToast?: (message: string) => void;
 }
 
 const CURRENCIES: Array<{ code: CurrencyCode; label: string }> = [
@@ -52,6 +53,7 @@ export function SettingsView({
   onSignOut,
   onUpdateSettings,
   onDataChanged,
+  onToast,
 }: SettingsViewProps) {
   const effectiveThemeMode: AppThemeMode = themeMode ?? settings.theme;
   const t = COPY[settings.language];
@@ -72,6 +74,10 @@ export function SettingsView({
   const [feedback, setFeedback] = useState('');
 
   const flash = (msg: string) => {
+    if (onToast) {
+      onToast(msg);
+      return;
+    }
     setFeedback(msg);
     window.setTimeout(() => setFeedback(''), 3000);
   };
@@ -178,7 +184,7 @@ export function SettingsView({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 w-full min-w-0">
       <p className="text-sm text-slate-500 dark:text-slate-400">{t.settingsSubtitle}</p>
 
       {feedback && (

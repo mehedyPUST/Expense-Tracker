@@ -6,6 +6,7 @@ import type {
   RecurringRule,
 } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getCurrencySymbol, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
 
@@ -174,12 +175,12 @@ export function RecurringView({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                 {t.nextDue}
               </label>
-              <input
-                type="date"
-                required
+              <DateInput
                 value={nextDueDate}
-                onChange={(e) => setNextDueDate(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+                required
+                ariaLabel={t.nextDue}
+                onChange={setNextDueDate}
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>

@@ -155,6 +155,7 @@ export default function App() {
     message: string;
     undo?: () => void;
   } | null>(null);
+  const toastIdRef = useRef(0);
   const [refreshToken, setRefreshToken] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
@@ -205,7 +206,8 @@ export default function App() {
     selectedMonth === 'all' ? getCurrentMonth() : selectedMonth;
 
   const showToast = useCallback((message: string, undo?: () => void) => {
-    setToastState({ id: Date.now(), message, undo });
+    toastIdRef.current += 1;
+    setToastState({ id: toastIdRef.current, message, undo });
   }, []);
 
   const dismissToast = useCallback(() => {
@@ -601,7 +603,9 @@ export default function App() {
           .then(() => refreshCore())
           .then(() => showToast(restoredLabel))
           .catch((err) => {
-            setError(err instanceof Error ? err.message : 'Unable to restore entry');
+            const msg = err instanceof Error ? err.message : 'Unable to restore entry';
+            setError(msg);
+            showToast(msg);
           });
       });
     } else {
@@ -769,6 +773,15 @@ export default function App() {
   const handleToggleShopping = async (id: string, checked: boolean) => {
     await api.updateShoppingItem(id, { checked });
     await refreshShopping();
+  };
+
+  const handleUpdateShopping = async (
+    id: string,
+    patch: Partial<Omit<ShoppingItem, 'id' | 'createdAt'>>
+  ) => {
+    await api.updateShoppingItem(id, patch);
+    await refreshShopping();
+    showToast(settings.language === 'bn' ? 'পণ্য আপডেট হয়েছে' : 'Item updated');
   };
 
   const handleDeleteShopping = async (id: string) => {
@@ -1160,7 +1173,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh lg:h-dvh lg:overflow-hidden bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-[#e8f1f2] classic:text-[#212121] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 transition-[grid-template-columns] duration-200 ${
+      className={`min-h-dvh lg:h-dvh lg:overflow-hidden bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-[#e8f1f2] classic:text-[#212121] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
         sidebarCollapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[252px_minmax(0,1fr)]'
       }`}
     >
@@ -1185,10 +1198,11 @@ export default function App() {
       />
 
       {/* Desktop Floating Brand Tile (col 1, row 1) */}
-      <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] px-3.5 h-[60px] surface-card relative group">
+      <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] px-4 h-[60px] surface-card overflow-hidden z-30">
         <Link
           href="/"
           className={`flex items-center min-w-0 ${sidebarCollapsed ? 'justify-center' : 'gap-2.5 w-full'}`}
+          title={sidebarCollapsed ? t.brand : undefined}
         >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-500 dark:to-teal-600 classic:from-[#f85606] classic:to-[#c43c00] text-white flex items-center justify-center shrink-0 shadow-xs">
             <Wallet className="w-4 h-4" />
@@ -1204,19 +1218,6 @@ export default function App() {
             </div>
           )}
         </Link>
-        <button
-          type="button"
-          onClick={toggleSidebarCollapse}
-          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white dark:bg-[#082b39] border border-slate-300 dark:border-[#163948] text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 flex items-center justify-center shadow-xs opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity z-20 cursor-pointer"
-        >
-          {sidebarCollapsed ? (
-            <ChevronRight className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronLeft className="w-3.5 h-3.5" />
-          )}
-        </button>
       </div>
 
       {/* Header Bar (col 2, row 1 on desktop, sticky on mobile) */}
@@ -1334,10 +1335,59 @@ export default function App() {
         </div>
       </header>
 
-      {/* Desktop Floating Rounded Sidebar (col 1, row 2) */}
-      <aside className="hidden lg:flex lg:flex-col rounded-3xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] overflow-hidden min-h-0 surface-card">
-        {renderSidebarNav(sidebarCollapsed, false)}
-      </aside>
+      {/* Desktop Floating Rounded Sidebar with Amanah-style Seam Collapse Handle (col 1, row 2) */}
+      <div className="hidden lg:block lg:col-start-1 lg:row-start-2 relative min-h-0 group/sidebar">
+        <aside
+          id="dashboard-desktop-sidebar"
+          className="flex flex-col h-full rounded-3xl bg-white/98 dark:bg-[#001e2b]/96 classic:bg-white border border-slate-300/80 dark:border-[#163948] classic:border-[#e5e7eb] overflow-hidden min-h-0 surface-card"
+        >
+          {renderSidebarNav(sidebarCollapsed, false)}
+        </aside>
+
+        {/* Sidebar Scrollbar-Edge Seam Guide & Collapse/Expand Handle */}
+        <div className="group/seam absolute -right-3.5 inset-y-4 w-7 z-30 flex items-center justify-center pointer-events-none">
+          <div
+            aria-hidden="true"
+            className="w-[1.5px] h-20 rounded-full bg-gradient-to-b from-transparent via-emerald-500/45 to-transparent dark:via-emerald-400/40 classic:via-[#f85606]/45 opacity-0 group-hover/seam:opacity-100 group-hover/sidebar:opacity-100 transition-opacity duration-200"
+          />
+          <button
+            type="button"
+            onClick={toggleSidebarCollapse}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="dashboard-desktop-sidebar"
+            aria-label={
+              sidebarCollapsed
+                ? settings.language === 'bn'
+                  ? 'সাইডবার প্রসারিত করুন'
+                  : 'Expand sidebar'
+                : settings.language === 'bn'
+                  ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)'
+                  : 'Collapse sidebar (icons only)'
+            }
+            className="peer pointer-events-auto opacity-85 group-hover/sidebar:opacity-100 focus-visible:opacity-100 absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border border-slate-200/95 dark:border-[#1c4657] classic:border-[#e5e7eb] bg-white dark:bg-[#02232d] classic:bg-white ring-1 ring-inset ring-white/80 dark:ring-white/5 text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-[#00ed64] classic:hover:text-[#f85606] hover:border-emerald-400/75 dark:hover:border-emerald-400/50 classic:hover:border-[#f85606]/60 hover:bg-emerald-50/95 dark:hover:bg-[#03323e] classic:hover:bg-[#fff5ef] hover:scale-105 active:scale-95 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center cursor-pointer shadow-[0_2px_8px_-2px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.65)]"
+          >
+            <ChevronLeft
+              strokeWidth={2.1}
+              className={`w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                sidebarCollapsed ? 'rotate-180' : 'rotate-0'
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+          <span
+            role="tooltip"
+            className="pointer-events-none invisible opacity-0 peer-hover:visible peer-hover:opacity-100 -translate-x-1.5 peer-hover:translate-x-0 absolute left-full ml-1.5 top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-[#041f2a]/95 classic:bg-[#212121]/95 text-white text-xs font-medium tracking-tight whitespace-nowrap shadow-lg shadow-slate-950/25 border border-slate-700/80 dark:border-[#1b4658] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          >
+            {sidebarCollapsed
+              ? settings.language === 'bn'
+                ? 'সাইডবার প্রসারিত করুন'
+                : 'Expand sidebar'
+              : settings.language === 'bn'
+                ? 'সাইডবার সংকুচিত করুন'
+                : 'Collapse sidebar'}
+          </span>
+        </div>
+      </div>
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
@@ -1353,9 +1403,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Content Pane (col 2, row 2) */}
-      <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-300/70 lg:dark:border-[#163948] classic:lg:border-[#e5e7eb] lg:bg-[#eaf0f6]/68 lg:dark:bg-[#001e2b]/62 classic:lg:bg-[#eff0f5]/68 scrollbar-subtle min-w-0 min-h-0">
-        <div className="px-3.5 sm:px-6 lg:px-7 pt-4 sm:pt-6 pb-24 lg:pb-8 max-w-[1380px] w-full mx-auto min-w-0">
+      {/* Main Content Pane (col 2, row 2) — uses all remaining space next to sidebar */}
+      <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-300/70 lg:dark:border-[#163948] classic:lg:border-[#e5e7eb] lg:bg-[#eaf0f6]/68 lg:dark:bg-[#001e2b]/62 classic:lg:bg-[#eff0f5]/68 scrollbar-subtle min-w-0 min-h-0 w-full">
+        <div className="px-3.5 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-24 lg:pb-8 w-full min-w-0">
 
           {error && (
             <div className="mb-5 rounded-lg px-4 py-3 text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
@@ -1472,6 +1522,7 @@ export default function App() {
               onCreateDebt={handleCreateDebt}
               onPayDebt={handlePayDebt}
               onDeleteDebt={handleDeleteDebt}
+              onToast={showToast}
             />
           )}
 
@@ -1481,6 +1532,7 @@ export default function App() {
               items={shoppingItems}
               privacyMode={privacyMode}
               onAdd={handleAddShopping}
+              onUpdate={handleUpdateShopping}
               onToggle={handleToggleShopping}
               onDelete={handleDeleteShopping}
               onCheckout={handleCheckoutShopping}
@@ -1501,6 +1553,7 @@ export default function App() {
                 await loadAll();
                 showToast(msg);
               }}
+              onToast={showToast}
             />
           )}
 

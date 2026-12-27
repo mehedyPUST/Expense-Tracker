@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
+import { useViewportInset } from '../hooks/useViewportInset';
 
 interface UndoToastProps {
   message: string;
@@ -16,7 +20,16 @@ export function UndoToast({
   onUndo,
   onDismiss,
 }: UndoToastProps) {
+  const [mounted, setMounted] = useState(false);
   const [pct, setPct] = useState(100);
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
+  useViewportInset(true);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setPct(100);
@@ -27,17 +40,20 @@ export function UndoToast({
       setPct(next);
       if (elapsed >= durationMs) {
         window.clearInterval(timer);
-        onDismiss();
+        onDismissRef.current();
       }
     }, 50);
     return () => window.clearInterval(timer);
-  }, [message, durationMs, onDismiss]);
+  }, [message, durationMs]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:min-w-[300px] sm:max-w-sm z-50 rounded-xl bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-950 surface-elevated border border-slate-800 dark:border-slate-200 overflow-hidden no-print animate-panel-in"
+      aria-atomic="true"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:left-auto sm:right-[max(1.5rem,env(safe-area-inset-right,0px))] sm:min-w-[300px] sm:max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto z-[90] rounded-xl bg-slate-900 dark:bg-[#e8f1f2] classic:bg-[#212121] text-white dark:text-[#001118] classic:text-white surface-elevated border border-slate-800 dark:border-[#afc2ce] classic:border-[#333740] no-print animate-panel-in"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <span className="text-sm font-medium leading-snug break-words min-w-0">{message}</span>
@@ -46,7 +62,7 @@ export function UndoToast({
             <button
               type="button"
               onClick={onUndo}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-500/20 text-teal-300 dark:bg-teal-600/15 dark:text-teal-700 hover:bg-teal-500/30 dark:hover:bg-teal-600/25 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 dark:bg-[#00684a]/15 dark:text-[#00684a] classic:bg-[#f85606]/25 classic:text-[#ff9f6d] hover:bg-emerald-500/30 dark:hover:bg-[#00684a]/25 classic:hover:bg-[#f85606]/35 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               {undoLabel}
@@ -56,18 +72,20 @@ export function UndoToast({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss"
-            className="p-1 rounded-md text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-900 cursor-pointer"
+            className="p-1 rounded-md text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-[#001118] classic:text-slate-300 classic:hover:text-white cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
-      <div className="h-0.5 w-full bg-white/10 dark:bg-black/10">
+      <div className="h-0.5 w-full bg-white/10 dark:bg-black/10 overflow-hidden rounded-b-xl">
         <div
-          className="h-full bg-teal-400 dark:bg-teal-600 transition-[width] duration-75 ease-linear"
+          className="h-full bg-emerald-400 dark:bg-[#00684a] classic:bg-[#f85606] transition-[width] duration-75 ease-linear"
           style={{ width: `${pct}%` }}
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
+

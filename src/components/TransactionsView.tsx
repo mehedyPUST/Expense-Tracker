@@ -15,6 +15,7 @@ import type { AppSettings, Transaction, TransactionType } from '../types';
 import { api } from '../lib/api';
 import { downloadTransactionsCsv } from '../lib/analytics';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
+import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
 
@@ -444,26 +445,26 @@ export function TransactionsView({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <input
-                type="date"
+              <DateInput
                 value={from}
-                aria-label={t.fromDate}
-                onChange={(e) => {
-                  setFrom(e.target.value);
+                ariaLabel={t.fromDate}
+                allowClear
+                onChange={(next) => {
+                  setFrom(next);
                   setPreset('custom');
                 }}
-                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200"
               />
               <span className="hidden sm:inline text-center">–</span>
-              <input
-                type="date"
+              <DateInput
                 value={to}
-                aria-label={t.toDate}
-                onChange={(e) => {
-                  setTo(e.target.value);
+                ariaLabel={t.toDate}
+                allowClear
+                onChange={(next) => {
+                  setTo(next);
                   setPreset('custom');
                 }}
-                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-w-0 min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-xl bg-white/85 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200"
               />
             </div>
 

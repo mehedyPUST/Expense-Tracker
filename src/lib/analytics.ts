@@ -8,7 +8,7 @@ import type {
   TransactionType,
   WalletBalance,
 } from '../types';
-import { getCurrentMonth } from './format';
+import { formatShortDate, getCurrentMonth } from './format';
 
 export interface TransactionFilterParams {
   search?: string;
@@ -420,7 +420,7 @@ export function buildCsvFromTransactions(transactions: Transaction[]): string {
   const header = ['Date', 'Title', 'Type', 'Category', 'Account', 'ToAccount', 'Amount', 'Note'];
   const rows = transactions.map((tx) =>
     [
-      tx.date,
+      formatShortDate(tx.date),
       tx.title,
       tx.type,
       tx.category,
