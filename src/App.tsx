@@ -391,12 +391,14 @@ export default function App() {
     }
   }, [selectedMonth, analyticsRange, effectiveBudgetMonth, googleUser]);
 
-  const handleManualRefresh = useCallback(async () => {
+  const handleManualRefresh = useCallback(async (silent = false) => {
     if (isRefreshing) return;
     setIsRefreshing(true);
     try {
       await loadAll();
-      showToast(settings.language === 'bn' ? 'ডেটা রিফ্রেশ হয়েছে।' : 'Data refreshed.');
+      if (!silent) {
+        showToast(settings.language === 'bn' ? 'ডেটা রিফ্রেশ হয়েছে।' : 'Data refreshed.');
+      }
     } finally {
       setIsRefreshing(false);
     }
@@ -1625,7 +1627,7 @@ export default function App() {
       <PullToRefresh
         language={settings.language}
         disabled={modalOpen || walletManagerOpen || onboardingOpen || Boolean(overviewRecordingRule) || commandOpen || mobileNavOpen}
-        onRefresh={handleManualRefresh}
+        onRefresh={() => handleManualRefresh(true)}
       />
 
       {/* Desktop Floating Brand Tile (col 1, row 1) */}
