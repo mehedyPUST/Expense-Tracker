@@ -413,9 +413,9 @@ export function buildAnalytics(
 
 export function buildCsvFromTransactions(transactions: Transaction[]): string {
   const esc = (val: string | number) => {
-    const s = String(val ?? '');
-    if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-    return s;
+    const raw = String(val ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${neutralized.replace(/"/g, '""')}"`;
   };
   const header = ['Date', 'Title', 'Type', 'Category', 'Account', 'ToAccount', 'Amount', 'Note'];
   const rows = transactions.map((tx) =>
@@ -426,11 +426,25 @@ export function buildCsvFromTransactions(transactions: Transaction[]): string {
       tx.category,
       tx.account,
       tx.toAccount ?? '',
-      tx.amount,
+      tx.amount.toFixed(2),
       tx.note,
     ]
       .map(esc)
       .join(',')
   );
-  return [header.join(','), ...rows].join('\n');
+  return `\uFEFF${[header.map(esc).join(','), ...rows].join('\n')}`;
 }
+
+export function downloadTransactionsCsv(transactions: Transaction[], filename: string): void {
+  const csv = buildCsvFromTransactions(transactions);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+

@@ -11,7 +11,7 @@ const configuredDatabaseId = (
 ).firestoreDatabaseId;
 export const db = getFirestore(
   app,
-  configuredDatabaseId || 'ai-studio-expensetracker-63bfc416-7f28-4faf-913d-d44fea5091d6'
+  configuredDatabaseId || 'ai-studio-expensetracker-5de27214-cbb0-4300-bf1d-e6ac5b8023e7'
 );
 
 export enum OperationType {

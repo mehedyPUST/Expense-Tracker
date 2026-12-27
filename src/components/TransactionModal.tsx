@@ -9,6 +9,7 @@ interface TransactionModalProps {
   editing: Transaction | null;
   initialType?: TransactionType;
   settings: AppSettings;
+  recentTransactions?: Transaction[];
   onClose: () => void;
   onSaved: () => Promise<void>;
   onCreate: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
@@ -17,6 +18,14 @@ interface TransactionModalProps {
     data: Partial<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>>
   ) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+}
+
+function getRelativeDate(offsetDays: number): string {
+  const dt = new Date();
+  dt.setDate(dt.getDate() + offsetDays);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+    dt.getDate()
+  ).padStart(2, '0')}`;
 }
 
 const QUICK_AMOUNTS = [100, 500, 1000, 5000];
@@ -86,6 +95,7 @@ export function TransactionModal({
   editing,
   initialType = 'expense',
   settings,
+  recentTransactions = [],
   onClose,
   onSaved,
   onCreate,
@@ -157,6 +167,31 @@ export function TransactionModal({
   const parsedAmount = useMemo(() => evaluateMathExpression(amountExpr), [amountExpr]);
   const hasOperator = /[+\-*/]/.test(amountExpr);
 
+  const smartTitleSuggestions = useMemo(() => {
+    if (editing || type === 'transfer' || recentTransactions.length === 0) return [];
+    const needle = title.trim().toLowerCase();
+    const seen = new Set<string>();
+    const results: Array<{ title: string; category: string; account: string; amount: number }> = [];
+    for (const tx of recentTransactions) {
+      if (tx.type !== type) continue;
+      const key = tx.title.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      if (needle && !key.includes(needle)) continue;
+      if (needle && key === needle) continue;
+      seen.add(key);
+      results.push({
+        title: tx.title,
+        category: tx.category,
+        account: tx.account,
+        amount: tx.amount,
+      });
+      if (results.length >= 4) break;
+    }
+    return results;
+  }, [editing, type, title, recentTransactions]);
+
+  const [savedAnotherNotice, setSavedAnotherNotice] = useState(false);
+
   if (!open) return null;
 
   const categoryList =
@@ -194,9 +229,9 @@ export function TransactionModal({
     setAmountExpr(String(tpl.amount));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistEntry = async (addAnother: boolean) => {
     setError('');
+    setSavedAnotherNotice(false);
     if (!title.trim()) {
       setError(settings.language === 'bn' ? 'শিরোনাম লিখুন।' : 'Please enter a title.');
       return;
@@ -236,12 +271,26 @@ export function TransactionModal({
         await onCreate(payload);
       }
       await onSaved();
-      onClose();
+      if (addAnother && !editing) {
+        setAmountExpr('');
+        setTitle('');
+        setNote('');
+        setSavedAnotherNotice(true);
+        const amountEl = document.getElementById('tx-amount');
+        if (amountEl) amountEl.focus();
+      } else {
+        onClose();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save entry');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistEntry(false);
   };
 
   const handleDelete = async () => {
@@ -442,6 +491,28 @@ export function TransactionModal({
               placeholder={t.fieldTitlePlaceholder}
               className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-teal-500 focus:outline-none transition-colors"
             />
+            {smartTitleSuggestions.length > 0 && (
+              <div className="flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5 no-scrollbar">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                  {settings.language === 'bn' ? 'সাম্প্রতিক:' : 'Recent:'}
+                </span>
+                {smartTitleSuggestions.map((s) => (
+                  <button
+                    key={`${s.title}-${s.category}`}
+                    type="button"
+                    onClick={() => {
+                      setTitle(s.title);
+                      if (categoryList.includes(s.category)) setCategory(s.category);
+                      if (settings.accounts.includes(s.account)) setAccount(s.account);
+                      if (!amountExpr.trim()) setAmountExpr(String(s.amount));
+                    }}
+                    className="px-2 py-1 text-[11px] rounded-md border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:border-teal-300 dark:hover:border-teal-700 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Account / Category or From / To Transfer */}
@@ -535,12 +606,40 @@ export function TransactionModal({
 
           {/* Date */}
           <div>
-            <label
-              htmlFor="tx-date"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-            >
-              {t.fieldDate}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label
+                htmlFor="tx-date"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                {t.fieldDate}
+              </label>
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { offset: 0, label: settings.language === 'bn' ? 'আজ' : 'Today' },
+                    { offset: -1, label: settings.language === 'bn' ? 'গতকাল' : 'Yesterday' },
+                    { offset: -2, label: settings.language === 'bn' ? '২ দিন আগে' : '2d ago' },
+                  ] as const
+                ).map((dOpt) => {
+                  const target = getRelativeDate(dOpt.offset);
+                  const active = date === target;
+                  return (
+                    <button
+                      key={dOpt.offset}
+                      type="button"
+                      onClick={() => setDate(target)}
+                      className={`px-2 py-0.5 text-[11px] rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800'
+                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
+                      }`}
+                    >
+                      {dOpt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <input
               id="tx-date"
               type="date"
@@ -569,6 +668,14 @@ export function TransactionModal({
             />
           </div>
 
+          {savedAnotherNotice && (
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-lg px-3.5 py-2">
+              {settings.language === 'bn'
+                ? 'সংরক্ষিত হয়েছে — পরবর্তী এন্ট্রি লিখুন।'
+                : 'Saved — ready for your next entry.'}
+            </p>
+          )}
+
           {error && (
             <p className="text-sm text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-3.5 py-2">
               {error}
@@ -576,7 +683,7 @@ export function TransactionModal({
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
             {editing ? (
               <div className="flex items-center gap-1">
                 <button
@@ -600,9 +707,14 @@ export function TransactionModal({
                 </button>
               </div>
             ) : (
-              <span className="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">
-                {t.quickAddHint}
-              </span>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void persistEntry(true)}
+                className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm font-medium text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/50 border border-teal-200/80 dark:border-teal-800/80 hover:bg-teal-100 dark:hover:bg-teal-900/50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                {settings.language === 'bn' ? 'সংরক্ষণ ও আরও' : 'Save & Add Another'}
+              </button>
             )}
             <div className="flex items-center gap-2 ml-auto">
               <button

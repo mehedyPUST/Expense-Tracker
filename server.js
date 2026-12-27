@@ -1,8 +1,8 @@
 // server.ts
 import "dotenv/config";
-import crypto2 from "node:crypto";
-import path2 from "node:path";
-import fs2 from "node:fs";
+import crypto3 from "node:crypto";
+import path3 from "node:path";
+import fs3 from "node:fs";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { z } from "zod";
@@ -109,6 +109,25 @@ var shoppingItemSchema = new Schema(
   },
   { versionKey: false }
 );
+var userCloudBackupSchema = new Schema(
+  {
+    ownerUid: { type: String, required: true, unique: true, index: true },
+    ownerEmail: { type: String, default: "", trim: true, maxlength: 200 },
+    ownerName: { type: String, default: "", trim: true, maxlength: 140 },
+    updatedAt: { type: String, required: true },
+    sizeBytes: { type: Number, required: true, min: 0 },
+    counts: {
+      transactions: { type: Number, required: true, default: 0 },
+      budgets: { type: Number, required: true, default: 0 },
+      goals: { type: Number, required: true, default: 0 },
+      recurring: { type: Number, required: true, default: 0 },
+      debts: { type: Number, required: true, default: 0 },
+      shoppingList: { type: Number, required: true, default: 0 }
+    },
+    snapshot: { type: Schema.Types.Mixed, required: true }
+  },
+  { versionKey: false }
+);
 function getOrCreateModel(name, schema) {
   return mongoose.models[name] ?? mongoose.model(name, schema);
 }
@@ -119,6 +138,10 @@ var RecurringModel = getOrCreateModel("RecurringRule", recurringSchema);
 var DebtModel = getOrCreateModel("DebtEntry", debtSchema);
 var ShoppingItemModel = getOrCreateModel("ShoppingItem", shoppingItemSchema);
 var SettingsModel = getOrCreateModel("AppSettings", settingsSchema);
+var UserCloudBackupModel = getOrCreateModel(
+  "UserCloudBackup",
+  userCloudBackupSchema
+);
 
 // server/seed.ts
 import crypto from "node:crypto";
@@ -414,8 +437,12 @@ function createSeedSnapshot(now = /* @__PURE__ */ new Date()) {
 // server/db.ts
 var BASE_DATA_DIR = path.resolve(process.cwd(), "data");
 var STORE_FILE = path.resolve(BASE_DATA_DIR, "ledger-store.json");
+var CLOUD_BACKUPS_FILE = path.resolve(BASE_DATA_DIR, "cloud-backups.json");
 if (!STORE_FILE.startsWith(BASE_DATA_DIR + path.sep)) {
   throw new Error("Resolved storage path escaped data directory");
+}
+if (!CLOUD_BACKUPS_FILE.startsWith(BASE_DATA_DIR + path.sep)) {
+  throw new Error("Resolved cloud backup path escaped data directory");
 }
 var DatabaseRepository = class {
   constructor() {
@@ -437,6 +464,7 @@ var DatabaseRepository = class {
     this.mongoConfigured = Boolean(mongoUri);
     if (mongoUri) {
       try {
+        mongoose2.set("bufferCommands", false);
         await mongoose2.connect(mongoUri, {
           serverSelectionTimeoutMS: 5e3
         });
@@ -928,8 +956,226 @@ var DatabaseRepository = class {
     await this.persistLocalStore(store);
     return { ...store.settings };
   }
+  // ---- Per-user Cloud Backups (keyed strictly by verified Firebase UID) ----
+  async loadLocalCloudBackups() {
+    await fs.mkdir(BASE_DATA_DIR, { recursive: true });
+    try {
+      const raw = await fs.readFile(CLOUD_BACKUPS_FILE, "utf8");
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+      }
+      return {};
+    } catch {
+      return {};
+    }
+  }
+  async persistLocalCloudBackups(records) {
+    this.writeQueue = this.writeQueue.then(async () => {
+      await fs.mkdir(BASE_DATA_DIR, { recursive: true });
+      const tmpPath = path.resolve(BASE_DATA_DIR, `cloud-backups.${process.pid}.tmp`);
+      if (!tmpPath.startsWith(BASE_DATA_DIR + path.sep)) {
+        throw new Error("Temporary cloud backup path escaped data directory");
+      }
+      await fs.writeFile(tmpPath, JSON.stringify(records, null, 2), "utf8");
+      await fs.rename(tmpPath, CLOUD_BACKUPS_FILE);
+    });
+    await this.writeQueue;
+  }
+  computeBackupCounts(snapshot) {
+    return {
+      transactions: snapshot.transactions.length,
+      budgets: snapshot.budgets.length,
+      goals: snapshot.goals.length,
+      recurring: snapshot.recurring.length,
+      debts: (snapshot.debts ?? []).length,
+      shoppingList: (snapshot.shoppingList ?? []).length
+    };
+  }
+  async getCloudBackupMeta(ownerUid) {
+    if (this.backend === "mongodb") {
+      const doc = await UserCloudBackupModel.findOne(
+        { ownerUid },
+        { _id: 0, snapshot: 0 }
+      ).lean();
+      return doc ?? null;
+    }
+    const records = await this.loadLocalCloudBackups();
+    const record = Object.prototype.hasOwnProperty.call(records, ownerUid) ? records[ownerUid] : void 0;
+    if (!record) return null;
+    const { snapshot: _omit, ...meta } = record;
+    return meta;
+  }
+  async saveCloudBackup(ownerUid, ownerEmail, ownerName, snapshot) {
+    const cleanSnapshot = structuredClone(snapshot);
+    const updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    const sizeBytes = Buffer.byteLength(JSON.stringify(cleanSnapshot), "utf8");
+    const counts = this.computeBackupCounts(cleanSnapshot);
+    const meta = {
+      ownerUid,
+      ownerEmail: ownerEmail.slice(0, 200),
+      ownerName: ownerName.slice(0, 140),
+      updatedAt,
+      sizeBytes,
+      counts
+    };
+    if (this.backend === "mongodb") {
+      await UserCloudBackupModel.findOneAndUpdate(
+        { ownerUid },
+        { $set: { ...meta, snapshot: cleanSnapshot } },
+        { upsert: true, new: true }
+      );
+      return meta;
+    }
+    const records = await this.loadLocalCloudBackups();
+    records[ownerUid] = { ...meta, snapshot: cleanSnapshot };
+    await this.persistLocalCloudBackups(records);
+    return meta;
+  }
+  async getCloudBackupSnapshot(ownerUid) {
+    if (this.backend === "mongodb") {
+      const doc = await UserCloudBackupModel.findOne({ ownerUid }, { _id: 0 }).lean();
+      if (!doc) return null;
+      const { snapshot: snapshot2, ...meta2 } = doc;
+      return { meta: meta2, snapshot: snapshot2 };
+    }
+    const records = await this.loadLocalCloudBackups();
+    const record = Object.prototype.hasOwnProperty.call(records, ownerUid) ? records[ownerUid] : void 0;
+    if (!record) return null;
+    const { snapshot, ...meta } = record;
+    return { meta, snapshot: structuredClone(snapshot) };
+  }
+  async deleteCloudBackup(ownerUid) {
+    if (this.backend === "mongodb") {
+      const res = await UserCloudBackupModel.deleteOne({ ownerUid });
+      return res.deletedCount > 0;
+    }
+    const records = await this.loadLocalCloudBackups();
+    if (!Object.prototype.hasOwnProperty.call(records, ownerUid)) return false;
+    delete records[ownerUid];
+    await this.persistLocalCloudBackups(records);
+    return true;
+  }
 };
 var db = new DatabaseRepository();
+
+// server/auth.ts
+import crypto2 from "node:crypto";
+import fs2 from "node:fs";
+import path2 from "node:path";
+var GOOGLE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+var SAFE_UID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
+var certCache = null;
+var cachedProjectId = null;
+function getFirebaseProjectId() {
+  if (cachedProjectId) return cachedProjectId;
+  const fromEnv = process.env.FIREBASE_PROJECT_ID?.trim();
+  if (fromEnv) {
+    cachedProjectId = fromEnv;
+    return fromEnv;
+  }
+  try {
+    const configPath = path2.resolve(process.cwd(), "firebase-applet-config.json");
+    const raw = fs2.readFileSync(configPath, "utf8");
+    const parsed = JSON.parse(raw);
+    if (parsed.projectId && typeof parsed.projectId === "string") {
+      cachedProjectId = parsed.projectId.trim();
+      return cachedProjectId;
+    }
+  } catch {
+  }
+  throw new Error("Firebase project ID is not configured on the server");
+}
+function parseMaxAgeSeconds(cacheControl) {
+  if (!cacheControl) return 3600;
+  const match = cacheControl.match(/max-age=(\d+)/i);
+  if (!match) return 3600;
+  const val = Number(match[1]);
+  if (!Number.isFinite(val)) return 3600;
+  return Math.max(60, Math.min(86400, val));
+}
+async function fetchGoogleCerts(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && certCache && now < certCache.expiresAt) {
+    return certCache.certs;
+  }
+  const res = await fetch(GOOGLE_CERTS_URL);
+  if (!res.ok) {
+    throw new Error("Unable to fetch Google signing certificates");
+  }
+  const certs = await res.json();
+  const maxAgeSec = parseMaxAgeSeconds(res.headers.get("cache-control"));
+  certCache = {
+    certs,
+    expiresAt: now + maxAgeSec * 1e3
+  };
+  return certs;
+}
+function decodeBase64UrlJson(segment) {
+  const decoded = Buffer.from(segment, "base64url").toString("utf8");
+  const parsed = JSON.parse(decoded);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Invalid token segment");
+  }
+  return parsed;
+}
+async function verifyFirebaseIdToken(token) {
+  if (!token || typeof token !== "string" || token.length > 8192) {
+    throw new Error("Missing or malformed authentication token");
+  }
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Invalid token format");
+  }
+  const [headerB64, payloadB64, signatureB64] = parts;
+  const header = decodeBase64UrlJson(headerB64);
+  const payload = decodeBase64UrlJson(payloadB64);
+  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    throw new Error("Unsupported token signing algorithm");
+  }
+  let certs = await fetchGoogleCerts(false);
+  let cert = certs[header.kid];
+  if (!cert) {
+    certs = await fetchGoogleCerts(true);
+    cert = certs[header.kid];
+  }
+  if (!cert) {
+    throw new Error("Token signing key not recognized");
+  }
+  const verifier = crypto2.createVerify("RSA-SHA256");
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signatureOk = verifier.verify(cert, signatureB64, "base64url");
+  if (!signatureOk) {
+    throw new Error("Token signature verification failed");
+  }
+  const projectId = getFirebaseProjectId();
+  const nowSec = Math.floor(Date.now() / 1e3);
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  if (payload.iss !== expectedIssuer) {
+    throw new Error("Token issuer mismatch");
+  }
+  if (payload.aud !== projectId) {
+    throw new Error("Token audience mismatch");
+  }
+  if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+    throw new Error("Authentication token expired");
+  }
+  if (typeof payload.iat !== "number" || payload.iat > nowSec + 60) {
+    throw new Error("Token issued-at timestamp is invalid");
+  }
+  if (typeof payload.auth_time !== "number" || payload.auth_time > nowSec + 60) {
+    throw new Error("Token auth time is invalid");
+  }
+  if (typeof payload.sub !== "string" || !SAFE_UID_RE.test(payload.sub)) {
+    throw new Error("Invalid user subject identifier");
+  }
+  return {
+    uid: payload.sub,
+    email: typeof payload.email === "string" ? payload.email.slice(0, 200) : "",
+    name: typeof payload.name === "string" ? payload.name.slice(0, 120) : ""
+  };
+}
 
 // server.ts
 var PORT = Number(process.env.PORT) || 3e3;
@@ -1083,7 +1329,7 @@ var importSnapshotSchema = z.object({
   settings: settingsUpdateSchema.optional()
 });
 function makeId2(prefix) {
-  return `${prefix}_${crypto2.randomBytes(6).toString("hex")}`;
+  return `${prefix}_${crypto3.randomBytes(6).toString("hex")}`;
 }
 function getCurrentMonth() {
   const now = /* @__PURE__ */ new Date();
@@ -1117,6 +1363,100 @@ function sanitizeCsvCell(value) {
 }
 function isValidId(id) {
   return ID_RE.test(id);
+}
+async function requireFirebaseAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Authentication required" });
+    return;
+  }
+  const token = authHeader.slice("Bearer ".length).trim();
+  if (!token) {
+    res.status(401).json({ error: "Authentication required" });
+    return;
+  }
+  try {
+    req.authUser = await verifyFirebaseIdToken(token);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired sign-in session" });
+  }
+}
+async function applyValidatedSnapshot(data) {
+  const currentSettings = await db.getSettings();
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  await db.replaceAll({
+    transactions: data.transactions.map((t) => ({
+      id: t.id ?? makeId2("tx"),
+      title: t.title,
+      amount: Math.round(t.amount * 100) / 100,
+      type: t.type,
+      category: t.type === "transfer" ? "Transfer" : t.category,
+      account: t.account,
+      ...t.toAccount ? { toAccount: t.toAccount } : {},
+      date: t.date,
+      note: t.note ?? "",
+      createdAt: t.createdAt ?? nowIso,
+      updatedAt: t.updatedAt ?? nowIso
+    })),
+    budgets: (data.budgets ?? []).map((b) => ({
+      id: b.id ?? makeId2("bdg"),
+      category: b.category,
+      limit: Math.round(b.limit * 100) / 100,
+      month: b.month
+    })),
+    goals: (data.goals ?? []).map((g) => ({
+      id: g.id ?? makeId2("gol"),
+      title: g.title,
+      targetAmount: Math.round(g.targetAmount * 100) / 100,
+      savedAmount: Math.round((g.savedAmount ?? 0) * 100) / 100,
+      deadline: g.deadline,
+      category: g.category ?? "Savings",
+      note: g.note ?? "",
+      createdAt: g.createdAt ?? nowIso
+    })),
+    recurring: (data.recurring ?? []).map((r) => ({
+      id: r.id ?? makeId2("rec"),
+      title: r.title,
+      amount: Math.round(r.amount * 100) / 100,
+      type: r.type,
+      category: r.category,
+      account: r.account,
+      frequency: r.frequency,
+      nextDueDate: r.nextDueDate,
+      active: r.active ?? true,
+      lastRecordedAt: r.lastRecordedAt
+    })),
+    debts: (data.debts ?? []).map((d) => {
+      const paid = Math.min(d.amount, d.paidAmount ?? 0);
+      return {
+        id: d.id ?? makeId2("dbt"),
+        person: d.person,
+        direction: d.direction,
+        amount: Math.round(d.amount * 100) / 100,
+        paidAmount: Math.round(paid * 100) / 100,
+        date: d.date,
+        dueDate: d.dueDate || void 0,
+        note: d.note ?? "",
+        settled: d.settled ?? paid >= d.amount,
+        createdAt: d.createdAt ?? nowIso,
+        updatedAt: d.updatedAt ?? nowIso
+      };
+    }),
+    shoppingList: (data.shoppingList ?? []).map((s) => ({
+      id: s.id ?? makeId2("shp"),
+      name: s.name,
+      quantity: s.quantity ?? "",
+      estimatedPrice: Math.round((s.estimatedPrice ?? 0) * 100) / 100,
+      checked: s.checked ?? false,
+      createdAt: s.createdAt ?? nowIso
+    })),
+    settings: {
+      ...currentSettings,
+      ...data.settings ?? {}
+    }
+  });
+  return data.transactions.length;
 }
 function buildAnalytics(transactions, periodMonth, rangeMonths, knownAccounts) {
   const isAll = periodMonth === "all";
@@ -1818,9 +2158,118 @@ ${rows.join("\n")}`;
       res.status(400).json({ error: "Invalid backup file format", details: parsed.error.flatten() });
       return;
     }
-    const currentSettings = await db.getSettings();
+    const importedTransactions = await applyValidatedSnapshot(parsed.data);
+    res.json({ ok: true, importedTransactions });
+  });
+  app.get("/api/cloud-backup", requireFirebaseAuth, async (req, res) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    const meta = await db.getCloudBackupMeta(authUser.uid);
+    res.json({ exists: Boolean(meta), meta });
+  });
+  app.post("/api/cloud-backup", requireFirebaseAuth, async (req, res) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    const snapshot = await db.getSnapshot();
+    const meta = await db.saveCloudBackup(
+      authUser.uid,
+      authUser.email,
+      authUser.name,
+      snapshot
+    );
+    res.status(201).json({ meta });
+  });
+  app.post(
+    "/api/cloud-backup/restore",
+    requireFirebaseAuth,
+    async (req, res) => {
+      const authUser = req.authUser;
+      if (!authUser) {
+        res.status(401).json({ error: "Authentication required" });
+        return;
+      }
+      const backup = await db.getCloudBackupSnapshot(authUser.uid);
+      if (!backup) {
+        res.status(404).json({ error: "No cloud backup found for this account" });
+        return;
+      }
+      const parsed = importSnapshotSchema.safeParse(backup.snapshot);
+      if (!parsed.success) {
+        res.status(400).json({ error: "Stored cloud backup is invalid" });
+        return;
+      }
+      const importedTransactions = await applyValidatedSnapshot(parsed.data);
+      res.json({ ok: true, importedTransactions });
+    }
+  );
+  app.delete("/api/cloud-backup", requireFirebaseAuth, async (req, res) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    await db.deleteCloudBackup(authUser.uid);
+    res.json({ ok: true });
+  });
+  app.post("/api/data/clear", async (_req, res) => {
+    await db.clearRecords();
+    res.json({ ok: true });
+  });
+  app.post("/api/data/seed", async (_req, res) => {
+    await db.seedDemo();
+    res.json({ ok: true });
+  });
+  app.get("/api/mirror/status", requireFirebaseAuth, async (req, res) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    const mongoConfigured = db.isMongoConfigured() && db.getBackend() === "mongodb";
+    if (!mongoConfigured) {
+      res.json({
+        mongoConfigured: false,
+        backend: db.getBackend(),
+        synced: false,
+        updatedAt: null,
+        sizeBytes: 0,
+        counts: null
+      });
+      return;
+    }
+    const meta = await db.getCloudBackupMeta(authUser.uid);
+    res.json({
+      mongoConfigured: true,
+      backend: db.getBackend(),
+      synced: Boolean(meta),
+      updatedAt: meta?.updatedAt ?? null,
+      sizeBytes: meta?.sizeBytes ?? 0,
+      counts: meta?.counts ?? null
+    });
+  });
+  app.post("/api/mirror/sync", requireFirebaseAuth, async (req, res) => {
+    const authUser = req.authUser;
+    if (!authUser) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    if (db.getBackend() !== "mongodb") {
+      res.json({ configured: false, synced: false });
+      return;
+    }
+    const parsed = importSnapshotSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid snapshot payload" });
+      return;
+    }
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    await db.replaceAll({
+    const safeSnapshot = {
       transactions: parsed.data.transactions.map((t) => ({
         id: t.id ?? makeId2("tx"),
         title: t.title,
@@ -1860,7 +2309,7 @@ ${rows.join("\n")}`;
         frequency: r.frequency,
         nextDueDate: r.nextDueDate,
         active: r.active ?? true,
-        lastRecordedAt: r.lastRecordedAt
+        ...r.lastRecordedAt ? { lastRecordedAt: r.lastRecordedAt } : {}
       })),
       debts: (parsed.data.debts ?? []).map((d) => {
         const paid = Math.min(d.amount, d.paidAmount ?? 0);
@@ -1871,7 +2320,7 @@ ${rows.join("\n")}`;
           amount: Math.round(d.amount * 100) / 100,
           paidAmount: Math.round(paid * 100) / 100,
           date: d.date,
-          dueDate: d.dueDate || void 0,
+          ...d.dueDate ? { dueDate: d.dueDate } : {},
           note: d.note ?? "",
           settled: d.settled ?? paid >= d.amount,
           createdAt: d.createdAt ?? nowIso,
@@ -1887,24 +2336,32 @@ ${rows.join("\n")}`;
         createdAt: s.createdAt ?? nowIso
       })),
       settings: {
-        ...currentSettings,
+        ...DEFAULT_SETTINGS,
         ...parsed.data.settings ?? {}
       }
-    });
-    res.json({ ok: true, importedTransactions: parsed.data.transactions.length });
-  });
-  app.post("/api/data/clear", async (_req, res) => {
-    await db.clearRecords();
-    res.json({ ok: true });
-  });
-  app.post("/api/data/seed", async (_req, res) => {
-    await db.seedDemo();
-    res.json({ ok: true });
+    };
+    const meta = await db.saveCloudBackup(
+      authUser.uid,
+      authUser.email ?? "",
+      authUser.name ?? "",
+      safeSnapshot
+    );
+    res.json({ configured: true, synced: true, updatedAt: meta.updatedAt });
   });
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "API endpoint not found" });
   });
-  app.use((err, _req, res, _next) => {
+  app.use((err, req, res, _next) => {
+    const errorObj = err instanceof Error ? err : null;
+    if (errorObj && (errorObj.name === "MongooseError" || errorObj.name === "MongoNetworkError" || errorObj.message.includes("buffering timed out"))) {
+      console.warn("Database offline \u2014 returning fallback response");
+      if (req.method === "GET") {
+        res.json(req.path.endsWith("s") || req.path.endsWith("s/") ? [] : {});
+        return;
+      }
+      res.status(503).json({ error: "Service temporarily unavailable (database offline)" });
+      return;
+    }
     console.error("Server error:", err);
     res.status(500).json({ error: "An unexpected server error occurred" });
   });
@@ -1915,11 +2372,11 @@ ${rows.join("\n")}`;
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path2.resolve(process.cwd(), "dist");
-    if (fs2.existsSync(distDir)) {
+    const distDir = path3.resolve(process.cwd(), "dist");
+    if (fs3.existsSync(distDir)) {
       app.use(express.static(distDir));
       app.get("*", (_req, res) => {
-        res.sendFile(path2.resolve(distDir, "index.html"));
+        res.sendFile(path3.resolve(distDir, "index.html"));
       });
     }
   }

@@ -61,7 +61,7 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return isVerified() && request.auth.token.email == 'mehedy.labonno@gmail.com';
+      return isVerified() && request.auth.token.email.lower() == 'mehedy.pust@gmail.com';
     }
 
     function isAdmin() {
@@ -715,7 +715,7 @@ service cloud.firestore {
             ]))
           || (isSuperAdmin()
             && userId != request.auth.uid
-            && existing().email != 'mehedy.labonno@gmail.com'
+            && existing().email.lower() != 'mehedy.pust@gmail.com'
             && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'updatedAt']))
           || (isAdmin()
             && existing().role == 'user'
@@ -725,7 +725,7 @@ service cloud.firestore {
       allow delete: if isValidId(userId)
         && isSuperAdmin()
         && userId != request.auth.uid
-        && existing().email != 'mehedy.labonno@gmail.com';
+        && existing().email.lower() != 'mehedy.pust@gmail.com';
     }
   }
 }

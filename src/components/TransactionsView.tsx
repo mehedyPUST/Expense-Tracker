@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  Copy,
   Download,
   Pencil,
   Plus,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType } from '../types';
 import { api } from '../lib/api';
+import { downloadTransactionsCsv } from '../lib/analytics';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
@@ -25,8 +27,10 @@ interface TransactionsViewProps {
   privacyMode?: boolean;
   onAddEntry: () => void;
   onEditEntry: (tx: Transaction) => void;
+  onDuplicateEntry?: (tx: Transaction) => Promise<void>;
   onDeleteEntry: (id: string) => Promise<void>;
   onBulkDelete?: (ids: string[]) => Promise<void>;
+  onBulkRecategorize?: (ids: string[], category: string) => Promise<void>;
 }
 
 function getYesterdayDate(): string {
@@ -54,8 +58,10 @@ export function TransactionsView({
   privacyMode = false,
   onAddEntry,
   onEditEntry,
+  onDuplicateEntry,
   onDeleteEntry,
   onBulkDelete,
+  onBulkRecategorize,
 }: TransactionsViewProps) {
   const t = COPY[settings.language];
   const [search, setSearch] = useState('');
@@ -68,6 +74,7 @@ export function TransactionsView({
   const [preset, setPreset] = useState<'month' | '7d' | '30d' | 'all' | 'custom'>('month');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [deletingBulk, setDeletingBulk] = useState(false);
+  const [bulkCategory, setBulkCategory] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
@@ -215,6 +222,32 @@ export function TransactionsView({
     );
   };
 
+  const allSelected = items.length > 0 && selectedIds.length === items.length;
+  const toggleSelectAll = () => {
+    setSelectedIds(allSelected ? [] : items.map((tx) => tx.id));
+  };
+
+  const handleExportCsv = () => {
+    const target =
+      selectedIds.length > 0
+        ? items.filter((tx) => selectedIds.includes(tx.id))
+        : items;
+    const suffix = queryMonth === 'all' ? 'all' : queryMonth;
+    downloadTransactionsCsv(target, `artho-expenses-${suffix}.csv`);
+  };
+
+  const handleBulkCategoryApply = async () => {
+    if (!bulkCategory || selectedIds.length === 0 || !onBulkRecategorize) return;
+    setDeletingBulk(true);
+    try {
+      await onBulkRecategorize(selectedIds, bulkCategory);
+      setSelectedIds([]);
+      setBulkCategory('');
+    } finally {
+      setDeletingBulk(false);
+    }
+  };
+
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
     setDeletingBulk(true);
@@ -311,16 +344,21 @@ export function TransactionsView({
             )}
           </button>
 
-          <a
-            href="/api/export/csv"
-            download="artho-expenses.csv"
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={items.length === 0}
             aria-label={t.exportCsv}
-            title={t.exportCsv}
-            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            title={
+              selectedIds.length > 0
+                ? `${t.exportCsv} (${selectedIds.length})`
+                : t.exportCsv
+            }
+            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">{t.exportCsv}</span>
-          </a>
+          </button>
         </div>
 
         {/* Quiet inline summary of active filters when panel is collapsed */}
@@ -480,15 +518,67 @@ export function TransactionsView({
 
       {/* Totals or Batch Action Strip */}
       {selectedIds.length > 0 ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 px-4 py-2.5">
-          <span className="text-xs font-semibold text-teal-900 dark:text-teal-200 font-mono tabular-nums">
-            {selectedIds.length} {t.selectedCount}
-          </span>
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 px-4 py-2.5">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleSelectAll}
+              className="text-xs font-medium text-teal-800 dark:text-teal-300 hover:underline cursor-pointer"
+            >
+              {allSelected
+                ? settings.language === 'bn'
+                  ? 'সব বাদ দিন'
+                  : 'Deselect all'
+                : settings.language === 'bn'
+                  ? `সব (${items.length})`
+                  : `Select all (${items.length})`}
+            </button>
+            <span className="text-xs font-semibold text-teal-900 dark:text-teal-200 font-mono tabular-nums">
+              {selectedIds.length} {t.selectedCount}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {onBulkRecategorize && (
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={bulkCategory}
+                  onChange={(e) => setBulkCategory(e.target.value)}
+                  aria-label={settings.language === 'bn' ? 'ক্যাটাগরি পরিবর্তন' : 'Change category'}
+                  className="h-8 px-2 text-xs rounded-lg bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-700 text-slate-800 dark:text-slate-100 focus:outline-none"
+                >
+                  <option value="">
+                    {settings.language === 'bn' ? 'ক্যাটাগরি...' : 'Move to...'}
+                  </option>
+                  {allCategories.map((c) => (
+                    <option key={c} value={c}>
+                      {translateCategory(c, settings.language)}
+                    </option>
+                  ))}
+                </select>
+                {bulkCategory && (
+                  <button
+                    type="button"
+                    disabled={deletingBulk}
+                    onClick={() => void handleBulkCategoryApply()}
+                    className="h-8 px-2.5 text-xs font-medium rounded-lg bg-teal-700 hover:bg-teal-800 text-white cursor-pointer disabled:opacity-60"
+                  >
+                    {settings.language === 'bn' ? 'প্রয়োগ' : 'Apply'}
+                  </button>
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-medium rounded-lg bg-white/80 dark:bg-slate-900/80 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 hover:bg-white cursor-pointer"
+            >
+              <Download className="w-3 h-3" />
+              CSV
+            </button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
+              className="h-8 px-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
             >
               {t.clearSelection}
             </button>
@@ -496,7 +586,7 @@ export function TransactionsView({
               type="button"
               disabled={deletingBulk}
               onClick={handleBulkDelete}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-60"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {t.deleteSelected}
@@ -504,34 +594,45 @@ export function TransactionsView({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-1 px-1 text-xs">
-          <span className="hidden sm:inline text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            {totals.count} {t.entries}
-          </span>
-          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.income}</p>
-            <p className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
-              {money(totals.income)}
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-1 flex-1 min-w-0">
+            <span className="hidden sm:inline text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              {totals.count} {t.entries}
+            </span>
+            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.income}</p>
+              <p className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                {money(totals.income)}
+              </p>
+            </div>
+            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.expense}</p>
+              <p className="font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400 truncate">
+                {money(totals.expense)}
+              </p>
+            </div>
+            <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5 text-right sm:text-left">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                {t.net}
+                <span className="sm:hidden font-mono tabular-nums text-slate-400">
+                  {' '}
+                  · {totals.count}
+                </span>
+              </p>
+              <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 truncate">
+                {money(totals.net, { signed: true })}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.expense}</p>
-            <p className="font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400 truncate">
-              {money(totals.expense)}
-            </p>
-          </div>
-          <div className="min-w-0 sm:flex sm:items-center sm:gap-1.5 text-right sm:text-left">
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-              {t.net}
-              <span className="sm:hidden font-mono tabular-nums text-slate-400">
-                {' '}
-                · {totals.count}
-              </span>
-            </p>
-            <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 truncate">
-              {money(totals.net, { signed: true })}
-            </p>
-          </div>
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleSelectAll}
+              className="hidden sm:inline text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {settings.language === 'bn' ? 'সব নির্বাচন' : 'Select all'}
+            </button>
+          )}
         </div>
       )}
 
@@ -639,6 +740,17 @@ export function TransactionsView({
                                 })}
                           </span>
                           <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                            {onDuplicateEntry && (
+                              <button
+                                type="button"
+                                onClick={() => void onDuplicateEntry(tx)}
+                                className="p-1.5 rounded-md text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
+                                aria-label={t.duplicateEntry}
+                                title={t.duplicateEntry}
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => onEditEntry(tx)}

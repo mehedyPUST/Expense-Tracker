@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Printer } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { AnalyticsResponse, AppSettings, Transaction } from '../types';
+import { downloadTransactionsCsv } from '../lib/analytics';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import {
   formatMoney,
@@ -119,7 +120,18 @@ export function AnalyticsView({
       cells.push({ date: dateStr, day: d, spend, count, level });
     }
 
-    return { cells, maxSpend };
+    let noSpendDays = 0;
+    let peakDay: { date: string; spend: number } | null = null;
+    const todayStr = getTodayDate();
+    for (const c of cells) {
+      if (!c.date) continue;
+      if (c.date <= todayStr && c.spend === 0) noSpendDays += 1;
+      if (c.spend > 0 && (!peakDay || c.spend > peakDay.spend)) {
+        peakDay = { date: c.date, spend: c.spend };
+      }
+    }
+
+    return { cells, maxSpend, noSpendDays, peakDay };
   }, [activeMonth, transactions]);
 
   const selectedDayTxs = useMemo(() => {
@@ -217,6 +229,24 @@ export function AnalyticsView({
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto no-print">
           <button
             type="button"
+            disabled={transactions.length === 0}
+            onClick={() => {
+              const target =
+                selectedMonth === 'all'
+                  ? transactions
+                  : transactions.filter((tx) => tx.date.startsWith(selectedMonth));
+              downloadTransactionsCsv(
+                target,
+                `artho-statement-${selectedMonth === 'all' ? 'all' : selectedMonth}.csv`
+              );
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {t.exportCsv}
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -242,6 +272,38 @@ export function AnalyticsView({
         </div>
       </div>
 
+      {/* Period KPI Summary Strip */}
+      {analytics && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiTotalIncome}</p>
+            <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+              {money(analytics.summary.totalIncome, { decimals: 0 })}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiTotalExpense}</p>
+            <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              {money(analytics.summary.totalExpense, { decimals: 0 })}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.kpiSavingsRate}</p>
+            <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-400">
+              {privacyMode ? '••%' : `${analytics.summary.savingsRate.toFixed(1)}%`}
+            </p>
+          </div>
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {settings.language === 'bn' ? 'দৈনিক গড় খরচ' : 'Avg daily spend'}
+            </p>
+            <p className="mt-1 text-lg sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              {money(analytics.summary.avgDailyExpense, { decimals: 0 })}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Interactive Daily Spending Heatmap Calendar */}
       <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 sm:p-6 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
@@ -250,7 +312,21 @@ export function AnalyticsView({
               {t.heatmapTitle}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {formatMonthLabel(activeMonth, settings.language)} · {t.heatmapSub}
+              {formatMonthLabel(activeMonth, settings.language)} ·{' '}
+              <span className="font-mono tabular-nums text-teal-700 dark:text-teal-400">
+                {heatmap.noSpendDays}{' '}
+                {settings.language === 'bn' ? 'দিন খরচমুক্ত' : 'no-spend days'}
+              </span>
+              {heatmap.peakDay && (
+                <>
+                  {' '}
+                  · {settings.language === 'bn' ? 'সর্বোচ্চ' : 'Peak'}{' '}
+                  <span className="font-mono tabular-nums">
+                    {formatShortDate(heatmap.peakDay.date, settings.language)} (
+                    {money(heatmap.peakDay.spend, { decimals: 0 })})
+                  </span>
+                </>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">

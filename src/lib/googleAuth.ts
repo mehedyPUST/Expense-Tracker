@@ -8,10 +8,9 @@ import {
 import { auth } from './firebase';
 
 export const DRIVE_APPDATA_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-export const ADMIN_EMAIL = 'mehedy.labonno@gmail.com';
+export const ADMIN_EMAIL = 'mehedy.pust@gmail.com';
 
 const provider = new GoogleAuthProvider();
-provider.addScope(DRIVE_APPDATA_SCOPE);
 provider.setCustomParameters({ prompt: 'select_account' });
 
 // Strictly in-memory cache for Google Drive OAuth access token (never localStorage/sessionStorage)

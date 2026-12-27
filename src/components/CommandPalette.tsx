@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   BarChart3,
+  Download,
   Eye,
   EyeOff,
   HandCoins,
@@ -16,10 +18,12 @@ import {
   Sun,
   Target,
   X,
+  Zap,
 } from 'lucide-react';
 import type { AppSettings, Transaction } from '../types';
-import { COPY, translateCategory } from '../lib/i18n';
+import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate } from '../lib/format';
+import { parseQuickEntry } from '../lib/quickParse';
 
 export type CommandTabKey =
   | 'overview'
@@ -40,6 +44,9 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigate: (tab: CommandTabKey) => void;
   onAddEntry: () => void;
+  onOpenTransfer?: () => void;
+  onQuickCreate?: (data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  onExportCsv?: () => void;
   onEditTx: (tx: Transaction) => void;
   onTogglePrivacy: () => void;
   onToggleTheme: () => void;
@@ -54,6 +61,9 @@ export function CommandPalette({
   onClose,
   onNavigate,
   onAddEntry,
+  onOpenTransfer,
+  onQuickCreate,
+  onExportCsv,
   onEditTx,
   onTogglePrivacy,
   onToggleTheme,
@@ -81,19 +91,79 @@ export function CommandPalette({
 
   const q = query.trim().toLowerCase();
 
+  const parsedQuick = useMemo(
+    () => (onQuickCreate ? parseQuickEntry(query, settings) : null),
+    [query, settings, onQuickCreate]
+  );
+
   const quickActions = useMemo(
-    () =>
-      [
-        {
-          id: 'add-entry',
-          label: t.addEntry,
-          icon: Plus,
+    () => {
+      const list: Array<{
+        id: string;
+        label: string;
+        sub?: string;
+        icon: typeof Plus | null;
+        badge?: string;
+        accent: boolean;
+        run: () => void;
+      }> = [];
+
+      if (parsedQuick && onQuickCreate) {
+        const metaText =
+          parsedQuick.type === 'transfer' && parsedQuick.toAccount
+            ? `${translateAccount(parsedQuick.account, settings.language)} → ${translateAccount(parsedQuick.toAccount, settings.language)}`
+            : `${translateCategory(parsedQuick.category, settings.language)} · ${translateAccount(parsedQuick.account, settings.language)}`;
+        list.push({
+          id: 'quick-log-parsed',
+          label: `${settings.language === 'bn' ? 'দ্রুত যুক্ত করুন' : 'Quick log'}: ${parsedQuick.title} — ${formatMoney(parsedQuick.amount, settings.currency, { decimals: 0 })}`,
+          sub: metaText,
+          icon: Zap,
           accent: true,
           run: () => {
+            void onQuickCreate(parsedQuick);
             onClose();
-            onAddEntry();
           },
+        });
+      }
+
+      list.push({
+        id: 'add-entry',
+        label: t.addEntry,
+        icon: Plus,
+        accent: !parsedQuick,
+        run: () => {
+          onClose();
+          onAddEntry();
         },
+      });
+
+      if (onOpenTransfer) {
+        list.push({
+          id: 'quick-transfer',
+          label: t.quickTransferBtn,
+          icon: ArrowLeftRight,
+          accent: false,
+          run: () => {
+            onClose();
+            onOpenTransfer();
+          },
+        });
+      }
+
+      if (onExportCsv) {
+        list.push({
+          id: 'export-csv',
+          label: t.exportCsv,
+          icon: Download,
+          accent: false,
+          run: () => {
+            onExportCsv();
+            onClose();
+          },
+        });
+      }
+
+      list.push(
         {
           id: 'toggle-privacy',
           label: privacyMode ? t.privacyShow : t.privacyHide,
@@ -117,16 +187,35 @@ export function CommandPalette({
         {
           id: 'toggle-lang',
           label: settings.language === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন',
-          icon: null as null,
+          icon: null,
           badge: settings.language === 'bn' ? 'EN' : 'বাং',
           accent: false,
           run: () => {
             onToggleLanguage();
             onClose();
           },
-        },
-      ].filter((a) => !q || a.label.toLowerCase().includes(q)),
-    [t, privacyMode, settings.theme, settings.language, q, onClose, onAddEntry, onTogglePrivacy, onToggleTheme, onToggleLanguage]
+        }
+      );
+
+      return list.filter((a) => a.id === 'quick-log-parsed' || !q || a.label.toLowerCase().includes(q));
+    },
+    [
+      parsedQuick,
+      onQuickCreate,
+      onOpenTransfer,
+      onExportCsv,
+      t,
+      privacyMode,
+      settings.theme,
+      settings.language,
+      settings.currency,
+      q,
+      onClose,
+      onAddEntry,
+      onTogglePrivacy,
+      onToggleTheme,
+      onToggleLanguage,
+    ]
   );
 
   const matchedTx = useMemo(
@@ -294,7 +383,14 @@ export function CommandPalette({
                             {action.badge}
                           </span>
                         )}
-                        <span className="truncate">{action.label}</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block truncate">{action.label}</span>
+                          {action.sub && (
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {action.sub}
+                            </span>
+                          )}
+                        </div>
                       </button>
                     );
                   })}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check, Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { AppSettings, Budget } from '../types';
 import { COPY, translateCategory } from '../lib/i18n';
 import { formatMoney, getCurrencySymbol } from '../lib/format';
@@ -12,6 +12,7 @@ interface BudgetsViewProps {
   privacyMode?: boolean;
   onSaveBudget: (data: { category: string; limit: number; month: string }) => Promise<void>;
   onDeleteBudget: (id: string) => Promise<void>;
+  onCopyPreviousMonth?: () => Promise<number>;
 }
 
 export function BudgetsView({
@@ -22,12 +23,21 @@ export function BudgetsView({
   privacyMode = false,
   onSaveBudget,
   onDeleteBudget,
+  onCopyPreviousMonth,
 }: BudgetsViewProps) {
   const t = COPY[settings.language];
   const symbol = getCurrencySymbol(settings.currency);
   const [category, setCategory] = useState(settings.expenseCategories[0] ?? 'Food');
   const [limit, setLimit] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editLimit, setEditLimit] = useState('');
+
+  const unbudgetedCategories = useMemo(() => {
+    const used = new Set(budgets.map((b) => b.category));
+    return settings.expenseCategories.filter((c) => !used.has(c));
+  }, [budgets, settings.expenseCategories]);
 
   const money = (amount: number) =>
     privacyMode ? '•••••' : formatMoney(amount, settings.currency, { decimals: 0 });
@@ -58,53 +68,123 @@ export function BudgetsView({
     }
   };
 
+  const handleSaveInline = async (b: Budget) => {
+    const num = Number(editLimit);
+    if (!Number.isFinite(num) || num <= 0) return;
+    setSubmitting(true);
+    try {
+      await onSaveBudget({ category: b.category, limit: num, month });
+      setEditingId(null);
+      setEditLimit('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopyPrev = async () => {
+    if (!onCopyPreviousMonth) return;
+    setCopying(true);
+    try {
+      await onCopyPreviousMonth();
+    } finally {
+      setCopying(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Add/update budget bar */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 flex flex-col md:flex-row md:items-end gap-4"
+        className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-5 space-y-4"
       >
-        <div className="flex-1">
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-            {t.fieldCategory}
-          </label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-          >
-            {settings.expenseCategories.map((c) => (
-              <option key={c} value={c}>
-                {translateCategory(c, settings.language)}
-              </option>
+        <div className="flex flex-col md:flex-row md:items-end gap-4">
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.fieldCategory}
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            >
+              {settings.expenseCategories.map((c) => (
+                <option key={c} value={c}>
+                  {translateCategory(c, settings.language)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="w-full md:w-52">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.budgetLimit} ({symbol})
+            </label>
+            <input
+              id="budget-limit-input"
+              type="number"
+              min="1"
+              step="1"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+              placeholder="5000"
+              className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {onCopyPreviousMonth && (
+              <button
+                type="button"
+                disabled={copying}
+                onClick={() => void handleCopyPrev()}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                title={
+                  settings.language === 'bn'
+                    ? 'গত মাসের বাজেট কপি করুন'
+                    : 'Copy previous month budgets'
+                }
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{settings.language === 'bn' ? 'গত মাস কপি' : 'Copy last month'}</span>
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={submitting || !limit}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Plus className="w-4 h-4" />
+              {t.addBudget}
+            </button>
+          </div>
+        </div>
+
+        {unbudgetedCategories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+            <span className="text-slate-400 dark:text-slate-500 mr-1">
+              {settings.language === 'bn' ? 'বাজেটহীন:' : 'Unbudgeted:'}
+            </span>
+            {unbudgetedCategories.slice(0, 6).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategory(cat);
+                  const input = document.getElementById('budget-limit-input');
+                  if (input) input.focus();
+                }}
+                className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                  category === cat
+                    ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-200 font-medium'
+                    : 'border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                + {translateCategory(cat, settings.language)}
+              </button>
             ))}
-          </select>
-        </div>
-
-        <div className="w-full md:w-52">
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-            {t.budgetLimit} ({symbol})
-          </label>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            placeholder="5000"
-            className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting || !limit}
-          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-        >
-          <Plus className="w-4 h-4" />
-          {t.addBudget}
-        </button>
+          </div>
+        )}
       </form>
 
       {/* Summary line */}
@@ -185,15 +265,78 @@ export function BudgetsView({
                       {statusText} · {pctRaw.toFixed(0)}%
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteBudget(b.id)}
-                    className="p-1.5 rounded-md text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                    aria-label={t.delete}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {editingId === b.id ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleSaveInline(b)}
+                          className="p-1.5 rounded-md text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                          aria-label={t.save}
+                        >
+                          <Check className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(null);
+                            setEditLimit('');
+                          }}
+                          className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          aria-label={t.cancel}
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(b.id);
+                            setEditLimit(String(b.limit));
+                          }}
+                          className="p-1.5 rounded-md text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
+                          aria-label={t.edit}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteBudget(b.id)}
+                          className="p-1.5 rounded-md text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                          aria-label={t.delete}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
+
+                {editingId === b.id && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void handleSaveInline(b);
+                    }}
+                    className="flex items-center gap-2"
+                  >
+                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                      {t.budgetLimit} ({symbol}):
+                    </span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      autoFocus
+                      value={editLimit}
+                      onChange={(e) => setEditLimit(e.target.value)}
+                      className="flex-1 min-w-0 px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-slate-950 border border-teal-500 text-slate-900 dark:text-slate-100 focus:outline-none"
+                    />
+                  </form>
+                )}
 
                 <div className="relative h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-visible">
                   <div

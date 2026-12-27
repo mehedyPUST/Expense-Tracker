@@ -23,7 +23,9 @@ import {
   Pencil,
   Plus,
   Smartphone,
+  Target,
   Trash2,
+  TrendingUp,
   Wallet,
   Zap,
 } from 'lucide-react';
@@ -443,7 +445,7 @@ export function OverviewView({
                 {t.quickLogBtn}
               </button>
             </div>
-            {parsedQuick && (
+            {parsedQuick ? (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-slate-600 dark:text-slate-300 animate-panel-in">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {parsedQuick.title}
@@ -467,10 +469,124 @@ export function OverviewView({
                   {formatMoney(parsedQuick.amount, settings.currency, { decimals: 0 })}
                 </span>
               </div>
+            ) : (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                <span className="shrink-0">
+                  {settings.language === 'bn' ? 'উদাহরণ:' : 'Try:'}
+                </span>
+                {(settings.language === 'bn'
+                  ? ['লাঞ্চ ১৮০ নগদ', 'রিকশা ৬০ ক্যাশ', 'বাজার ৫০০ বিকাশ']
+                  : ['Lunch 180 cash', 'Coffee 120 bkash', 'Groceries 650 card']
+                ).map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => setQuickText(sample)}
+                    className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
             )}
           </form>
         )}
       </section>
+
+      {/* Actionable Real-Data Insights Strip */}
+      {analytics &&
+        (analytics.insights.topExpenseAmount > 0 ||
+          analytics.insights.fastestGrowingCategory ||
+          settings.monthlyIncomeGoal > 0) && (
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {settings.monthlyIncomeGoal > 0 && (
+              <div className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                    <Target className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                    {settings.language === 'bn' ? 'মাসিক আয়ের লক্ষ্য' : 'Income goal pace'}
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+                    {privacyMode
+                      ? '••%'
+                      : `${Math.min(
+                          999,
+                          Math.round((summary.totalIncome / settings.monthlyIncomeGoal) * 100)
+                        )}%`}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        (summary.totalIncome / settings.monthlyIncomeGoal) * 100
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  {money(summary.totalIncome, { decimals: 0 })} /{' '}
+                  {money(settings.monthlyIncomeGoal, { decimals: 0 })}
+                </p>
+              </div>
+            )}
+
+            {analytics.insights.topExpenseAmount > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  onDrillDown?.({ category: analytics.insights.topExpenseCategory })
+                }
+                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-teal-400/70 dark:hover:border-teal-600/70 p-4 text-left space-y-1 transition-colors cursor-pointer"
+              >
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {settings.language === 'bn' ? 'সর্বোচ্চ একক খরচ' : 'Largest expense'}
+                </p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  {analytics.insights.topExpenseTitle}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-mono tabular-nums font-semibold text-rose-600 dark:text-rose-400">
+                    {money(analytics.insights.topExpenseAmount, { decimals: 0 })}
+                  </span>
+                  <span aria-hidden="true"> · </span>
+                  {translateCategory(
+                    analytics.insights.topExpenseCategory,
+                    settings.language
+                  )}
+                </p>
+              </button>
+            )}
+
+            {analytics.insights.fastestGrowingCategory && (
+              <button
+                type="button"
+                onClick={() =>
+                  onDrillDown?.({
+                    category: analytics.insights.fastestGrowingCategory!.category,
+                  })
+                }
+                className="rounded-2xl surface-card bg-white dark:bg-[#0D121D] border border-slate-200/80 dark:border-slate-800/85 hover:border-amber-400/70 dark:hover:border-amber-600/70 p-4 text-left space-y-1 transition-colors cursor-pointer"
+              >
+                <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  {settings.language === 'bn' ? 'সবচেয়ে বেশি বেড়েছে' : 'Fastest rise vs last month'}
+                </p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  {translateCategory(
+                    analytics.insights.fastestGrowingCategory.category,
+                    settings.language
+                  )}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-amber-700 dark:text-amber-400">
+                  +{money(analytics.insights.fastestGrowingCategory.deltaAmount, { decimals: 0 })}
+                </p>
+              </button>
+            )}
+          </section>
+        )}
 
       {/* Tactile Wallet Balances Strip */}
       {(analytics?.walletBalances ?? []).length > 0 && (

@@ -1387,7 +1387,22 @@ async function startServer() {
   });
 
   // Safe error middleware (never leaks stack traces)
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const errorObj = err instanceof Error ? err : null;
+    if (
+      errorObj &&
+      (errorObj.name === 'MongooseError' ||
+        errorObj.name === 'MongoNetworkError' ||
+        errorObj.message.includes('buffering timed out'))
+    ) {
+      console.warn('Database offline — returning fallback response');
+      if (req.method === 'GET') {
+        res.json(req.path.endsWith('s') || req.path.endsWith('s/') ? [] : {});
+        return;
+      }
+      res.status(503).json({ error: 'Service temporarily unavailable (database offline)' });
+      return;
+    }
     console.error('Server error:', err);
     res.status(500).json({ error: 'An unexpected server error occurred' });
   });

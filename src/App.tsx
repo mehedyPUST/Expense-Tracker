@@ -37,11 +37,13 @@ import type {
   TransactionType,
 } from './types';
 import { api, clearAllClientCaches } from './lib/api';
+import { downloadTransactionsCsv, getPreviousMonth } from './lib/analytics';
 import { COPY } from './lib/i18n';
 import {
   formatMonthLabel,
   getCurrentMonth,
   getRecentMonthOptions,
+  getTodayDate,
 } from './lib/format';
 import { OverviewView } from './components/OverviewView';
 import { TransactionsView } from './components/TransactionsView';
@@ -358,12 +360,24 @@ export default function App() {
           : 'Signed in with Google.'
       );
     } catch (err) {
-      console.error('Google sign-in failed:', err);
       const code =
         typeof err === 'object' && err !== null && 'code' in err
           ? String((err as { code?: unknown }).code)
           : '';
-      if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthNotice(
+          settings.language === 'bn'
+            ? 'সাইন-ইন পপ-আপটি বন্ধ হয়ে গেছে। সম্পন্ন করতে আবার সাইন-ইন বোতামে ক্লিক করুন।'
+            : 'Sign-in pop-up was closed before finishing. Click sign in to try again.'
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthNotice(
+          settings.language === 'bn'
+            ? 'ব্রাউজার পপ-আপটি ব্লক করেছে। পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।'
+            : 'Your browser blocked the sign-in pop-up. Please allow pop-ups and try again.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        console.error('Google sign-in failed:', err);
         const host = window.location.hostname;
         setAuthNotice(
           settings.language === 'bn'
@@ -371,10 +385,11 @@ export default function App() {
             : `This domain (${host}) is not authorized for Firebase sign-in yet. Complete Firebase setup or add it under Authorized Domains in Firebase Console.`
         );
       } else {
+        console.error('Google sign-in failed:', err);
         setAuthNotice(
           settings.language === 'bn'
-            ? 'সাইন-ইন বাতিল হয়েছে বা পপ-আপ ব্লক হয়েছে। পপ-আপ চালু করে আবার চেষ্টা করুন।'
-            : 'Sign-in was cancelled or blocked. Please allow pop-ups and try again.'
+            ? 'সাইন-ইন করা যায়নি। দয়া করে আবার চেষ্টা করুন।'
+            : 'Could not complete sign-in. Please try again.'
         );
       }
     } finally {
@@ -538,6 +553,49 @@ export default function App() {
     );
   };
 
+  const handleDuplicateTx = async (tx: Transaction) => {
+    await api.createTransaction({
+      title: tx.title,
+      amount: tx.amount,
+      type: tx.type,
+      category: tx.category,
+      account: tx.account,
+      ...(tx.toAccount ? { toAccount: tx.toAccount } : {}),
+      date: getTodayDate(),
+      note: tx.note,
+    });
+    await refreshCore();
+    showToast(
+      settings.language === 'bn'
+        ? 'আজকের তারিখে অনুলিপি তৈরি হয়েছে'
+        : 'Duplicated for today'
+    );
+  };
+
+  const handleBulkRecategorizeTx = async (ids: string[], category: string) => {
+    const editableIds = ids.filter((id) => {
+      const tx = recentTx.find((item) => item.id === id);
+      return !tx || tx.type !== 'transfer';
+    });
+    if (editableIds.length === 0) {
+      showToast(
+        settings.language === 'bn'
+          ? 'ট্রান্সফারের ক্যাটাগরি পরিবর্তন করা যায় না'
+          : 'Transfers keep the Transfer category'
+      );
+      return;
+    }
+    await Promise.all(
+      editableIds.map((id) => api.updateTransaction(id, { category }))
+    );
+    await refreshCore();
+    showToast(
+      settings.language === 'bn'
+        ? `${editableIds.length}টি লেনদেনের ক্যাটাগরি আপডেট হয়েছে`
+        : `${editableIds.length} entries recategorized`
+    );
+  };
+
   const handleSaveBudget = async (data: {
     category: string;
     limit: number;
@@ -550,6 +608,37 @@ export default function App() {
   const handleDeleteBudget = async (id: string) => {
     await api.deleteBudget(id);
     await refreshCore();
+  };
+
+  const handleCopyPrevMonthBudgets = async (): Promise<number> => {
+    const prevMonth = getPreviousMonth(effectiveBudgetMonth);
+    const prevRes = await api.listBudgets(prevMonth);
+    const existingCats = new Set(budgets.map((b) => b.category));
+    const toCopy = prevRes.items.filter((b) => !existingCats.has(b.category));
+    if (toCopy.length === 0) {
+      showToast(
+        settings.language === 'bn'
+          ? 'কপি করার মতো নতুন বাজেট পাওয়া যায়নি'
+          : 'No new budgets to copy from last month'
+      );
+      return 0;
+    }
+    await Promise.all(
+      toCopy.map((b) =>
+        api.upsertBudget({
+          category: b.category,
+          limit: b.limit,
+          month: effectiveBudgetMonth,
+        })
+      )
+    );
+    await refreshCore();
+    showToast(
+      settings.language === 'bn'
+        ? `গত মাস থেকে ${toCopy.length}টি বাজেট কপি হয়েছে`
+        : `Copied ${toCopy.length} budget${toCopy.length === 1 ? '' : 's'} from last month`
+    );
+    return toCopy.length;
   };
 
   const handleCreateGoal = async (data: Omit<SavingsGoal, 'id' | 'createdAt'>) => {
@@ -1124,8 +1213,10 @@ export default function App() {
               privacyMode={privacyMode}
               onAddEntry={handleOpenAdd}
               onEditEntry={handleOpenEdit}
+              onDuplicateEntry={handleDuplicateTx}
               onDeleteEntry={handleDeleteTx}
               onBulkDelete={handleBulkDeleteTx}
+              onBulkRecategorize={handleBulkRecategorizeTx}
             />
           )}
 
@@ -1152,6 +1243,7 @@ export default function App() {
               privacyMode={privacyMode}
               onSaveBudget={handleSaveBudget}
               onDeleteBudget={handleDeleteBudget}
+              onCopyPreviousMonth={handleCopyPrevMonthBudgets}
             />
           )}
 
@@ -1325,6 +1417,14 @@ export default function App() {
         onClose={() => setCommandOpen(false)}
         onNavigate={(tab) => setActiveTab(tab)}
         onAddEntry={handleOpenAdd}
+        onOpenTransfer={handleOpenTransfer}
+        onQuickCreate={handleQuickCreate}
+        onExportCsv={() =>
+          downloadTransactionsCsv(
+            recentTx,
+            `artho-expenses-${selectedMonth === 'all' ? 'all' : selectedMonth}.csv`
+          )
+        }
         onEditTx={handleOpenEdit}
         onTogglePrivacy={togglePrivacy}
         onToggleTheme={() =>
@@ -1345,6 +1445,7 @@ export default function App() {
         editing={editingTx}
         initialType={modalInitialType}
         settings={settings}
+        recentTransactions={recentTx}
         onClose={() => {
           setModalOpen(false);
           setEditingTx(null);
