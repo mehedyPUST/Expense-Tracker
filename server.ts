@@ -1163,14 +1163,14 @@ async function startServer() {
     );
     const csv = `\uFEFF${header.map(sanitizeCsvCell).join(',')}\n${rows.join('\n')}`;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="artho-expenses.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="wafir-expenses.csv"');
     res.send(csv);
   });
 
   app.get('/api/export/json', async (_req: Request, res: Response) => {
     const snapshot = await db.getSnapshot();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="artho-backup.json"');
+    res.setHeader('Content-Disposition', 'attachment; filename="wafir-backup.json"');
     res.send(JSON.stringify(snapshot, null, 2));
   });
 
@@ -1425,7 +1425,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Artho Expense Tracker server running on http://localhost:${PORT}`);
+    console.log(`Wafir Expense Tracker server running on http://localhost:${PORT}`);
   });
 }
 

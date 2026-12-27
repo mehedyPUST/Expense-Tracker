@@ -71,7 +71,7 @@ function requireUid(): { uid: string; email: string; displayName: string } {
   return {
     uid: user.uid,
     email: (user.email ?? '').slice(0, 200),
-    displayName: (user.displayName ?? user.email ?? 'Artho User').slice(0, 140),
+    displayName: (user.displayName ?? user.email ?? 'Wafir User').slice(0, 140),
   };
 }
 
@@ -156,7 +156,7 @@ function normalizeSettings(raw: Partial<AppSettings> | undefined, fallbackName: 
       ? raw.currency
       : DEFAULT_SETTINGS.currency;
   const theme = raw?.theme === 'dark' ? 'dark' : 'light';
-  const profileName = clampStr(raw?.profileName, 120, fallbackName) || fallbackName || 'Artho User';
+  const profileName = clampStr(raw?.profileName, 120, fallbackName) || fallbackName || 'Wafir User';
   const monthlyIncomeGoal = clampNum(raw?.monthlyIncomeGoal, 0, DEFAULT_SETTINGS.monthlyIncomeGoal);
   const accounts = clampStringList(raw?.accounts, 30, DEFAULT_SETTINGS.accounts);
   const expenseCategories = clampStringList(

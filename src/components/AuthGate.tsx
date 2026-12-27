@@ -51,10 +51,10 @@ export function AuthGate({
           </div>
           <div>
             <p className="text-base font-bold tracking-tight leading-none">
-              {bn ? 'অর্থ' : 'Artho'}
+              {bn ? 'ওয়াফির' : 'Wafir'}
             </p>
             <p className="text-[11px] text-slate-400 mt-1">
-              {bn ? 'ব্যক্তিগত অর্থ ব্যবস্থাপনা' : 'Personal Finance Studio'}
+              Expense Tracker
             </p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export function AuthGate({
               <Wallet className="w-4 h-4" />
             </div>
             <span className="text-base font-bold tracking-tight">
-              {bn ? 'অর্থ' : 'Artho'}
+              {bn ? 'ওয়াফির' : 'Wafir'}
             </span>
           </div>
 
@@ -187,7 +187,7 @@ export function AuthGate({
           <div className="w-full max-w-[380px] space-y-7 animate-panel-in">
             <div className="space-y-2.5">
               <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                {bn ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'Welcome back to Artho'}
+                {bn ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'Welcome back to Wafir'}
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                 {bn

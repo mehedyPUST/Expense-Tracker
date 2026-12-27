@@ -42,8 +42,8 @@ export function translateAccount(key: string, lang: Language): string {
 
 export const COPY = {
   bn: {
-    brand: 'অর্থ',
-    brandTag: 'ব্যক্তিগত হিসাব খাতা',
+    brand: 'ওয়াফির',
+    brandTag: 'Expense Tracker',
     navOverview: 'ড্যাশবোর্ড',
     navTransactions: 'লেনদেন',
     navAnalytics: 'বিশ্লেষণ',
@@ -316,8 +316,8 @@ export const COPY = {
     entries: 'টি এন্ট্রি',
   },
   en: {
-    brand: 'Artho',
-    brandTag: 'Personal Ledger',
+    brand: 'Wafir',
+    brandTag: 'Expense Tracker',
     navOverview: 'Overview',
     navTransactions: 'Transactions',
     navAnalytics: 'Analytics',

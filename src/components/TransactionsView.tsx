@@ -233,7 +233,7 @@ export function TransactionsView({
         ? items.filter((tx) => selectedIds.includes(tx.id))
         : items;
     const suffix = queryMonth === 'all' ? 'all' : queryMonth;
-    downloadTransactionsCsv(target, `artho-expenses-${suffix}.csv`);
+    downloadTransactionsCsv(target, `wafir-expenses-${suffix}.csv`);
   };
 
   const handleBulkCategoryApply = async () => {

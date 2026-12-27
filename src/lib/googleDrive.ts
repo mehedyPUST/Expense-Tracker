@@ -56,7 +56,7 @@ export async function uploadDriveBackup(
   existingFileId?: string | null
 ): Promise<DriveBackupMeta> {
   const payload = JSON.stringify({
-    app: 'Artho Expense Tracker',
+    app: 'Wafir Expense Tracker',
     version: 1,
     backedUpAt: new Date().toISOString(),
     snapshot,

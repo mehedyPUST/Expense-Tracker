@@ -90,7 +90,7 @@ var settingsSchema = new Schema(
     language: { type: String, enum: ["bn", "en"], default: "bn" },
     currency: { type: String, enum: ["BDT", "USD", "EUR", "GBP", "INR"], default: "BDT" },
     theme: { type: String, enum: ["light", "dark"], default: "light" },
-    profileName: { type: String, default: "\u09A4\u09BE\u09A8\u09AD\u09C0\u09B0 \u0986\u09B9\u09AE\u09C7\u09A6", maxlength: 80 },
+    profileName: { type: String, default: "Artho User", maxlength: 80 },
     monthlyIncomeGoal: { type: Number, default: 95e3, min: 0 },
     accounts: { type: [String], default: [] },
     expenseCategories: { type: [String], default: [] },
@@ -149,7 +149,7 @@ var DEFAULT_SETTINGS = {
   language: "bn",
   currency: "BDT",
   theme: "light",
-  profileName: "\u09A4\u09BE\u09A8\u09AD\u09C0\u09B0 \u0986\u09B9\u09AE\u09C7\u09A6",
+  profileName: "Artho User",
   monthlyIncomeGoal: 95e3,
   accounts: ["Cash", "bKash", "Nagad", "Bank", "Card"],
   expenseCategories: [

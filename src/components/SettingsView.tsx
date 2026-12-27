@@ -141,7 +141,7 @@ export function SettingsView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'artho-expenses.csv';
+    a.download = 'wafir-expenses.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -154,7 +154,7 @@ export function SettingsView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'artho-backup.json';
+    a.download = 'wafir-backup.json';
     document.body.appendChild(a);
     a.click();
     a.remove();

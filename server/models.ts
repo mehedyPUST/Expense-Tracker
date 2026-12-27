@@ -95,7 +95,7 @@ const settingsSchema = new Schema<SettingsDocument>(
     language: { type: String, enum: ['bn', 'en'], default: 'bn' },
     currency: { type: String, enum: ['BDT', 'USD', 'EUR', 'GBP', 'INR'], default: 'BDT' },
     theme: { type: String, enum: ['light', 'dark'], default: 'light' },
-    profileName: { type: String, default: 'তানভীর আহমেদ', maxlength: 80 },
+    profileName: { type: String, default: 'Wafir User', maxlength: 80 },
     monthlyIncomeGoal: { type: Number, default: 95000, min: 0 },
     accounts: { type: [String], default: [] },
     expenseCategories: { type: [String], default: [] },

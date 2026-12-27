@@ -95,7 +95,7 @@ export async function syncMyDirectoryEntry(
       const role: DirectoryRole = isVerifiedAdmin(user) ? 'admin' : 'user';
       await setDoc(ref, {
         ownerUid: uid,
-        displayName: (user.displayName ?? user.email ?? 'Artho User').slice(0, 140),
+        displayName: (user.displayName ?? user.email ?? 'Wafir User').slice(0, 140),
         email: (user.email ?? '').slice(0, 200),
         role,
         status: 'active',
@@ -115,7 +115,7 @@ export async function syncMyDirectoryEntry(
       isVerifiedAdmin(user) || existing.role === 'admin' ? 'admin' : 'user';
 
     await updateDoc(ref, {
-      displayName: (user.displayName ?? user.email ?? 'Artho User').slice(0, 140),
+      displayName: (user.displayName ?? user.email ?? 'Wafir User').slice(0, 140),
       email: (user.email ?? '').slice(0, 200),
       counts: safeCounts,
       driveBackupEnabled: Boolean(driveBackupEnabled),

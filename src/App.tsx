@@ -95,7 +95,7 @@ const FALLBACK_SETTINGS: AppSettings = {
   language: 'bn',
   currency: 'BDT',
   theme: 'light',
-  profileName: 'তানভীর আহমেদ',
+  profileName: 'Wafir User',
   monthlyIncomeGoal: 95000,
   accounts: ['Cash', 'bKash', 'Nagad', 'Bank', 'Card'],
   expenseCategories: [
@@ -804,7 +804,7 @@ export default function App() {
               {t.brand}
             </span>
             <span className="block text-[10px] font-medium text-slate-400 dark:text-slate-500 mt-1 truncate">
-              {settings.language === 'bn' ? 'ব্যক্তিগত হিসাব' : 'Personal Ledger'}
+              {t.brandTag}
             </span>
           </div>
         </div>
@@ -1422,7 +1422,7 @@ export default function App() {
         onExportCsv={() =>
           downloadTransactionsCsv(
             recentTx,
-            `artho-expenses-${selectedMonth === 'all' ? 'all' : selectedMonth}.csv`
+            `wafir-expenses-${selectedMonth === 'all' ? 'all' : selectedMonth}.csv`
           )
         }
         onEditTx={handleOpenEdit}

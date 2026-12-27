@@ -5,7 +5,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   language: 'bn',
   currency: 'BDT',
   theme: 'light',
-  profileName: 'তানভীর আহমেদ',
+  profileName: 'Wafir User',
   monthlyIncomeGoal: 95000,
   accounts: ['Cash', 'bKash', 'Nagad', 'Bank', 'Card'],
   expenseCategories: [
