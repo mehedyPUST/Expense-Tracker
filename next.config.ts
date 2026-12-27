@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
     'ais-dev-dqjxz6hvqoc56ngj6sfhbc-958174414915.asia-east1.run.app',
     'ais-pre-dqjxz6hvqoc56ngj6sfhbc-958174414915.asia-east1.run.app',
   ],
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, max-age=0',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

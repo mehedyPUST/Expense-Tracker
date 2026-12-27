@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import Script from 'next/script';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { DisableNumberInputWheel } from '../components/DisableNumberInputWheel';
+import { ThemeInitializer } from '../components/ThemeInitializer';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -44,15 +44,10 @@ export const viewport: Viewport = {
   ],
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('wafir_theme_mode');var r=document.documentElement;if(t==='dark'){r.classList.add('dark');r.classList.remove('classic');}else if(t==='classic'){r.classList.add('classic');r.classList.remove('dark');}}catch(e){}})();`;
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn" suppressHydrationWarning>
       <head>
-        <Script id="wafir-theme-init" strategy="beforeInteractive">
-          {THEME_INIT_SCRIPT}
-        </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -61,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="bg-[#ebf3f0] text-slate-900 dark:bg-[#001118] dark:text-[#e8f1f2] classic:bg-[#eff0f5] classic:text-[#212121] antialiased">
+        <ThemeInitializer />
         <DisableNumberInputWheel />
         <ErrorBoundary>{children}</ErrorBoundary>
       </body>
