@@ -34,17 +34,17 @@ export function ThemeSwitcher({
     light: {
       label: bn ? 'হালকা (এমেরাল্ড)' : 'Light Pearl',
       desc: bn ? 'পরিচ্ছন্ন সবুজাভ সাদা' : 'Crisp emerald pearl',
-      swatch: 'bg-[#059669]',
+      swatch: 'bg-[#00ba66]',
     },
     dark: {
       label: bn ? 'ডার্ক (ফরেস্ট)' : 'Forest Slate',
       desc: bn ? 'গভীর স্লেট ও নিয়ন গ্রিন' : 'Deep slate & neon emerald',
-      swatch: 'bg-[#00ed64]',
+      swatch: 'bg-[#00ff84]',
     },
     classic: {
       label: bn ? 'ক্লাসিক (অরেঞ্জ)' : 'Classic Orange',
       desc: bn ? 'উষ্ণ কমলা ও স্লেট' : 'Warm orange & slate',
-      swatch: 'bg-[#f85606]',
+      swatch: 'bg-[#ff4d00]',
     },
   };
 
@@ -70,7 +70,7 @@ export function ThemeSwitcher({
                   <span className={`w-3.5 h-3.5 rounded-full ${item.swatch} shadow-xs`} />
                   {key === 'light' && <Sun className="w-3.5 h-3.5 text-emerald-700" />}
                   {key === 'dark' && <Moon className="w-3.5 h-3.5 text-emerald-400" />}
-                  {key === 'classic' && <Palette className="w-3.5 h-3.5 text-[#f85606]" />}
+                  {key === 'classic' && <Palette className="w-3.5 h-3.5 text-[#ff4d00]" />}
                 </div>
                 {active && (
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -127,17 +127,17 @@ export function ThemeSwitcher({
         <span className="inline-flex items-center gap-1 shrink-0" aria-hidden="true">
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'light' ? 'bg-[#059669] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
+              mode === 'light' ? 'bg-[#00ba66] scale-125' : 'bg-slate-300 dark:bg-[#2a657d]'
             }`}
           />
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'dark' ? 'bg-[#00ed64] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
+              mode === 'dark' ? 'bg-[#00ff84] scale-125' : 'bg-slate-300 dark:bg-[#2a657d]'
             }`}
           />
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'classic' ? 'bg-[#f85606] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
+              mode === 'classic' ? 'bg-[#ff4d00] scale-125' : 'bg-slate-300 dark:bg-[#2a657d]'
             }`}
           />
         </span>

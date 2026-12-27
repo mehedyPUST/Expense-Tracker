@@ -7,89 +7,149 @@
   --font-display: "Manrope", "Baloo Da 2", "Inter", "Anek Bangla", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Inter", "Manrope", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas-light: #ebf3f0;
-  --color-canvas-dark: #001118;
-  --color-canvas-classic: #eff0f5;
+  --color-canvas-light: #e2f4ec;
+  --color-canvas-dark: #000f18;
+  --color-canvas-classic: #eceef6;
   --color-surface-light: #ffffff;
-  --color-surface-dark: #001e2b;
-  --color-accent: #059669;
-  --color-accent-dark: #00ed64;
-  --color-accent-classic: #f85606;
+  --color-surface-dark: #001f2f;
+  --color-accent: #00a862;
+  --color-accent-dark: #00ff7f;
+  --color-accent-classic: #ff4d00;
 }
 
 :root {
   color-scheme: light;
-  --wafir-icon-accent: #059669;
+  --wafir-icon-accent: #00b868;
+  --color-emerald-50: #e0fbf0;
+  --color-emerald-100: #baf7dc;
+  --color-emerald-200: #7feeae;
+  --color-emerald-300: #38e08e;
+  --color-emerald-400: #12d478;
+  --color-emerald-500: #00ba66;
+  --color-emerald-600: #009c55;
+  --color-emerald-700: #007f45;
+  --color-emerald-800: #006637;
+  --color-emerald-900: #004d2a;
+  --color-emerald-950: #002e19;
+  --color-teal-50: #dffaf7;
+  --color-teal-100: #b3f5ed;
+  --color-teal-200: #6ee9dc;
+  --color-teal-300: #2dd8c7;
+  --color-teal-400: #0ec4b3;
+  --color-teal-500: #00afa0;
+  --color-teal-600: #008f83;
+  --color-teal-700: #007369;
+  --color-teal-800: #005b53;
+  --color-teal-900: #00453f;
+  --color-teal-950: #002925;
+  --color-rose-50: #ffebf0;
+  --color-rose-100: #ffd1dc;
+  --color-rose-400: #ff5478;
+  --color-rose-500: #ff2957;
+  --color-rose-600: #e51745;
+  --color-rose-700: #c40e38;
+  --color-amber-50: #fff6dc;
+  --color-amber-100: #ffe9ad;
+  --color-amber-400: #ffb41a;
+  --color-amber-500: #ff9900;
+  --color-amber-600: #e07b00;
+  --color-sky-50: #e3f5ff;
+  --color-sky-100: #bfe8ff;
+  --color-sky-400: #29b6ff;
+  --color-sky-500: #009eff;
+  --color-sky-600: #007fe0;
+  --color-indigo-50: #eceeff;
+  --color-indigo-100: #d4d8ff;
+  --color-indigo-400: #6e72ff;
+  --color-indigo-500: #5255ff;
+  --color-indigo-600: #3d3eff;
 }
 
 html {
-  background-color: #ebf3f0;
+  background-color: #e2f4ec;
 }
 
 html.dark {
   color-scheme: dark;
-  background-color: #001118;
-  --wafir-icon-accent: #13aa52;
-  --color-slate-950: #001118;
-  --color-slate-900: #001e2b;
-  --color-slate-800: #082b39;
-  --color-slate-700: #163948;
-  --color-slate-600: #2b586b;
-  --color-slate-500: #829eae;
-  --color-slate-400: #afc2ce;
-  --color-slate-300: #d4e0e7;
-  --color-slate-200: #e8f1f2;
-  --color-emerald-950: #001e17;
-  --color-emerald-900: #023b2c;
-  --color-emerald-800: #00543c;
-  --color-emerald-700: #00684a;
-  --color-emerald-600: #00684a;
-  --color-emerald-500: #13aa52;
-  --color-emerald-400: #00ed64;
-  --color-emerald-300: #71f6a8;
-  --color-teal-950: #022629;
-  --color-teal-900: #084448;
-  --color-teal-400: #2dd4bf;
-  --color-teal-300: #5eead4;
+  background-color: #000f18;
+  --wafir-icon-accent: #00e676;
+  --color-slate-950: #000f18;
+  --color-slate-900: #001f2f;
+  --color-slate-800: #082f42;
+  --color-slate-700: #164458;
+  --color-slate-600: #2a657d;
+  --color-slate-500: #87acc0;
+  --color-slate-400: #b8cddb;
+  --color-slate-300: #dce8ef;
+  --color-slate-200: #eef6f8;
+  --color-emerald-950: #002418;
+  --color-emerald-900: #00472e;
+  --color-emerald-800: #006b44;
+  --color-emerald-700: #008249;
+  --color-emerald-600: #009e58;
+  --color-emerald-500: #00e072;
+  --color-emerald-400: #00ff84;
+  --color-emerald-300: #6bffb5;
+  --color-teal-950: #00292d;
+  --color-teal-900: #004d52;
+  --color-teal-800: #006b70;
+  --color-teal-700: #007d79;
+  --color-teal-600: #009188;
+  --color-teal-500: #00cbbd;
+  --color-teal-400: #00f5e0;
+  --color-teal-300: #62fff0;
+  --color-rose-400: #ff5c7f;
+  --color-rose-500: #ff2957;
+  --color-amber-400: #ffc424;
+  --color-amber-500: #ffa000;
+  --color-sky-400: #33c5ff;
+  --color-sky-500: #00a2ff;
+  --color-indigo-400: #8286ff;
+  --color-indigo-500: #5c60ff;
 }
 
 html.classic {
   color-scheme: light;
-  background-color: #eff0f5;
-  --wafir-icon-accent: #f85606;
+  background-color: #eceef6;
+  --wafir-icon-accent: #ff4d00;
   --color-slate-950: #111827;
-  --color-slate-900: #212121;
-  --color-slate-800: #333740;
-  --color-slate-700: #424242;
-  --color-slate-600: #5c6370;
-  --color-slate-500: #757575;
-  --color-slate-400: #9ca3af;
-  --color-slate-300: #d1d5db;
-  --color-slate-200: #e5e7eb;
-  --color-slate-100: #eff0f5;
-  --color-slate-50: #f5f5f5;
-  --color-emerald-950: #431204;
-  --color-emerald-900: #7c2808;
-  --color-emerald-800: #9e3000;
-  --color-emerald-700: #c43c00;
-  --color-emerald-600: #e04800;
-  --color-emerald-500: #f85606;
-  --color-emerald-400: #ff702e;
-  --color-emerald-300: #ff9f6d;
-  --color-emerald-200: #ffc6a6;
-  --color-emerald-100: #ffe4d4;
-  --color-emerald-50: #fff5ef;
-  --color-teal-950: #431204;
-  --color-teal-900: #7c2808;
-  --color-teal-800: #9e3000;
-  --color-teal-700: #c43c00;
-  --color-teal-600: #e04800;
-  --color-teal-500: #f85606;
-  --color-teal-400: #ff702e;
-  --color-teal-300: #ff9f6d;
-  --color-teal-200: #ffc6a6;
-  --color-teal-100: #ffe4d4;
-  --color-teal-50: #fff5ef;
+  --color-slate-900: #1f2229;
+  --color-slate-800: #2f343f;
+  --color-slate-700: #3f4552;
+  --color-slate-600: #586070;
+  --color-slate-500: #707887;
+  --color-slate-400: #9aa2b1;
+  --color-slate-300: #cfd5df;
+  --color-slate-200: #e2e6ee;
+  --color-slate-100: #eceef6;
+  --color-slate-50: #f6f7fb;
+  --color-emerald-950: #4a1100;
+  --color-emerald-900: #852200;
+  --color-emerald-800: #ad2d00;
+  --color-emerald-700: #cf3500;
+  --color-emerald-600: #f03f00;
+  --color-emerald-500: #ff5200;
+  --color-emerald-400: #ff7129;
+  --color-emerald-300: #ff9a63;
+  --color-emerald-200: #ffbe99;
+  --color-emerald-100: #ffdcc7;
+  --color-emerald-50: #fff0e6;
+  --color-teal-950: #4a1500;
+  --color-teal-900: #852900;
+  --color-teal-800: #ad3400;
+  --color-teal-700: #cc3c00;
+  --color-teal-600: #eb4a00;
+  --color-teal-500: #ff5e00;
+  --color-teal-400: #ff8230;
+  --color-teal-300: #ffa566;
+  --color-teal-200: #ffc69c;
+  --color-teal-100: #ffe1cc;
+  --color-teal-50: #fff3ea;
+  --color-rose-500: #ff2453;
+  --color-rose-600: #e61240;
+  --color-amber-500: #ff9500;
+  --color-sky-500: #0094ff;
+  --color-indigo-500: #554dff;
 }
 
 @layer base {
@@ -161,7 +221,7 @@ html.classic {
   input:focus-visible,
   textarea:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.36);
+    box-shadow: 0 0 0 2px rgba(0, 186, 102, 0.48);
   }
 
   .dark button:focus-visible,
@@ -169,7 +229,7 @@ html.classic {
   .dark select:focus-visible,
   .dark input:focus-visible,
   .dark textarea:focus-visible {
-    box-shadow: 0 0 0 2px rgba(0, 237, 100, 0.58);
+    box-shadow: 0 0 0 2px rgba(0, 255, 132, 0.72);
   }
 
   .classic button:focus-visible,
@@ -177,21 +237,21 @@ html.classic {
   .classic select:focus-visible,
   .classic input:focus-visible,
   .classic textarea:focus-visible {
-    box-shadow: 0 0 0 2px rgba(248, 86, 6, 0.6);
+    box-shadow: 0 0 0 2px rgba(255, 77, 0, 0.72);
   }
 
   ::selection {
-    background-color: rgba(5, 150, 105, 0.18);
-    color: #064e3b;
+    background-color: rgba(0, 186, 102, 0.24);
+    color: #003d22;
   }
 
   html.dark ::selection {
-    background-color: rgba(0, 237, 100, 0.25);
+    background-color: rgba(0, 255, 132, 0.3);
     color: #ecfdf5;
   }
 
   html.classic ::selection {
-    background-color: #f85606;
+    background-color: #ff4d00;
     color: #ffffff;
   }
 
@@ -204,29 +264,29 @@ html.classic {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.28);
+    background: rgba(0, 156, 85, 0.34);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, 0.48);
+    background: rgba(0, 156, 85, 0.56);
   }
   html.dark ::-webkit-scrollbar-thumb {
-    background: rgba(159, 179, 192, 0.24);
+    background: rgba(0, 224, 114, 0.36);
   }
   html.classic ::-webkit-scrollbar-thumb {
-    background: rgba(248, 86, 6, 0.3);
+    background: rgba(255, 77, 0, 0.44);
   }
 }
 
 .scrollbar-subtle {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.25) transparent;
+  scrollbar-color: rgba(0, 156, 85, 0.32) transparent;
 }
 html.dark .scrollbar-subtle {
-  scrollbar-color: rgba(159, 179, 192, 0.22) transparent;
+  scrollbar-color: rgba(0, 224, 114, 0.34) transparent;
 }
 html.classic .scrollbar-subtle {
-  scrollbar-color: rgba(248, 86, 6, 0.28) transparent;
+  scrollbar-color: rgba(255, 77, 0, 0.4) transparent;
 }
 
 /* Amanah-inspired elevated & semantic tinted card surfaces */
@@ -262,96 +322,112 @@ html.classic .scrollbar-subtle {
 
 .surface-hero {
   background-image:
-    radial-gradient(circle at 100% 0%, rgba(5, 150, 105, 0.095), transparent 48%),
-    radial-gradient(circle at 0% 100%, rgba(13, 148, 136, 0.06), transparent 44%);
+    radial-gradient(circle at 100% 0%, rgba(0, 200, 110, 0.18), transparent 50%),
+    radial-gradient(circle at 0% 100%, rgba(0, 190, 175, 0.14), transparent 46%);
 }
 
 .dark .surface-hero {
   background-image:
-    radial-gradient(circle at 100% 0%, rgba(0, 237, 100, 0.11), transparent 48%),
-    radial-gradient(circle at 0% 100%, rgba(45, 212, 191, 0.06), transparent 44%);
+    radial-gradient(circle at 100% 0%, rgba(0, 255, 132, 0.2), transparent 50%),
+    radial-gradient(circle at 0% 100%, rgba(0, 245, 224, 0.14), transparent 46%);
 }
 
 .classic .surface-hero {
   background-image:
-    radial-gradient(circle at 100% 0%, rgba(248, 86, 6, 0.1), transparent 48%),
-    radial-gradient(circle at 0% 100%, rgba(255, 112, 46, 0.055), transparent 44%);
+    radial-gradient(circle at 100% 0%, rgba(255, 82, 0, 0.2), transparent 50%),
+    radial-gradient(circle at 0% 100%, rgba(255, 140, 0, 0.13), transparent 46%);
 }
 
-/* Semantic tinted cards matching Amanah Fund dashboard UI */
+/* Semantic tinted cards — punchy & vibrant across all three themes */
 .amanah-card-slate {
-  background-image: linear-gradient(155deg, #ffffff 0%, #f4f7f8 100%);
-  border-color: rgba(203, 213, 225, 0.85);
+  background-image: linear-gradient(155deg, #ffffff 0%, #eaf0f4 100%);
+  border-color: rgba(148, 163, 184, 0.52);
 }
 .dark .amanah-card-slate {
-  background-image: linear-gradient(155deg, #02232f 0%, #001c28 100%);
-  border-color: #163948;
+  background-image: linear-gradient(155deg, #032d3d 0%, #001c2a 100%);
+  border-color: #1c5268;
 }
 .classic .amanah-card-slate {
-  background-image: linear-gradient(155deg, #ffffff 0%, #f5f5f5 100%);
-  border-color: #e5e7eb;
+  background-image: linear-gradient(155deg, #ffffff 0%, #eef0f7 100%);
+  border-color: #d6dce8;
 }
 
 .amanah-card-emerald {
-  background-image: linear-gradient(145deg, #ecfdf5 0%, #ffffff 68%, #f0fdfa 100%);
-  border-color: rgba(16, 185, 129, 0.28);
+  background-image: linear-gradient(145deg, #c9fbe6 0%, #ecfdf6 55%, #d6faf3 100%);
+  border-color: rgba(0, 186, 102, 0.42);
 }
 .dark .amanah-card-emerald {
-  background-image: linear-gradient(145deg, rgba(0, 104, 74, 0.28) 0%, #001e2b 72%);
-  border-color: rgba(0, 237, 100, 0.24);
+  background-image: linear-gradient(145deg, rgba(0, 175, 95, 0.34) 0%, #001f2f 72%);
+  border-color: rgba(0, 255, 132, 0.42);
 }
 .classic .amanah-card-emerald {
-  background-image: linear-gradient(145deg, #fff5ef 0%, #ffffff 70%);
-  border-color: rgba(248, 86, 6, 0.28);
+  background-image: linear-gradient(145deg, #ffe2d1 0%, #fff4ec 58%, #ffffff 100%);
+  border-color: rgba(255, 77, 0, 0.44);
 }
 
 .amanah-card-teal {
-  background-image: linear-gradient(145deg, #f0fdfa 0%, #ffffff 68%, #ecfeff 100%);
-  border-color: rgba(20, 184, 166, 0.28);
+  background-image: linear-gradient(145deg, #c6faf4 0%, #e9fcfa 55%, #d4f4ff 100%);
+  border-color: rgba(0, 175, 160, 0.42);
 }
 .dark .amanah-card-teal {
-  background-image: linear-gradient(145deg, rgba(8, 68, 72, 0.42) 0%, #001e2b 72%);
-  border-color: rgba(45, 212, 191, 0.24);
+  background-image: linear-gradient(145deg, rgba(0, 165, 155, 0.38) 0%, #001f2f 72%);
+  border-color: rgba(0, 245, 224, 0.4);
 }
 .classic .amanah-card-teal {
-  background-image: linear-gradient(145deg, #f0fdfa 0%, #ffffff 72%);
-  border-color: rgba(13, 148, 136, 0.24);
+  background-image: linear-gradient(145deg, #ffe8cf 0%, #fff6ec 58%, #ffffff 100%);
+  border-color: rgba(255, 110, 0, 0.4);
 }
 
 .amanah-card-amber {
-  background-image: linear-gradient(145deg, #fffbeb 0%, #ffffff 70%);
-  border-color: rgba(245, 158, 11, 0.28);
+  background-image: linear-gradient(145deg, #ffe9b0 0%, #fff8e2 58%, #ffffff 100%);
+  border-color: rgba(255, 153, 0, 0.46);
 }
 .dark .amanah-card-amber {
-  background-image: linear-gradient(145deg, rgba(120, 53, 15, 0.28) 0%, #001e2b 74%);
-  border-color: rgba(251, 191, 36, 0.22);
+  background-image: linear-gradient(145deg, rgba(217, 119, 6, 0.36) 0%, #001f2f 74%);
+  border-color: rgba(255, 196, 36, 0.4);
+}
+.classic .amanah-card-amber {
+  background-image: linear-gradient(145deg, #ffe5a3 0%, #fff6de 58%, #ffffff 100%);
+  border-color: rgba(255, 149, 0, 0.46);
 }
 
 .amanah-card-sky {
-  background-image: linear-gradient(145deg, #f0f9ff 0%, #ffffff 70%);
-  border-color: rgba(14, 165, 233, 0.28);
+  background-image: linear-gradient(145deg, #c7ebff 0%, #eaf7ff 58%, #ffffff 100%);
+  border-color: rgba(0, 158, 255, 0.42);
 }
 .dark .amanah-card-sky {
-  background-image: linear-gradient(145deg, rgba(12, 74, 110, 0.3) 0%, #001e2b 74%);
-  border-color: rgba(56, 189, 248, 0.22);
+  background-image: linear-gradient(145deg, rgba(2, 132, 199, 0.36) 0%, #001f2f 74%);
+  border-color: rgba(51, 197, 255, 0.4);
+}
+.classic .amanah-card-sky {
+  background-image: linear-gradient(145deg, #cce9ff 0%, #ebf7ff 58%, #ffffff 100%);
+  border-color: rgba(0, 148, 255, 0.4);
 }
 
 .amanah-card-rose {
-  background-image: linear-gradient(145deg, #fff1f2 0%, #ffffff 70%);
-  border-color: rgba(244, 63, 94, 0.26);
+  background-image: linear-gradient(145deg, #ffd1dc 0%, #fff0f4 58%, #ffffff 100%);
+  border-color: rgba(255, 41, 87, 0.4);
 }
 .dark .amanah-card-rose {
-  background-image: linear-gradient(145deg, rgba(136, 19, 55, 0.28) 0%, #001e2b 74%);
-  border-color: rgba(251, 113, 133, 0.22);
+  background-image: linear-gradient(145deg, rgba(225, 29, 72, 0.36) 0%, #001f2f 74%);
+  border-color: rgba(255, 92, 127, 0.4);
+}
+.classic .amanah-card-rose {
+  background-image: linear-gradient(145deg, #ffd0db 0%, #ffeff3 58%, #ffffff 100%);
+  border-color: rgba(255, 36, 83, 0.42);
 }
 
 .amanah-card-indigo {
-  background-image: linear-gradient(145deg, #eef2ff 0%, #ffffff 70%);
-  border-color: rgba(99, 102, 241, 0.25);
+  background-image: linear-gradient(145deg, #d7dbff 0%, #eff0ff 58%, #ffffff 100%);
+  border-color: rgba(82, 85, 255, 0.38);
 }
 .dark .amanah-card-indigo {
-  background-image: linear-gradient(145deg, rgba(49, 46, 129, 0.3) 0%, #001e2b 74%);
-  border-color: rgba(129, 140, 248, 0.22);
+  background-image: linear-gradient(145deg, rgba(79, 70, 229, 0.38) 0%, #001f2f 74%);
+  border-color: rgba(130, 134, 255, 0.4);
+}
+.classic .amanah-card-indigo {
+  background-image: linear-gradient(145deg, #d9d6ff 0%, #f1f0ff 58%, #ffffff 100%);
+  border-color: rgba(85, 77, 255, 0.38);
 }
 
 .auth-grid-bg {
