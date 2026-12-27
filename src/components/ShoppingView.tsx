@@ -369,13 +369,19 @@ export function ShoppingView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-slate-100 dark:border-[#163948]">
           <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 min-w-0">
             <Calculator className="w-4 h-4 text-emerald-700 dark:text-emerald-400 classic:text-[#f85606] shrink-0" />
-            <span className="truncate font-mono tabular-nums">
+            <span className="truncate">
               {parsedUnitPrice > 0 ? (
                 <>
-                  {formatDigitsForLanguage(formatNumCompact(parsedUnits > 0 ? parsedUnits : 1), settings.language)}
-                  {unit ? ` ${unitLabel(unit)}` : ''} × {symbol}
-                  {formatDigitsForLanguage(formatNumCompact(parsedUnitPrice), settings.language)} ={' '}
-                  <strong className="text-sm text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                  <span className="font-mono tabular-nums">
+                    {formatDigitsForLanguage(formatNumCompact(parsedUnits > 0 ? parsedUnits : 1), settings.language)}
+                  </span>
+                  {unit ? ` ${unitLabel(unit)}` : ''} ×{' '}
+                  <span className="font-mono tabular-nums">
+                    {symbol}
+                    {formatDigitsForLanguage(formatNumCompact(parsedUnitPrice), settings.language)}
+                  </span>{' '}
+                  ={' '}
+                  <strong className="font-mono tabular-nums text-sm text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
                     {money(calculatedTotal)}
                   </strong>
                 </>
@@ -516,7 +522,7 @@ export function ShoppingView({
                         {item.name}
                       </p>
                       {item.quantity && (
-                        <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400 truncate">
                           {item.quantity}
                         </p>
                       )}

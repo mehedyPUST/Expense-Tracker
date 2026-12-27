@@ -317,10 +317,10 @@ export function GoalsView({
                           : 'Remaining'}
                     </p>
                     <p
-                      className={`mt-0.5 text-sm font-mono tabular-nums font-medium ${
+                      className={`mt-0.5 text-sm font-medium ${
                         complete
                           ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-slate-700 dark:text-slate-300'
+                          : 'font-mono tabular-nums text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {complete ? t.goalComplete : money(remaining, { decimals: 0 })}
@@ -329,10 +329,23 @@ export function GoalsView({
                 </div>
 
                 {!complete && monthlyNeeded > 0 && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                    {settings.language === 'bn'
-                      ? `লক্ষ্য পূরণে মাসে প্রয়োজন ≈ ${money(monthlyNeeded, { decimals: 0 })}`
-                      : `Target pace ≈ ${money(monthlyNeeded, { decimals: 0 })} / month`}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {settings.language === 'bn' ? (
+                      <>
+                        লক্ষ্য পূরণে মাসে প্রয়োজন ≈{' '}
+                        <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                          {money(monthlyNeeded, { decimals: 0 })}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Target pace ≈{' '}
+                        <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                          {money(monthlyNeeded, { decimals: 0 })}
+                        </span>{' '}
+                        / month
+                      </>
+                    )}
                   </p>
                 )}
 

@@ -523,10 +523,20 @@ export function OverviewView({
 
       {/* Actionable Real-Data Insights Strip */}
       {analytics &&
-        (analytics.insights.topExpenseAmount > 0 ||
-          analytics.insights.fastestGrowingCategory ||
-          settings.monthlyIncomeGoal > 0) && (
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        (() => {
+          const insightCount =
+            (settings.monthlyIncomeGoal > 0 ? 1 : 0) +
+            (analytics.insights.topExpenseAmount > 0 ? 1 : 0) +
+            (analytics.insights.fastestGrowingCategory ? 1 : 0);
+          if (insightCount === 0) return null;
+          const gridColsClass =
+            insightCount === 1
+              ? 'md:grid-cols-1'
+              : insightCount === 2
+                ? 'md:grid-cols-2'
+                : 'md:grid-cols-3';
+          return (
+          <section className={`grid grid-cols-1 ${gridColsClass} gap-3`}>
             {settings.monthlyIncomeGoal > 0 && (
               <div className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#001e2b] border p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -614,7 +624,8 @@ export function OverviewView({
               </button>
             )}
           </section>
-        )}
+          );
+        })()}
 
       {/* Live Wallet Balances & Net Worth Strip */}
       {(analytics?.walletBalances ?? []).length > 0 && (
@@ -635,9 +646,9 @@ export function OverviewView({
                   {money(totalLiquid, { decimals: 0 })}
                 </span>
                 {(netWorthInfo.receivables > 0 || netWorthInfo.payables > 0) && (
-                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     · {settings.language === 'bn' ? 'নেট সম্পদ' : 'Net Worth'}:{' '}
-                    <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                    <strong className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                       {money(netWorthInfo.netWorth, { decimals: 0 })}
                     </strong>
                   </span>
@@ -1101,7 +1112,7 @@ export function OverviewView({
                     ? 'bg-rose-600 dark:bg-rose-500'
                     : warn
                       ? 'bg-amber-500'
-                      : 'bg-teal-600 dark:bg-teal-500';
+                      : 'bg-emerald-600 dark:bg-[#00ed64]';
                   return (
                     <button
                       key={b.id}
@@ -1175,8 +1186,11 @@ export function OverviewView({
                       <p className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
                         {bill.title}
                       </p>
-                      <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                        {money(bill.amount, { decimals: 0 })} · {translateAccount(bill.account, settings.language)}
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="font-mono tabular-nums">
+                          {money(bill.amount, { decimals: 0 })}
+                        </span>{' '}
+                        · {translateAccount(bill.account, settings.language)}
                       </p>
                     </div>
                     {(onOpenRecordRecurring || onRecordRecurring) && (

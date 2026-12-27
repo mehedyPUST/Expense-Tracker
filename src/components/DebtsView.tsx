@@ -334,11 +334,12 @@ export function DebtsView({
                     )}
 
                     <div>
-                      <div className="flex items-baseline justify-between text-xs font-mono tabular-nums mb-1.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs mb-1.5">
                         <span className="text-slate-900 dark:text-slate-100 font-semibold">
-                          {t.remainingDue}: {money(remaining)}
+                          {t.remainingDue}:{' '}
+                          <span className="font-mono tabular-nums">{money(remaining)}</span>
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {money(debt.paidAmount)} / {money(debt.amount)}
                         </span>
                       </div>

@@ -349,25 +349,38 @@ export function BudgetsView({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span>
-                    {t.spent}: {money(b.spent ?? 0)}
+                    {t.spent}:{' '}
+                    <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200">
+                      {money(b.spent ?? 0)}
+                    </span>
                   </span>
                   <span>
-                    {t.budgetLimit}: {money(b.limit)}
+                    {t.budgetLimit}:{' '}
+                    <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200">
+                      {money(b.limit)}
+                    </span>
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
                     {(b.remaining ?? 0) >= 0 ? t.remaining : t.exceededBy}:{' '}
-                    <strong className={over ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}>
+                    <strong
+                      className={`font-mono tabular-nums ${
+                        over ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'
+                      }`}
+                    >
                       {money(Math.abs(b.remaining ?? 0))}
                     </strong>
                   </span>
                   {(b.dailyAllowance ?? 0) > 0 && (
                     <span>
-                      {t.dailyAllowance}: {money(b.dailyAllowance ?? 0)}
+                      {t.dailyAllowance}:{' '}
+                      <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                        {money(b.dailyAllowance ?? 0)}
+                      </span>
                     </span>
                   )}
                 </div>

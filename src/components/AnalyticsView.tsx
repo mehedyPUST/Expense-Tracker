@@ -214,15 +214,24 @@ export function AnalyticsView({
           {formatShortDate(getTodayDate(), settings.language)}
         </p>
         {analytics && (
-          <div className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-sm font-mono tabular-nums">
+          <div className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-sm">
             <span>
-              {t.kpiTotalIncome}: {money(analytics.summary.totalIncome, { decimals: 0 })}
+              {t.kpiTotalIncome}:{' '}
+              <span className="font-mono tabular-nums font-medium">
+                {money(analytics.summary.totalIncome, { decimals: 0 })}
+              </span>
             </span>
             <span>
-              {t.kpiTotalExpense}: {money(analytics.summary.totalExpense, { decimals: 0 })}
+              {t.kpiTotalExpense}:{' '}
+              <span className="font-mono tabular-nums font-medium">
+                {money(analytics.summary.totalExpense, { decimals: 0 })}
+              </span>
             </span>
             <span>
-              {t.kpiNetBalance}: {money(analytics.summary.netBalance, { signed: true, decimals: 0 })}
+              {t.kpiNetBalance}:{' '}
+              <span className="font-mono tabular-nums font-medium">
+                {money(analytics.summary.netBalance, { signed: true, decimals: 0 })}
+              </span>
             </span>
           </div>
         )}
@@ -705,9 +714,13 @@ export function AnalyticsView({
                         }}
                       />
                     </div>
-                    <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 text-right whitespace-nowrap shrink-0">
-                      {item.percent.toFixed(1)}% · {t.avgPerEntry}{' '}
-                      {money(item.avg, { decimals: 0 })}
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 text-right whitespace-nowrap shrink-0">
+                      <span className="font-mono tabular-nums">{item.percent.toFixed(1)}%</span>
+                      {' · '}
+                      {t.avgPerEntry}{' '}
+                      <span className="font-mono tabular-nums">
+                        {money(item.avg, { decimals: 0 })}
+                      </span>
                     </span>
                   </div>
                 </button>
