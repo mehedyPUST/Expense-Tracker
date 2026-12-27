@@ -1,4 +1,16 @@
-import { ArrowUpRight, Cloud, Lock, Moon, PieChart, Sparkles, Sun, Wallet } from 'lucide-react';
+'use client';
+
+import {
+  AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Cloud,
+  Lock,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Wallet,
+} from 'lucide-react';
 import type { Language, ThemeMode } from '../types';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
@@ -23,151 +35,193 @@ export function AuthGate({
 }: AuthGateProps) {
   const bn = language === 'bn';
 
+  const previewRows = bn
+    ? [
+        { label: 'মাসিক বেতন', sub: 'ব্যাংক · আয়', amount: '+৳৭২,০০০', income: true },
+        { label: 'মাসিক বাজার', sub: 'কার্ড · গ্রোসারিজ', amount: '−৳৩,৪৫০', income: false },
+        { label: 'বিদ্যুৎ ও গ্যাস', sub: 'বিকাশ · বিল', amount: '−৳১,৮৯০', income: false },
+      ]
+    : [
+        { label: 'Monthly salary', sub: 'Bank · Income', amount: '+৳72,000', income: true },
+        { label: 'Groceries run', sub: 'Card · Groceries', amount: '−৳3,450', income: false },
+        { label: 'Power & gas bill', sub: 'bKash · Utilities', amount: '−৳1,890', income: false },
+      ];
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F7F9] dark:bg-[#070A11] text-slate-900 dark:text-slate-100">
-      {/* Left Brand Showcase Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:w-[48%] xl:w-[50%] relative overflow-hidden bg-[#0B1220] text-white flex-col justify-between p-10 xl:p-14 border-r border-slate-800/80">
-        {/* Ambient architectural grid & subtle emerald glow */}
-        <div className="absolute inset-0 auth-grid-bg opacity-60 pointer-events-none" />
+      {/* Left Editorial Brand Panel (Desktop) */}
+      <aside className="hidden lg:flex lg:w-[50%] xl:w-[52%] relative overflow-hidden bg-[#071118] text-white flex-col justify-between p-10 xl:p-14">
+        {/* Generated architectural backdrop with resilient CSS gradient fallback underneath */}
         <div
-          className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full pointer-events-none"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle, rgba(20, 184, 166, 0.22) 0%, rgba(15, 118, 110, 0.05) 55%, transparent 72%)',
+              'linear-gradient(145deg, #071319 0%, #0A1E24 45%, #061016 100%)',
           }}
         />
+        <img
+          src="/images/wafir_auth_backdrop.jpg"
+          alt=""
+          referrerPolicy="no-referrer"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-85 pointer-events-none select-none"
+        />
+        {/* Measured scrim ensuring crisp >7:1 text contrast over photo */}
         <div
-          className="absolute -bottom-28 -left-20 w-[360px] h-[360px] rounded-full pointer-events-none"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 68%)',
+              'linear-gradient(180deg, rgba(6, 14, 20, 0.72) 0%, rgba(6, 14, 20, 0.56) 44%, rgba(6, 12, 18, 0.90) 100%)',
           }}
         />
 
-        {/* Brand mark */}
+        {/* Brand Lockup */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/35 text-teal-300 flex items-center justify-center">
-            <Wallet className="w-4.5 h-4.5" />
+          <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-300/35 text-teal-200 flex items-center justify-center shrink-0 backdrop-blur-sm">
+            <Wallet className="w-5 h-5" />
           </div>
-          <div>
-            <p className="text-base font-bold tracking-tight leading-none">
+          <div className="min-w-0">
+            <p className="text-[17px] font-bold tracking-tight leading-none text-white whitespace-nowrap">
               {bn ? 'ওয়াফির' : 'Wafir'}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] font-medium text-teal-100/75 mt-1 tracking-wide whitespace-nowrap">
               Expense Tracker
             </p>
           </div>
         </div>
 
-        {/* Center editorial statement + minimalist ledger preview */}
+        {/* Center Editorial Headline + Frosted Preview Ledger */}
         <div className="relative z-10 max-w-lg space-y-8 my-auto py-8">
-          <div className="space-y-4">
-            <h2 className="text-3xl xl:text-[40px] font-semibold tracking-tight leading-[1.14] text-white">
+          <div className="space-y-3.5">
+            <h2
+              className="text-3xl xl:text-[40px] font-semibold tracking-tight leading-[1.16] text-white"
+              style={{ textWrap: 'balance' }}
+            >
               {bn
-                ? 'প্রতিদিনের হিসাব, বাজেট ও সঞ্চয়—একটি শান্ত ও পরিষ্কার ড্যাশবোর্ডে।'
-                : 'Clarity over every taka, budget, and savings goal.'}
+                ? 'প্রতিদিনের হিসাব, বাজেট ও সঞ্চয়—সবকিছু একটি শান্ত ও গোছানো জায়গায়।'
+                : 'Quiet clarity over every expense, budget, and savings goal.'}
             </h2>
-            <p className="text-sm xl:text-[15px] text-slate-400 leading-relaxed max-w-md">
+            <p className="text-sm xl:text-[15px] text-slate-200/80 leading-relaxed max-w-md">
               {bn
-                ? 'দ্রুত বাংলা বা ইংরেজিতে খরচ লিখুন, ক্যাশ ফ্লো বিশ্লেষণ দেখুন এবং আপনার Google অ্যাকাউন্টে নিরাপদে ব্যাকআপ রাখুন।'
-                : 'Log expenses in seconds in Bengali or English, understand your monthly safe-to-spend pace, and keep encrypted account-bound backups.'}
+                ? 'বাংলা বা ইংরেজিতে কয়েক সেকেন্ডে খরচ লিখুন, মাসের খরচযোগ্য সীমা জানুন এবং Google অ্যাকাউন্টে নিরাপদে রাখুন।'
+                : 'Log entries in seconds in Bengali or English, see your real safe-to-spend balance, and keep every record privately backed up.'}
             </p>
           </div>
 
-          {/* Minimalist architectural product preview */}
-          <div className="rounded-2xl bg-slate-900/95 border border-white/10 p-5 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
+          {/* Single-elevation frosted ledger preview */}
+          <div className="rounded-2xl bg-[#09131C]/72 backdrop-blur-md border border-white/14 p-5 sm:p-6 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)]">
+            <div className="flex items-end justify-between gap-4 pb-4 border-b border-white/10">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">
-                  {bn ? 'নিরাপদে খরচযোগ্য' : 'Safe to spend'}
+                <p className="text-xs text-slate-300/80 font-medium">
+                  {bn ? 'এই মাসে নিরাপদে খরচযোগ্য' : 'Safe to spend this month'}
                 </p>
-                <p className="mt-1 text-2xl font-mono tabular-nums font-semibold text-white">
-                  ৳৪২,৮৫০
+                <p className="mt-1.5 text-[28px] font-mono tabular-nums font-semibold text-white tracking-tight leading-none">
+                  {bn ? '৳৪২,৮৫০' : '৳42,850'}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-300">
+              <div className="flex items-center gap-1 text-xs font-mono tabular-nums text-teal-300 shrink-0 pb-0.5">
                 <ArrowUpRight className="w-3.5 h-3.5" />
-                38.4%
-              </span>
+                <span>{bn ? '৩৮.৪% সঞ্চয়' : '38.4% saved'}</span>
+              </div>
             </div>
 
-            {/* Clean multi-segment track */}
-            <div className="space-y-2">
-              <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden flex">
+            {/* Clean multi-segment budget progress track */}
+            <div className="py-4 space-y-2 border-b border-white/10">
+              <div className="h-2 w-full rounded-full bg-white/12 overflow-hidden flex">
                 <div className="h-full w-[44%] bg-teal-400" />
-                <div className="h-full w-[16%] bg-amber-400" />
-                <div className="h-full w-[40%] bg-emerald-400/35" />
+                <div className="h-full w-[16%] bg-amber-300" />
+                <div className="h-full w-[40%] bg-emerald-300/30" />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums">
+              <div className="flex items-center justify-between text-[11px] text-slate-300/80 font-mono tabular-nums">
                 <span>{bn ? 'খরচ ৪৪%' : 'Spent 44%'}</span>
-                <span>{bn ? 'বিল ১৬%' : 'Bills 16%'}</span>
-                <span>{bn ? 'বাকি ৪০%' : 'Left 40%'}</span>
+                <span>{bn ? 'নিয়মিত বিল ১৬%' : 'Bills 16%'}</span>
+                <span>{bn ? 'বাকি ৪০%' : 'Remaining 40%'}</span>
               </div>
             </div>
 
-            {/* Minimal SVG sparkline */}
-            <svg
-              viewBox="0 0 360 64"
-              className="w-full h-14 overflow-visible"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="authSparkFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0 48 C 40 44, 65 26, 105 32 C 145 38, 175 18, 220 22 C 265 26, 295 10, 360 12 L 360 64 L 0 64 Z"
-                fill="url(#authSparkFill)"
-              />
-              <path
-                d="M0 48 C 40 44, 65 26, 105 32 C 145 38, 175 18, 220 22 C 265 26, 295 10, 360 12"
-                fill="none"
-                stroke="#2DD4BF"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <circle cx="360" cy="12" r="3.5" fill="#2DD4BF" />
-            </svg>
+            {/* Clean unboxed hairline sample rows */}
+            <div className="pt-2 divide-y divide-white/8">
+              {previewRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="py-2.5 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        row.income
+                          ? 'bg-emerald-400/15 text-emerald-300'
+                          : 'bg-white/8 text-slate-300'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {row.income ? (
+                        <ArrowDownLeft className="w-3.5 h-3.5" />
+                      ) : (
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-white truncate">
+                        {row.label}
+                      </p>
+                      <p className="text-[11px] text-slate-300/70 truncate">
+                        {row.sub}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[13px] font-mono tabular-nums font-semibold whitespace-nowrap shrink-0 ${
+                      row.income ? 'text-emerald-300' : 'text-slate-100'
+                    }`}
+                  >
+                    {row.amount}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Bottom concise capability line */}
-        <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
-          <span className="inline-flex items-center gap-1.5">
-            <PieChart className="w-3.5 h-3.5 text-teal-400" />
-            {bn ? 'স্মার্ট বাজেট ও ক্যাশ ফ্লো' : 'Budgets & cash flow'}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Cloud className="w-3.5 h-3.5 text-teal-400" />
-            {bn ? 'ফ্রি ক্লাউড ব্যাকআপ' : 'Free cloud backups'}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-            {bn ? 'বাংলা ও ইংরেজি' : 'Bengali & English'}
-          </span>
+        {/* Quiet unboxed metadata line */}
+        <div className="relative z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-300/80">
+          <span>{bn ? 'বাজেট ও বিশ্লেষণ' : 'Budgets & analytics'}</span>
+          <span aria-hidden="true" className="text-slate-500">·</span>
+          <span>{bn ? 'ফ্রি ক্লাউড ব্যাকআপ' : 'Free cloud backup'}</span>
+          <span aria-hidden="true" className="text-slate-500">·</span>
+          <span>{bn ? 'বাংলা ও ইংরেজি' : 'Bengali & English'}</span>
         </div>
       </aside>
 
-      {/* Right Sign-in Workspace */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top utility bar */}
-        <header className="flex items-center justify-between lg:justify-end px-5 sm:px-8 h-16 shrink-0">
-          <div className="flex lg:hidden items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center shrink-0">
+      {/* Right Sign-In Workspace */}
+      <div className="flex-1 flex flex-col min-w-0 relative overflow-hidden">
+        {/* Subtle calm surface tint matching app theme */}
+        <div
+          className="absolute inset-0 pointer-events-none surface-hero opacity-90"
+          aria-hidden="true"
+        />
+
+        {/* Top Utility Bar */}
+        <header className="relative z-10 flex items-center justify-between lg:justify-end px-5 sm:px-8 h-16 shrink-0">
+          <div className="flex lg:hidden items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 dark:from-teal-500 dark:to-teal-700 text-white flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4" />
             </div>
-            <span className="text-base font-bold tracking-tight">
-              {bn ? 'ওয়াফির' : 'Wafir'}
-            </span>
+            <div className="min-w-0">
+              <span className="block text-[15px] font-bold tracking-tight leading-none text-slate-900 dark:text-slate-50 whitespace-nowrap">
+                {bn ? 'ওয়াফির' : 'Wafir'}
+              </span>
+              <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">
+                Expense Tracker
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="min-h-[38px] px-3 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] px-3.5 text-xs font-medium rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer whitespace-nowrap"
             >
               {bn ? 'English' : 'বাংলা'}
             </button>
@@ -175,39 +229,56 @@ export function AuthGate({
               type="button"
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0D121D] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         </header>
 
-        {/* Centered clean sign-in column */}
-        <main className="flex-1 flex items-center justify-center px-5 pb-14 sm:pb-20">
-          <div className="w-full max-w-[380px] space-y-7 animate-panel-in">
-            <div className="space-y-2.5">
-              <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                {bn ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'Welcome back to Wafir'}
-              </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                {bn
-                  ? 'Google দিয়ে সাইন ইন করে আপনার দৈনন্দিন লেনদেন, বাজেট ও সঞ্চয়ের লক্ষ্য নিরাপদে পরিচালনা করুন।'
-                  : 'Sign in with Google to manage your transactions, monthly budgets, and account-linked cloud backups.'}
-              </p>
-            </div>
+        {/* Centered Single-Elevation Sign-In Card */}
+        <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 pb-12 pt-4 sm:pb-16">
+          <div className="w-full max-w-[420px] space-y-5 animate-panel-in">
+            <div className="rounded-2xl bg-white dark:bg-[#0D121D] border border-slate-200/85 dark:border-slate-800/90 surface-card p-6 sm:p-8 space-y-6">
+              {/* Mobile-visible / desktop refined brand emblem */}
+              <div className="space-y-4">
+                <div className="w-11 h-11 rounded-2xl bg-teal-600/10 dark:bg-teal-400/12 border border-teal-700/15 dark:border-teal-400/20 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                  <Wallet className="w-5 h-5" />
+                </div>
 
-            {notice && (
-              <div
-                role="alert"
-                className="rounded-xl px-4 py-3 text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/70 text-rose-800 dark:text-rose-200 leading-relaxed"
-              >
-                {notice}
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
+                    {bn ? 'ওয়াফির' : 'Wafir'}
+                    <span aria-hidden="true" className="mx-1.5 text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-normal">
+                      Expense Tracker
+                    </span>
+                  </p>
+                  <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-tight">
+                    {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to Wafir'}
+                  </h1>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {bn
+                      ? 'Google দিয়ে সাইন ইন করে দৈনন্দিন লেনদেন, বাজেট ও সঞ্চয়ের লক্ষ্য নিরাপদে পরিচালনা করুন।'
+                      : 'Continue with your Google account to manage daily expenses, budgets, and cloud backups.'}
+                  </p>
+                </div>
               </div>
-            )}
 
-            <div className="space-y-4">
+              {notice && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-xs bg-rose-50 dark:bg-rose-950/45 border border-rose-200/90 dark:border-rose-900/70 text-rose-800 dark:text-rose-200 leading-relaxed"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  <span>{notice}</span>
+                </div>
+              )}
+
               <GoogleSignInButton
                 onClick={onSignIn}
+                loading={isSigningIn}
                 disabled={isSigningIn}
                 fullWidth
                 label={
@@ -216,35 +287,44 @@ export function AuthGate({
                       ? 'সাইন-ইন হচ্ছে...'
                       : 'Signing in...'
                     : bn
-                      ? 'Google দিয়ে সাইন ইন করুন'
+                      ? 'Google দিয়ে চালিয়ে যান'
                       : 'Continue with Google'
                 }
               />
 
-              <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5 text-xs text-slate-500 dark:text-slate-400">
+              {/* Clean unboxed trust assurances */}
+              <div className="pt-5 border-t border-slate-200/75 dark:border-slate-800/80 space-y-3 text-xs text-slate-600 dark:text-slate-400">
                 <div className="flex items-start gap-2.5">
-                  <Cloud className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <Cloud className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                   <span>
                     {bn
-                      ? 'কোনো কার্ড বা অতিরিক্ত সেটআপ ছাড়াই সম্পূর্ণ ফ্রি ক্লাউড ব্যাকআপ।'
-                      : 'Free cloud backup and restore linked directly to your account.'}
+                      ? 'কোনো কার্ড ছাড়াই সম্পূর্ণ ফ্রি ক্লাউড ব্যাকআপ ও সিঙ্ক।'
+                      : 'Free automatic cloud backup and restore—no card needed.'}
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <Lock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <Lock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                   <span>
                     {bn
-                      ? 'আপনার প্রতিটি ব্যাকআপ কেবল আপনার যাচাইকৃত Google অ্যাকাউন্টেই সুরক্ষিত থাকে।'
-                      : 'Every backup stays strictly locked to your verified Google UID.'}
+                      ? 'প্রতিটি হিসাব কেবল আপনার যাচাইকৃত Google অ্যাকাউন্টেই সুরক্ষিত থাকে।'
+                      : 'Every record stays privately scoped to your verified Google account.'}
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <span>
+                    {bn
+                      ? 'অতিরিক্ত কোনো পাসওয়ার্ড মনে রাখার ঝামেলা নেই।'
+                      : 'One-tap Google sign-in with no separate password to remember.'}
                   </span>
                 </div>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="text-center text-xs text-slate-500 dark:text-slate-500">
               {bn
-                ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ চালু রাখুন।'
-                : 'Make sure browser pop-ups are allowed when signing in.'}
+                ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
+                : 'Allow pop-ups in your browser to complete sign-in.'}
             </p>
           </div>
         </main>

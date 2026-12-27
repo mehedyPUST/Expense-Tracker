@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
@@ -87,9 +89,7 @@ type TabKey =
   | 'settings'
   | 'admin';
 
-import defaultProfileAvatar from './assets/images/user_profile_avatar_1798308188760.jpg';
-
-const PROFILE_AVATAR = defaultProfileAvatar;
+const PROFILE_AVATAR = '/images/user_profile_avatar.jpg';
 
 const FALLBACK_SETTINGS: AppSettings = {
   language: 'bn',
@@ -159,13 +159,17 @@ export default function App() {
     category: 'all',
     account: 'all',
   });
-  const [privacyMode, setPrivacyMode] = useState<boolean>(() => {
+  const [privacyMode, setPrivacyMode] = useState<boolean>(false);
+
+  useEffect(() => {
     try {
-      return window.localStorage.getItem('artho_privacy') === 'true';
+      if (window.localStorage.getItem('artho_privacy') === 'true') {
+        setPrivacyMode(true);
+      }
     } catch {
-      return false;
+      // ignore storage errors
     }
-  });
+  }, []);
 
   const togglePrivacy = useCallback(() => {
     setPrivacyMode((prev) => {
