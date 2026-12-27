@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import Script from 'next/script';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { DisableNumberInputWheel } from '../components/DisableNumberInputWheel';
 import './globals.css';
@@ -49,7 +50,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <Script id="wafir-theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

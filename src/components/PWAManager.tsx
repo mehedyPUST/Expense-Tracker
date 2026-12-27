@@ -13,6 +13,28 @@ export function PWAManager({ uid, onOnlineSync, onUpdateReady }: PWAManagerProps
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
+    if (process.env.NODE_ENV !== 'production') {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(registrations.map((reg) => reg.unregister()))
+        )
+        .catch(() => undefined);
+      if ('caches' in window) {
+        void caches
+          .keys()
+          .then((keys) =>
+            Promise.all(
+              keys
+                .filter((key) => key.startsWith('wafir-pwa-'))
+                .map((key) => caches.delete(key))
+            )
+          )
+          .catch(() => undefined);
+      }
+      return;
+    }
+
     let registration: ServiceWorkerRegistration | undefined;
     let mounted = true;
 

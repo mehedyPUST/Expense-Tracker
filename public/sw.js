@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wafir-pwa-v2';
+const CACHE_VERSION = 'wafir-pwa-v3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
@@ -191,12 +191,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable Next.js build assets: CacheFirst
+  // Next.js build assets: NetworkFirst with cache fallback for offline support
+  // (avoids stale Turbopack chunk mismatches after code updates)
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
         try {
           const response = await fetch(request);
           if (response.ok) {
@@ -204,6 +203,8 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
           return new Response('', { status: 504 });
         }
       })
