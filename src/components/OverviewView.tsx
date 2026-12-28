@@ -409,23 +409,23 @@ export function OverviewView({
                 )}
               </div>
 
-              {/* Instant Quick-Action Dock — compact single row */}
-              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-1.5">
+              {/* Instant Quick-Action Dock — full-width 3-button row on mobile */}
+              <div className="flex items-center gap-2 pt-1.5 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={onAddEntry}
-                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-semibold leading-none rounded-lg bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-3 text-[12px] font-semibold leading-normal rounded-lg bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                 >
-                  <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                   <span>{t.expense}</span>
                 </button>
                 {onOpenIncome && (
                   <button
                     type="button"
                     onClick={onOpenIncome}
-                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-semibold leading-none rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-3 text-[12px] font-semibold leading-normal rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
-                    <ArrowDownLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    <ArrowDownLeft className="w-3.5 h-3.5 shrink-0" />
                     <span>{t.income}</span>
                   </button>
                 )}
@@ -433,20 +433,10 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onOpenTransfer}
-                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-medium leading-none rounded-lg bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-3 text-[12px] font-medium leading-normal rounded-lg bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
-                    <ArrowLeftRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
+                    <ArrowLeftRight className="w-3.5 h-3.5 shrink-0 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
                     <span>{t.transfer}</span>
-                  </button>
-                )}
-                {onManageWallets && (
-                  <button
-                    type="button"
-                    onClick={onManageWallets}
-                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-medium leading-none rounded-lg bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <SlidersHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-slate-500 dark:text-slate-300" />
-                    <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
                   </button>
                 )}
               </div>
