@@ -18,6 +18,7 @@ import type { AppSettings, Transaction } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { formatDateTimeDDMMYYYY, formatMoney, formatShortDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 
 interface TransactionDetailModalProps {
   tx: Transaction | null;
@@ -61,6 +62,12 @@ export function TransactionDetailModal({
       document.body.style.overflow = prevOverflow;
     };
   }, [tx]);
+
+  const { backdropRef, sheetRef, handleProps, sheetProps } = useSwipeToDismiss({
+    isOpen: Boolean(tx),
+    onClose,
+    disabled: busy !== null,
+  });
 
   if (!tx || typeof document === 'undefined') return null;
 
@@ -123,6 +130,7 @@ export function TransactionDetailModal({
 
   return createPortal(
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -131,40 +139,46 @@ export function TransactionDetailModal({
       aria-modal="true"
       aria-labelledby="tx-detail-title"
     >
-      <div className="w-full max-w-md max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-        <div
-          className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
-          aria-hidden="true"
-        />
+      <div
+        ref={sheetRef}
+        {...sheetProps}
+        className="w-full max-w-md max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in"
+      >
+        <div {...handleProps} className="touch-none shrink-0">
+          <div
+            className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+            aria-hidden="true"
+          />
 
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-[#163948]/80">
-          <div className="flex items-center gap-3 min-w-0">
-            <CategoryIcon category={tx.category} size="md" />
-            <div className="min-w-0">
-              <h2
-                id="tx-detail-title"
-                className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-50 leading-[1.4] break-words"
-              >
-                {tx.title}
-              </h2>
-              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-[1.45] mt-0.5">
-                {typeLabel}
-              </p>
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-[#163948]/80">
+            <div className="flex items-center gap-3 min-w-0">
+              <CategoryIcon category={tx.category} size="md" />
+              <div className="min-w-0">
+                <h2
+                  id="tx-detail-title"
+                  className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-50 leading-[1.4] break-words"
+                >
+                  {tx.title}
+                </h2>
+                <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-[1.45] mt-0.5">
+                  {typeLabel}
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={bn ? 'বন্ধ করুন' : 'Close'}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors shrink-0 cursor-pointer"
+            >
+              <X className="w-4.5 h-4.5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={bn ? 'বন্ধ করুন' : 'Close'}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors shrink-0 cursor-pointer"
-          >
-            <X className="w-4.5 h-4.5" />
-          </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4 space-y-4 overflow-y-auto">
+        <div className="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain">
           {/* Amount Summary */}
           <div
             className={`rounded-xl border px-4 py-3.5 flex flex-col items-center justify-center text-center gap-1 ${heroSurface}`}

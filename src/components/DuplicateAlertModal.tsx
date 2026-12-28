@@ -7,6 +7,7 @@ import type { AppSettings, RecurringRule, Transaction } from '../types';
 import { translateAccount, translateCategory } from '../lib/i18n';
 import { formatMoney, formatShortDate } from '../lib/format';
 import type { DuplicateTxCandidate, DuplicateTxResult } from '../lib/duplicates';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 
 interface DuplicateAlertModalProps {
   open: boolean;
@@ -58,6 +59,12 @@ export function DuplicateAlertModal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, submitting, onCancel]);
+
+  const { backdropRef, sheetRef, handleProps, sheetProps } = useSwipeToDismiss({
+    isOpen: open,
+    onClose: onCancel,
+    disabled: submitting,
+  });
 
   if (!mounted || !open) return null;
 
@@ -112,6 +119,7 @@ export function DuplicateAlertModal({
 
   return createPortal(
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center bg-slate-950/65 p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !submitting) onCancel();
@@ -120,49 +128,55 @@ export function DuplicateAlertModal({
       aria-modal="true"
       aria-labelledby="dup-alert-title"
     >
-      <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-        <div
-          className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
-          aria-hidden="true"
-        />
+      <div
+        ref={sheetRef}
+        {...sheetProps}
+        className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in"
+      >
+        <div {...handleProps} className="touch-none shrink-0">
+          <div
+            className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+            aria-hidden="true"
+          />
 
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3.5 border-b border-slate-100 dark:border-[#163948]">
-          <div className="flex items-start gap-3 min-w-0">
-            <span
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-                isExact
-                  ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-400'
-                  : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-600 dark:text-amber-400'
-              }`}
-            >
-              <AlertTriangle className="w-5 h-5" />
-            </span>
-            <div className="min-w-0">
-              <h2
-                id="dup-alert-title"
-                className="text-base font-bold text-slate-900 dark:text-slate-100"
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3.5 border-b border-slate-100 dark:border-[#163948]">
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                  isExact
+                    ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-400'
+                    : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-600 dark:text-amber-400'
+                }`}
               >
-                {heading}
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                {reasonText}
-              </p>
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <h2
+                  id="dup-alert-title"
+                  className="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
+                  {heading}
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                  {reasonText}
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={onCancel}
+              className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer shrink-0"
+              aria-label={bn ? 'বন্ধ করুন' : 'Close'}
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={onCancel}
-            className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer shrink-0"
-            aria-label={bn ? 'বন্ধ করুন' : 'Close'}
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4 space-y-3.5 max-h-[55dvh] overflow-y-auto">
+        <div className="px-5 py-4 space-y-3.5 max-h-[55dvh] overflow-y-auto overscroll-contain">
           {/* Trying to add */}
           <div className="rounded-xl bg-slate-50 dark:bg-[#001118]/70 border border-slate-200/80 dark:border-[#163948] p-3 space-y-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">

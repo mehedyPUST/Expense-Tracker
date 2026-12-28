@@ -21,6 +21,7 @@ import {
 import { DateInput } from './DateInput';
 import { NumericInput } from './NumericInput';
 import { DuplicateAlertModal } from './DuplicateAlertModal';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 
 export interface RecurringRecordOverrides {
   account: string;
@@ -148,6 +149,12 @@ export function RecurringRecordModal({
     [rule]
   );
 
+  const { backdropRef, sheetRef, handleProps, sheetProps } = useSwipeToDismiss({
+    isOpen: Boolean(rule),
+    onClose,
+    disabled: submitting || Boolean(dupState),
+  });
+
   if (!mounted || !rule) return null;
 
   const commitRecord = async (payload: RecurringRecordOverrides) => {
@@ -226,6 +233,7 @@ export function RecurringRecordModal({
     <>
       {createPortal(
         <div
+          ref={backdropRef}
           className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 animate-backdrop-in"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && !submitting) onClose();
@@ -234,29 +242,39 @@ export function RecurringRecordModal({
           aria-modal="true"
           aria-labelledby="rec-record-title"
         >
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#163948]">
-              <div className="min-w-0">
-                <h2
-                  id="rec-record-title"
-                  className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+          <div
+            ref={sheetRef}
+            {...sheetProps}
+            className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in overscroll-contain"
+          >
+            <div {...handleProps} className="touch-none shrink-0">
+              <div
+                className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+                aria-hidden="true"
+              />
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#163948]">
+                <div className="min-w-0">
+                  <h2
+                    id="rec-record-title"
+                    className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+                  >
+                    {bn ? 'নিয়মিত বিল / আয় যুক্ত করুন' : 'Confirm & Record Schedule'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {translateCategory(rule.category, settings.language)} ·{' '}
+                    {rule.type === 'income' ? t.income : t.expense}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={onClose}
+                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer shrink-0"
+                  aria-label={t.close}
                 >
-                  {bn ? 'নিয়মিত বিল / আয় যুক্ত করুন' : 'Confirm & Record Schedule'}
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  {translateCategory(rule.category, settings.language)} ·{' '}
-                  {rule.type === 'income' ? t.income : t.expense}
-                </p>
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={onClose}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer shrink-0"
-                aria-label={t.close}
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4">

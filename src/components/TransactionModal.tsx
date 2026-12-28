@@ -19,6 +19,7 @@ import {
 } from '../lib/duplicates';
 import { DuplicateAlertModal } from './DuplicateAlertModal';
 import { loadCategoryRules, matchCategoryRule } from '../lib/categoryRules';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 
 interface TransactionModalProps {
   open: boolean;
@@ -327,6 +328,12 @@ export function TransactionModal({
 
   const [savedAnotherNotice, setSavedAnotherNotice] = useState(false);
 
+  const { backdropRef, sheetRef, handleProps, sheetProps } = useSwipeToDismiss({
+    isOpen: open,
+    onClose,
+    disabled: submitting || Boolean(dupState),
+  });
+
   if (!open) return null;
 
   const handleTypeSwitch = (next: TransactionType) => {
@@ -563,6 +570,7 @@ export function TransactionModal({
 
   return (
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -571,26 +579,32 @@ export function TransactionModal({
       aria-modal="true"
       aria-labelledby="tx-modal-title"
     >
-      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-        <div
-          className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
-          aria-hidden="true"
-        />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#163948]">
-          <h2
-            id="tx-modal-title"
-            className="text-base font-semibold text-slate-900 dark:text-slate-100"
-          >
-            {editing ? t.editEntry : t.addEntry}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label={t.close}
-          >
-            <X className="w-4 h-4" />
-          </button>
+      <div
+        ref={sheetRef}
+        {...sheetProps}
+        className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in"
+      >
+        <div {...handleProps} className="touch-none shrink-0">
+          <div
+            className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#163948]">
+            <h2
+              id="tx-modal-title"
+              className="text-base font-semibold text-slate-900 dark:text-slate-100"
+            >
+              {editing ? t.editEntry : t.addEntry}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label={t.close}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <form

@@ -15,6 +15,7 @@ import {
 } from '../lib/wallets';
 import { formatDigitsForLanguage } from '../lib/digits';
 import { NumericInput } from './NumericInput';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 
 export interface WalletAdjustment {
   account: string;
@@ -157,6 +158,12 @@ export function WalletManagerModal({
 
   const hasChanges = accountsChanged || pendingAdjustments.length > 0;
 
+  const { backdropRef, sheetRef, handleProps, sheetProps } = useSwipeToDismiss({
+    isOpen: open,
+    onClose,
+    disabled: saving,
+  });
+
   if (!mounted || !open) return null;
 
   const money = (amount: number, signed = false) =>
@@ -236,6 +243,7 @@ export function WalletManagerModal({
 
   return createPortal(
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
@@ -244,41 +252,47 @@ export function WalletManagerModal({
       aria-modal="true"
       aria-labelledby="wallet-manager-title"
     >
-      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-        <div
-          className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
-          aria-hidden="true"
-        />
+      <div
+        ref={sheetRef}
+        {...sheetProps}
+        className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in"
+      >
+        <div {...handleProps} className="touch-none shrink-0">
+          <div
+            className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
+            aria-hidden="true"
+          />
 
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-[#163948] shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 classic:bg-[#fff5ef] border border-emerald-200/70 dark:border-emerald-800/60 classic:border-[#f85606]/30 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4" />
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-[#163948]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 classic:bg-[#fff5ef] border border-emerald-200/70 dark:border-emerald-800/60 classic:border-[#f85606]/30 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h2
+                  id="wallet-manager-title"
+                  className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+                >
+                  {bn ? 'টাকার সোর্স ও বর্তমান ব্যালেন্স' : 'Money Sources & Live Balances'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {bn
+                    ? 'কোথায় এখন কত টাকা আছে সেট করুন — লেনদেনের ড্রপডাউনে লাইভ দেখাবে'
+                    : 'Set where your money lives now — synced live to all dropdowns'}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2
-                id="wallet-manager-title"
-                className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
-              >
-                {bn ? 'টাকার সোর্স ও বর্তমান ব্যালেন্স' : 'Money Sources & Live Balances'}
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                {bn
-                  ? 'কোথায় এখন কত টাকা আছে সেট করুন — লেনদেনের ড্রপডাউনে লাইভ দেখাবে'
-                  : 'Set where your money lives now — synced live to all dropdowns'}
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer shrink-0"
+              aria-label={t.close}
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer shrink-0"
-            aria-label={t.close}
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Live Totals Summary Bar */}
