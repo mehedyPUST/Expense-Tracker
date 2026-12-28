@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Calendar,
@@ -52,7 +53,16 @@ export function TransactionDetailModal({
     setBusy(null);
   }, [tx?.id]);
 
-  if (!tx) return null;
+  useEffect(() => {
+    if (!tx) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [tx]);
+
+  if (!tx || typeof document === 'undefined') return null;
 
   const bn = settings.language === 'bn';
   const t = COPY[settings.language];
@@ -111,9 +121,9 @@ export function TransactionDetailModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 animate-backdrop-in"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 animate-backdrop-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -289,6 +299,7 @@ export function TransactionDetailModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
