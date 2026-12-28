@@ -34,7 +34,7 @@ export function MobileBottomNav({ language, activeTab, onAddEntry }: MobileBotto
             <span className="absolute top-0 w-7 h-0.5 rounded-full bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]" />
           )}
           <Home className="w-5 h-5" />
-          <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
+          <span className="text-[11px] font-semibold leading-[1.35] whitespace-nowrap max-w-full px-0.5">
             {t.navHomeShort}
           </span>
         </Link>
@@ -52,7 +52,7 @@ export function MobileBottomNav({ language, activeTab, onAddEntry }: MobileBotto
             <span className="absolute top-0 w-7 h-0.5 rounded-full bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]" />
           )}
           <ListOrdered className="w-5 h-5" />
-          <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
+          <span className="text-[11px] font-semibold leading-[1.35] whitespace-nowrap max-w-full px-0.5">
             {t.navTransactions}
           </span>
         </Link>
@@ -81,7 +81,7 @@ export function MobileBottomNav({ language, activeTab, onAddEntry }: MobileBotto
             <span className="absolute top-0 w-7 h-0.5 rounded-full bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]" />
           )}
           <PieChart className="w-5 h-5" />
-          <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
+          <span className="text-[11px] font-semibold leading-[1.35] whitespace-nowrap max-w-full px-0.5">
             {t.navBudgets}
           </span>
         </Link>
@@ -99,7 +99,7 @@ export function MobileBottomNav({ language, activeTab, onAddEntry }: MobileBotto
             <span className="absolute top-0 w-7 h-0.5 rounded-full bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]" />
           )}
           <BarChart3 className="w-5 h-5" />
-          <span className="text-[11px] font-semibold leading-none truncate max-w-full px-0.5">
+          <span className="text-[11px] font-semibold leading-[1.35] whitespace-nowrap max-w-full px-0.5">
             {t.navAnalytics}
           </span>
         </Link>

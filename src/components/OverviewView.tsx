@@ -367,7 +367,7 @@ export function OverviewView({
           {/* Primary focal KPI */}
           <div className="min-w-0 space-y-2.5">
             <div className="flex items-center justify-between gap-3 text-[13px] font-medium text-slate-600 dark:text-slate-400">
-              <span className="truncate leading-snug">{t.safeToSpendLabel}</span>
+              <span className="leading-[1.55]">{t.safeToSpendLabel}</span>
               <span className="shrink-0 whitespace-nowrap text-[12.5px] font-normal text-slate-500 dark:text-slate-400">
                 <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                   {daysElapsed}/{daysInMonth}
@@ -409,44 +409,44 @@ export function OverviewView({
                 )}
               </div>
 
-              {/* Instant Quick-Action Dock — symmetric 4-up on mobile, single inline row on desktop */}
-              <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2 pt-2">
+              {/* Instant Quick-Action Dock — compact single row */}
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-1.5">
                 <button
                   type="button"
                   onClick={onAddEntry}
-                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-semibold leading-none rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
+                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-semibold leading-none rounded-lg bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="truncate max-w-full">{t.expense}</span>
+                  <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <span>{t.expense}</span>
                 </button>
                 {onOpenIncome && (
                   <button
                     type="button"
                     onClick={onOpenIncome}
-                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-semibold leading-none rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
+                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-semibold leading-none rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <ArrowDownLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-                    <span className="truncate max-w-full">{t.income}</span>
+                    <ArrowDownLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    <span>{t.income}</span>
                   </button>
                 )}
                 {onOpenTransfer && (
                   <button
                     type="button"
                     onClick={onOpenTransfer}
-                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-medium leading-none rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
+                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-medium leading-none rounded-lg bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <ArrowLeftRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
-                    <span className="truncate max-w-full">{t.transfer}</span>
+                    <ArrowLeftRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
+                    <span>{t.transfer}</span>
                   </button>
                 )}
                 {onManageWallets && (
                   <button
                     type="button"
                     onClick={onManageWallets}
-                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-medium leading-none rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
+                    className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-medium leading-none rounded-lg bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 text-slate-500 dark:text-slate-300" />
-                    <span className="truncate max-w-full">{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
+                    <SlidersHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-slate-500 dark:text-slate-300" />
+                    <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
                   </button>
                 )}
               </div>
@@ -455,33 +455,33 @@ export function OverviewView({
 
           {/* Integrated Secondary Financial Columns */}
           <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-[#163948] shrink-0">
-            <div className="min-w-0 space-y-1">
-              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
+            <div className="min-w-0 space-y-0.5 text-left">
+              <p className="text-[12px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400 leading-[1.55]">
                 {t.kpiTotalIncome}
               </p>
-              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-emerald-700 dark:text-emerald-400 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-[1.3] font-mono tabular-nums font-semibold tracking-[-0.02em] text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                 {money(summary.totalIncome, { decimals: 0 })}
               </p>
               {summary.incomeDeltaPct !== 0 && (
-                <div className="leading-none">{renderDelta(summary.incomeDeltaPct)}</div>
+                <div className="leading-none pt-0.5">{renderDelta(summary.incomeDeltaPct)}</div>
               )}
             </div>
-            <div className="min-w-0 space-y-1">
-              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
+            <div className="min-w-0 space-y-0.5 text-center lg:text-left">
+              <p className="text-[12px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400 leading-[1.55]">
                 {t.kpiTotalExpense}
               </p>
-              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-[1.3] font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 whitespace-nowrap">
                 {money(summary.totalExpense, { decimals: 0 })}
               </p>
               {summary.expenseDeltaPct !== 0 && (
-                <div className="leading-none">{renderDelta(summary.expenseDeltaPct, true)}</div>
+                <div className="leading-none pt-0.5">{renderDelta(summary.expenseDeltaPct, true)}</div>
               )}
             </div>
-            <div className="min-w-0 space-y-1">
-              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
+            <div className="min-w-0 space-y-0.5 text-right lg:text-left">
+              <p className="text-[12px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400 leading-[1.55]">
                 {t.kpiSavingsRate}
               </p>
-              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-[1.3] font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 whitespace-nowrap">
                 {privacyMode ? '••%' : `${summary.savingsRate.toFixed(1)}%`}
               </p>
             </div>
