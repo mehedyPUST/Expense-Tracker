@@ -63,7 +63,7 @@ export function MobileBottomNav({ language, activeTab, onAddEntry }: MobileBotto
           aria-label={t.addEntry}
           className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 cursor-pointer"
         >
-          <span className="w-11 h-11 -mt-3 rounded-2xl bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+          <span className="w-11 h-11 aspect-square shrink-0 -mt-3 rounded-full bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shadow-md ring-4 ring-white dark:ring-[#001e2b] classic:ring-white active:scale-95 transition-transform">
             <Plus className="w-5 h-5 stroke-[2.5]" />
           </span>
         </button>

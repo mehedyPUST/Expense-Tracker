@@ -7,6 +7,7 @@ import {
   Languages,
   Lock,
   Moon,
+  ShieldAlert,
   ShieldCheck,
   Sun,
   Wallet,
@@ -216,6 +217,30 @@ export function AuthGate({
         },
       ];
 
+  const safetyNotice = (
+    <div
+      role="note"
+      className="w-full rounded-xl px-3.5 py-3 border border-amber-200/85 dark:border-amber-800/55 bg-amber-50/85 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 text-left"
+    >
+      <div className="flex items-start gap-2.5">
+        <ShieldAlert
+          className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+          aria-hidden="true"
+        />
+        <div className="space-y-0.5 min-w-0">
+          <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+            {bn ? 'নিরাপত্তা সতর্কতা' : 'Safety Notice'}
+          </p>
+          <p className="text-[12px] leading-relaxed text-amber-900/85 dark:text-amber-100/85">
+            {bn
+              ? 'এই অ্যাপে আপনার ব্যাংক অ্যাকাউন্ট নম্বর, MFS (বিকাশ/নগদ/রকেট) নম্বর, পিন, পাসওয়ার্ড বা NID নম্বরের কোনো প্রয়োজন নেই। অনুগ্রহ করে এসব ব্যক্তিগত ও সংবেদনশীল তথ্য কখনোই এখানে লিখবেন না।'
+              : 'This app never requires your bank account number, MFS (bKash/Nagad/Rocket) number, PIN, password, or NID number. Please never enter these sensitive details anywhere here.'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
   const utilityBar = (embedded = false) => (
     <div
       className={`inline-flex items-center gap-1 p-1 rounded-2xl border transition-colors border-slate-200/85 dark:border-[#163948] classic:border-[#e5e7eb] ${
@@ -353,7 +378,7 @@ export function AuthGate({
 
               <div className="space-y-1">
                 <h2 className="font-display text-[19px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
-                  {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to continue'}
+                  {bn ? 'স্বাগতম' : 'Welcome'}
                 </h2>
                 <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   {bn
@@ -397,6 +422,8 @@ export function AuthGate({
                   </div>
                 ))}
               </div>
+
+              {safetyNotice}
 
               <p className="pt-2.5 border-t border-slate-100 dark:border-[#082b39] text-center text-[11.5px] text-slate-500 dark:text-slate-400">
                 {bn
@@ -484,17 +511,17 @@ export function AuthGate({
               <div className="pt-6">{utilityBar(true)}</div>
             </div>
 
-            {/* Right Column: Focused Sign-In Workspace */}
-            <div className="lg:col-span-6 lg:border-l lg:border-slate-200/80 dark:lg:border-[#163948] classic:lg:border-[#e5e7eb] lg:pl-10 xl:pl-12 py-4">
-              <div className="w-full max-w-[380px] mx-auto space-y-6">
-                <div className="space-y-2">
+            {/* Right Column: Centered Sign-In Workspace */}
+            <div className="lg:col-span-6 self-stretch flex flex-col items-center justify-center text-center lg:border-l lg:border-slate-200/80 dark:lg:border-[#163948] classic:lg:border-[#e5e7eb] lg:pl-10 xl:pl-12 py-4">
+              <div className="w-full max-w-[380px] mx-auto flex flex-col items-center space-y-6">
+                <div className="space-y-2 text-center">
                   <p className="text-xs font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
                     {bn ? 'ব্যক্তিগত হিসাব খাতা' : 'Personal Expense Tracker'}
                   </p>
-                  <h1 className="font-display text-[28px] xl:text-[30px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.22]">
-                    {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to Wafir'}
+                  <h1 className="font-display text-[28px] xl:text-[30px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.22] text-balance">
+                    {bn ? 'স্বাগতম' : 'Welcome'}
                   </h1>
-                  <p className="text-[14px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-[14px] text-slate-600 dark:text-slate-300 leading-relaxed text-balance">
                     {bn
                       ? 'Google দিয়ে সাইন ইন করে দৈনন্দিন লেনদেন, বাজেট ও সঞ্চয়ের লক্ষ্য নিরাপদে পরিচালনা করুন।'
                       : 'Continue with your Google account to manage expenses, budgets, and savings privately.'}
@@ -504,39 +531,45 @@ export function AuthGate({
                 {notice && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px] bg-rose-50 dark:bg-rose-950/45 border border-rose-200/90 dark:border-rose-900/70 text-rose-800 dark:text-rose-200 leading-relaxed"
+                    className="w-full flex items-center justify-center gap-2.5 rounded-xl px-3.5 py-3 text-[13px] bg-rose-50 dark:bg-rose-950/45 border border-rose-200/90 dark:border-rose-900/70 text-rose-800 dark:text-rose-200 leading-relaxed text-left"
                   >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                     <span>{notice}</span>
                   </div>
                 )}
 
-                <GoogleSignInButton
-                  onClick={onSignIn}
-                  loading={isSigningIn}
-                  disabled={isSigningIn}
-                  fullWidth
-                  label={
-                    isSigningIn
-                      ? bn
-                        ? 'সাইন-ইন হচ্ছে...'
-                        : 'Signing in...'
-                      : bn
-                        ? 'Google দিয়ে চালিয়ে যান'
-                        : 'Continue with Google'
-                  }
-                />
-
-                <div className="pt-5 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] space-y-3.5 text-[13px] text-slate-600 dark:text-slate-300">
-                  {trustItems.map(({ icon: Icon, text }) => (
-                    <div key={text} className="flex items-start gap-3">
-                      <Icon className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]" />
-                      <span className="leading-snug">{text}</span>
-                    </div>
-                  ))}
+                <div className="w-full">
+                  <GoogleSignInButton
+                    onClick={onSignIn}
+                    loading={isSigningIn}
+                    disabled={isSigningIn}
+                    fullWidth
+                    label={
+                      isSigningIn
+                        ? bn
+                          ? 'সাইন-ইন হচ্ছে...'
+                          : 'Signing in...'
+                        : bn
+                          ? 'Google দিয়ে চালিয়ে যান'
+                          : 'Continue with Google'
+                    }
+                  />
                 </div>
 
-                <p className="pt-4 border-t border-slate-200/60 dark:border-[#082b39] text-xs text-slate-500 dark:text-slate-400">
+                <div className="w-full pt-5 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] flex flex-col items-center">
+                  <div className="space-y-3 text-[13px] text-slate-600 dark:text-slate-300 text-left max-w-[330px]">
+                    {trustItems.map(({ icon: Icon, text }) => (
+                      <div key={text} className="flex items-start gap-2.5">
+                        <Icon className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]" />
+                        <span className="leading-snug">{text}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {safetyNotice}
+
+                <p className="w-full pt-4 border-t border-slate-200/60 dark:border-[#082b39] text-xs text-slate-500 dark:text-slate-400 text-center">
                   {bn
                     ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
                     : 'Allow pop-ups in your browser to complete sign-in.'}
