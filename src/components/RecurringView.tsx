@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
@@ -447,7 +448,7 @@ export function RecurringView({
 
       {/* Status Filter Tabs */}
       {items.length > 0 && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { key: 'all', label: bn ? `সব (${items.length})` : `All (${items.length})` },
@@ -696,177 +697,204 @@ export function RecurringView({
               return (
                 <div
                   key={rule.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 px-5 sm:px-6 py-4 transition-colors ${
+                  className={`px-4 sm:px-6 py-4 transition-colors ${
                     isPaid
                       ? 'bg-slate-50/45 dark:bg-[#001822]/40'
                       : 'hover:bg-slate-50/70 dark:hover:bg-[#082b39]/35'
                   }`}
                 >
-                  <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className={isPaid ? 'opacity-70' : ''}>
-                      <CategoryIcon category={rule.category} size="md" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p
-                          className={`text-sm font-semibold truncate ${
-                            isPaid
-                              ? 'text-slate-600 dark:text-slate-300'
-                              : 'text-slate-900 dark:text-slate-100'
-                          }`}
-                        >
-                          {rule.title}
-                        </p>
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-lg border whitespace-nowrap ${meta.badgeCls}`}
-                        >
-                          <StatusIcon className="w-3 h-3 shrink-0" />
-                          <span>{meta.label}</span>
-                        </span>
-                        {priceChange && rule.type === 'expense' && (
-                          <span
-                            title={
-                              bn
-                                ? `আগের চক্র: ${money(priceChange.previousAmount)} → সর্বশেষ: ${money(priceChange.latestAmount)}`
-                                : `Previous cycle: ${money(priceChange.previousAmount)} → Latest: ${money(priceChange.latestAmount)}`
-                            }
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-lg border whitespace-nowrap ${
-                              priceChange.deltaPct > 0
-                                ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70'
-                                : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
-                            }`}
-                          >
-                            {priceChange.deltaPct > 0 ? (
-                              <TrendingUp className="w-3 h-3 shrink-0" />
-                            ) : (
-                              <TrendingDown className="w-3 h-3 shrink-0" />
-                            )}
-                            <span className={numCls}>
-                              {priceChange.deltaPct > 0 ? '+' : ''}
-                              {priceChange.deltaPct.toFixed(1)}%
-                            </span>
-                            <span>
-                              {priceChange.deltaPct > 0
-                                ? bn
-                                  ? 'বেড়েছে'
-                                  : 'higher'
-                                : bn
-                                  ? 'কমেছে'
-                                  : 'lower'}
-                            </span>
-                          </span>
-                        )}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                    {/* Main info: icon + title/amount/meta */}
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className={`shrink-0 pt-0.5 ${isPaid ? 'opacity-70' : ''}`}>
+                        <CategoryIcon category={rule.category} size="md" />
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        <span>{translateCategory(rule.category, settings.language)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{translateAccount(rule.account, settings.language)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{freqLabel(rule.frequency)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {t.nextDue}:{' '}
-                          <span className={numCls}>
-                            {formatShortDate(rule.nextDueDate, settings.language)}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Title + mobile right-aligned amount */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                            <p
+                              className={`text-sm font-semibold truncate ${
+                                isPaid
+                                  ? 'text-slate-600 dark:text-slate-300'
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {rule.title}
+                            </p>
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-lg border whitespace-nowrap ${meta.badgeCls}`}
+                            >
+                              <StatusIcon className="w-3 h-3 shrink-0" />
+                              <span>{meta.label}</span>
+                            </span>
+                            {priceChange && rule.type === 'expense' && (
+                              <span
+                                title={
+                                  bn
+                                    ? `আগের চক্র: ${money(priceChange.previousAmount)} → সর্বশেষ: ${money(priceChange.latestAmount)}`
+                                    : `Previous cycle: ${money(priceChange.previousAmount)} → Latest: ${money(priceChange.latestAmount)}`
+                                }
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-lg border whitespace-nowrap ${
+                                  priceChange.deltaPct > 0
+                                    ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70'
+                                    : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+                                }`}
+                              >
+                                {priceChange.deltaPct > 0 ? (
+                                  <TrendingUp className="w-3 h-3 shrink-0" />
+                                ) : (
+                                  <TrendingDown className="w-3 h-3 shrink-0" />
+                                )}
+                                <span className={numCls}>
+                                  {priceChange.deltaPct > 0 ? '+' : ''}
+                                  {priceChange.deltaPct.toFixed(1)}%
+                                </span>
+                                <span>
+                                  {priceChange.deltaPct > 0
+                                    ? bn
+                                      ? 'বেড়েছে'
+                                      : 'higher'
+                                    : bn
+                                      ? 'কমেছে'
+                                      : 'lower'}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Amount shown top-right on mobile for clean vertical alignment */}
+                          <span
+                            className={`sm:hidden text-[15px] font-bold whitespace-nowrap shrink-0 leading-snug ${numCls} ${
+                              rule.type === 'income'
+                                ? 'text-emerald-700 dark:text-[#00ed64]'
+                                : isPaid
+                                  ? 'text-slate-500 dark:text-slate-400'
+                                  : 'text-slate-900 dark:text-slate-100'
+                            }`}
+                          >
+                            {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
                           </span>
-                        </span>
-                        {status.paidViaTx && status.cycleMatches[0] && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="text-emerald-700 dark:text-emerald-400">
+                        </div>
+
+                        {/* Metadata line without dangling dots */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                            <span>{translateCategory(rule.category, settings.language)}</span>
+                            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                            <span>{translateAccount(rule.account, settings.language)}</span>
+                            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                            <span>{freqLabel(rule.frequency)}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <Calendar className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                            <span>
+                              {t.nextDue}:{' '}
+                              <span className={numCls}>
+                                {formatShortDate(rule.nextDueDate, settings.language)}
+                              </span>
+                            </span>
+                          </span>
+                          {status.paidViaTx && status.cycleMatches[0] && (
+                            <span className="text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                               {bn ? 'ম্যাচড:' : 'Matched:'}{' '}
                               <span className={numCls}>
                                 {formatShortDate(status.cycleMatches[0].date, settings.language)}
                               </span>
                             </span>
-                          </>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                    <span
-                      className={`text-sm font-bold whitespace-nowrap ${numCls} ${
-                        rule.type === 'income'
-                          ? 'text-emerald-700 dark:text-[#00ed64]'
-                          : isPaid
-                            ? 'text-slate-500 dark:text-slate-400'
-                            : 'text-slate-900 dark:text-slate-100'
-                      }`}
-                    >
-                      {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
-                    </span>
+                    {/* Desktop amount + aligned action group */}
+                    <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2.5 sm:pt-0 border-t border-slate-100 dark:border-[#163948]/60 sm:border-t-0 shrink-0">
+                      <span
+                        className={`hidden sm:inline-block min-w-[92px] text-right text-sm font-bold whitespace-nowrap ${numCls} ${
+                          rule.type === 'income'
+                            ? 'text-emerald-700 dark:text-[#00ed64]'
+                            : isPaid
+                              ? 'text-slate-500 dark:text-slate-400'
+                              : 'text-slate-900 dark:text-slate-100'
+                        }`}
+                      >
+                        {money(rule.type === 'income' ? rule.amount : -rule.amount, true)}
+                      </span>
 
-                    {isConfirmingDelete ? (
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={deletingId === rule.id}
-                          onClick={() => void handleDeleteRule(rule.id)}
-                          className="min-h-[36px] px-3 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50"
-                        >
-                          {deletingId === rule.id
-                            ? bn
-                              ? 'মুছছে...'
-                              : '...'
-                            : bn
-                              ? 'মুছুন'
-                              : 'Confirm'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[36px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
-                        >
-                          {t.cancel}
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setRecordingRule(rule)}
-                          className={`inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            isPaid
-                              ? 'text-slate-600 dark:text-slate-300 bg-white dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] hover:bg-slate-100 dark:hover:bg-[#082b39]'
-                              : status.state === 'overdue'
-                                ? 'text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60'
-                                : 'text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
-                          }`}
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          {isPaid
-                            ? bn
-                              ? 'পরবর্তী চক্র'
-                              : 'Record Next'
-                            : t.recordNow}
-                        </button>
-
-                        {onUpdate && (
+                      {isConfirmingDelete ? (
+                        <div className="inline-flex items-center gap-1.5 w-full sm:w-auto justify-end">
                           <button
                             type="button"
-                            onClick={() => openEditForm(rule)}
-                            className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 dark:hover:text-[#00ed64] hover:bg-emerald-50 dark:hover:bg-[#082b39] cursor-pointer"
-                            aria-label={t.edit}
-                            title={t.edit}
+                            disabled={deletingId === rule.id}
+                            onClick={() => void handleDeleteRule(rule.id)}
+                            className="min-h-[36px] px-3 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white cursor-pointer disabled:opacity-50"
                           >
-                            <Pencil className="w-4 h-4" />
+                            {deletingId === rule.id
+                              ? bn
+                                ? 'মুছছে...'
+                                : '...'
+                              : bn
+                                ? 'মুছুন'
+                                : 'Confirm'}
                           </button>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="min-h-[36px] px-2.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
+                          >
+                            {t.cancel}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setRecordingRule(rule)}
+                            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[34px] sm:min-w-[116px] px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                              isPaid
+                                ? 'text-slate-600 dark:text-slate-300 bg-white dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] hover:bg-slate-100 dark:hover:bg-[#082b39]'
+                                : status.state === 'overdue'
+                                  ? 'text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60'
+                                  : 'text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                            }`}
+                          >
+                            <Check className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {isPaid
+                                ? bn
+                                  ? 'পরবর্তী চক্র'
+                                  : 'Record Next'
+                                : t.recordNow}
+                            </span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(rule.id)}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                          aria-label={t.delete}
-                          title={t.delete}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
+                          <div className="inline-flex items-center gap-1 shrink-0">
+                            {onUpdate && (
+                              <button
+                                type="button"
+                                onClick={() => openEditForm(rule)}
+                                className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-[#163948] sm:border-transparent text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-[#00ed64] hover:bg-emerald-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer"
+                                aria-label={t.edit}
+                                title={t.edit}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(rule.id)}
+                              className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-[#163948] sm:border-transparent text-slate-500 hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                              aria-label={t.delete}
+                              title={t.delete}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
