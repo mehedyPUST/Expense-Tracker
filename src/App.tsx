@@ -77,6 +77,7 @@ import { MobileNavDrawer } from './components/MobileNavDrawer';
 import { PWAManager } from './components/PWAManager';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AppHeader } from './components/layout/AppHeader';
+import { MonthFilterBar } from './components/MonthFilterBar';
 import { DesktopBrandTile, DesktopSidebar } from './components/layout/DesktopSidebar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileSidebarContent } from './components/layout/MobileSidebarContent';
@@ -1184,16 +1185,11 @@ export default function App() {
         privacyMode={privacyMode}
         isRefreshing={isRefreshing}
         themeMode={themeMode}
-        showMonthSelector={showMonthSelector}
-        selectedMonth={selectedMonth}
-        monthOptions={monthOptions}
         onOpenMobileNav={() => setMobileNavOpen(true)}
         onOpenCommand={() => setCommandOpen(true)}
         onTogglePrivacy={togglePrivacy}
         onManualRefresh={() => void handleManualRefresh()}
         onSelectThemeMode={(next) => void handleSelectThemeMode(next)}
-        onChangeMonth={setSelectedMonth}
-        onStepMonth={stepMonth}
         onAddEntry={handleOpenAdd}
       />
 
@@ -1277,6 +1273,16 @@ export default function App() {
                 Retry
               </button>
             </div>
+          )}
+
+          {showMonthSelector && (
+            <MonthFilterBar
+              language={settings.language}
+              selectedMonth={selectedMonth}
+              monthOptions={monthOptions}
+              onChangeMonth={setSelectedMonth}
+              onStepMonth={stepMonth}
+            />
           )}
 
           <div key={activeTab} className="animate-panel-in">
