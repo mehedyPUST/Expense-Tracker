@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
   BarChart3,
   HandCoins,
   Home,
@@ -29,7 +31,7 @@ import type {
 } from './types';
 import { api, clearAllClientCaches } from './lib/api';
 import { downloadTransactionsCsv, getPreviousMonth } from './lib/analytics';
-import { COPY } from './lib/i18n';
+import { COPY, translateAccount } from './lib/i18n';
 import {
   formatMoney,
   getCurrentMonth,
@@ -50,6 +52,7 @@ import { BudgetsView } from './components/BudgetsView';
 import { GoalsView } from './components/GoalsView';
 import { RecurringView } from './components/RecurringView';
 import { DebtsView } from './components/DebtsView';
+import { DebtDirectionView } from './components/DebtDirectionView';
 import { ShoppingView } from './components/ShoppingView';
 import { SettingsView } from './components/SettingsView';
 import { AdminView } from './components/AdminView';
@@ -852,15 +855,115 @@ export default function App() {
   };
 
   const handleCreateDebt = async (
-    data: Omit<DebtEntry, 'id' | 'settled' | 'createdAt' | 'updatedAt'>
+    data: Omit<DebtEntry, 'id' | 'settled' | 'createdAt' | 'updatedAt'>,
+    walletAccount?: string
   ) => {
     await api.createDebt(data);
+    const bn = settings.language === 'bn';
+    const wallet = walletAccount?.trim();
+    if (wallet) {
+      const isLent = data.direction === 'lent';
+      const title = isLent
+        ? bn
+          ? `ধার দেওয়া — ${data.person}`
+          : `Lent to ${data.person}`
+        : bn
+          ? `ঋণ নেওয়া — ${data.person}`
+          : `Borrowed from ${data.person}`;
+      const note = (data.note?.trim() || (isLent ? 'Qard Hasan / Receivable' : 'Qard Hasan / Loan')).slice(0, 500);
+      try {
+        await api.createTransaction({
+          title: title.slice(0, 140),
+          amount: Math.round(data.amount * 100) / 100,
+          type: isLent ? 'expense' : 'income',
+          category: BALANCE_ADJUSTMENT_CATEGORY,
+          account: wallet,
+          date: data.date || getTodayDate(),
+          note,
+        });
+        await Promise.all([refreshCore(), refreshDebts()]);
+        const accLabel = translateAccount(wallet, settings.language);
+        showToast(
+          bn
+            ? `${isLent ? 'পাওনা' : 'ঋণ'} যুক্ত হয়েছে ও ${accLabel} ব্যালেন্স আপডেট হয়েছে`
+            : `${isLent ? 'Receivable' : 'Loan'} saved & ${accLabel} balance updated`
+        );
+        return;
+      } catch {
+        await refreshDebts();
+        showToast(
+          bn
+            ? 'খাতায় সেভ হয়েছে, কিন্তু ওয়ালেট ব্যালেন্স আপডেট হয়নি'
+            : 'Saved to ledger, but wallet balance update failed'
+        );
+        return;
+      }
+    }
     await refreshDebts();
+    showToast(
+      bn
+        ? `${data.direction === 'lent' ? 'পাওনা' : 'ঋণ'} খাতায় সেভ হয়েছে`
+        : `${data.direction === 'lent' ? 'Receivable' : 'Loan'} saved to ledger`
+    );
   };
 
-  const handlePayDebt = async (id: string, amount: number) => {
-    await api.payDebt(id, amount);
+  const handlePayDebt = async (
+    id: string,
+    amount: number,
+    walletAccount?: string
+  ) => {
+    const debt = debts.find((d) => d.id === id);
+    const remaining = debt ? Math.max(0, debt.amount - debt.paidAmount) : amount;
+    const actualPaid = Math.round(Math.min(remaining, Math.max(0, amount)) * 100) / 100;
+    if (actualPaid <= 0) return;
+
+    await api.payDebt(id, actualPaid);
+    const bn = settings.language === 'bn';
+    const wallet = walletAccount?.trim();
+    if (debt && wallet) {
+      const isLent = debt.direction === 'lent';
+      const title = isLent
+        ? bn
+          ? `পাওনা আদায় — ${debt.person}`
+          : `Received from ${debt.person}`
+        : bn
+          ? `ঋণ পরিশোধ — ${debt.person}`
+          : `Repaid to ${debt.person}`;
+      const note = (debt.note?.trim() || (isLent ? 'Receivable repayment' : 'Loan repayment')).slice(0, 500);
+      try {
+        await api.createTransaction({
+          title: title.slice(0, 140),
+          amount: actualPaid,
+          type: isLent ? 'income' : 'expense',
+          category: BALANCE_ADJUSTMENT_CATEGORY,
+          account: wallet,
+          date: getTodayDate(),
+          note,
+        });
+        await Promise.all([refreshCore(), refreshDebts()]);
+        const accLabel = translateAccount(wallet, settings.language);
+        showToast(
+          bn
+            ? `${isLent ? 'আদায়' : 'পরিশোধ'} যুক্ত হয়েছে ও ${accLabel} ব্যালেন্স আপডেট হয়েছে`
+            : `${isLent ? 'Collection' : 'Repayment'} saved & ${accLabel} balance updated`
+        );
+        return;
+      } catch {
+        await refreshDebts();
+        showToast(
+          bn
+            ? 'খাতায় সেভ হয়েছে, কিন্তু ওয়ালেট ব্যালেন্স আপডেট হয়নি'
+            : 'Saved to ledger, but wallet balance update failed'
+        );
+        return;
+      }
+    }
     await refreshDebts();
+    showToast(
+      bn
+        ? `${debt?.direction === 'borrowed' ? 'পরিশোধ' : 'আদায়'} খাতায় সেভ হয়েছে`
+        : 'Repayment saved to ledger'
+    );
   };
 
   const handleDeleteDebt = async (id: string) => {
@@ -1037,6 +1140,8 @@ export default function App() {
     { key: 'analytics', label: t.navAnalytics, icon: BarChart3 },
     { key: 'budgets', label: t.navBudgets, icon: PieChart },
     { key: 'goals', label: t.navGoals, icon: Target },
+    { key: 'receivables', label: t.navReceivables, icon: ArrowDownLeft },
+    { key: 'loans', label: t.navLoans, icon: ArrowUpRight },
     { key: 'debts', label: t.navDebts, icon: HandCoins },
     { key: 'shopping', label: t.navShopping, icon: ShoppingBag },
     { key: 'recurring', label: t.navRecurring, icon: Repeat },
@@ -1067,6 +1172,8 @@ export default function App() {
     {
       label: settings.language === 'bn' ? 'দৈনন্দিন' : 'Everyday',
       items: [
+        { key: 'receivables', label: t.navReceivables, icon: ArrowDownLeft },
+        { key: 'loans', label: t.navLoans, icon: ArrowUpRight },
         { key: 'debts', label: t.navDebts, icon: HandCoins },
         { key: 'shopping', label: t.navShopping, icon: ShoppingBag },
         { key: 'settings', label: t.navSettings, icon: Settings },
@@ -1087,6 +1194,8 @@ export default function App() {
     activeTab !== 'goals' &&
     activeTab !== 'recurring' &&
     activeTab !== 'debts' &&
+    activeTab !== 'receivables' &&
+    activeTab !== 'loans' &&
     activeTab !== 'shopping' &&
     activeTab !== 'settings' &&
     activeTab !== 'admin';
@@ -1404,16 +1513,46 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'receivables' && (
+            <DebtDirectionView
+              direction="lent"
+              settings={settings}
+              debts={debts}
+              walletBalances={analytics?.walletBalances ?? []}
+              privacyMode={privacyMode}
+              onCreateDebt={handleCreateDebt}
+              onPayDebt={handlePayDebt}
+              onDeleteDebt={handleDeleteDebt}
+              onNavigate={(tab) => navigateToTab(tab)}
+            />
+          )}
+
+          {activeTab === 'loans' && (
+            <DebtDirectionView
+              direction="borrowed"
+              settings={settings}
+              debts={debts}
+              walletBalances={analytics?.walletBalances ?? []}
+              privacyMode={privacyMode}
+              onCreateDebt={handleCreateDebt}
+              onPayDebt={handlePayDebt}
+              onDeleteDebt={handleDeleteDebt}
+              onNavigate={(tab) => navigateToTab(tab)}
+            />
+          )}
+
           {activeTab === 'debts' && (
             <DebtsView
               settings={settings}
               debts={debts}
+              walletBalances={analytics?.walletBalances ?? []}
               totals={debtTotals}
               totalLiquidBalance={analytics?.insights.totalLiquidBalance ?? 0}
               privacyMode={privacyMode}
               onCreateDebt={handleCreateDebt}
               onPayDebt={handlePayDebt}
               onDeleteDebt={handleDeleteDebt}
+              onNavigate={(tab) => navigateToTab(tab)}
               onToast={showToast}
             />
           )}

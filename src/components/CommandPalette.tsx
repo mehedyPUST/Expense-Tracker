@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDownLeft,
   ArrowLeftRight,
+  ArrowUpRight,
   BarChart3,
   Download,
   Eye,
@@ -32,6 +34,8 @@ export type CommandTabKey =
   | 'budgets'
   | 'goals'
   | 'debts'
+  | 'receivables'
+  | 'loans'
   | 'shopping'
   | 'recurring'
   | 'settings';
@@ -82,6 +86,8 @@ export function CommandPalette({
       { key: 'budgets' as CommandTabKey, label: t.navBudgets, icon: PieChart },
       { key: 'goals' as CommandTabKey, label: t.navGoals, icon: Target },
       { key: 'debts' as CommandTabKey, label: t.navDebts, icon: HandCoins },
+      { key: 'receivables' as CommandTabKey, label: t.navReceivables, icon: ArrowDownLeft },
+      { key: 'loans' as CommandTabKey, label: t.navLoans, icon: ArrowUpRight },
       { key: 'shopping' as CommandTabKey, label: t.navShopping, icon: ShoppingBag },
       { key: 'recurring' as CommandTabKey, label: t.navRecurring, icon: Repeat },
       { key: 'settings' as CommandTabKey, label: t.navSettings, icon: Settings },

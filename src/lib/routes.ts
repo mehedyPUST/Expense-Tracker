@@ -6,6 +6,8 @@ export type TabKey =
   | 'goals'
   | 'recurring'
   | 'debts'
+  | 'receivables'
+  | 'loans'
   | 'shopping'
   | 'settings'
   | 'admin';
@@ -18,6 +20,8 @@ export const TAB_PATHS: Record<TabKey, string> = {
   goals: '/goals',
   recurring: '/recurring',
   debts: '/debts',
+  receivables: '/receivables',
+  loans: '/loans',
   shopping: '/shopping',
   settings: '/settings',
   admin: '/admin',
@@ -32,6 +36,8 @@ const PATH_TO_TAB: Record<string, TabKey> = {
   '/goals': 'goals',
   '/recurring': 'recurring',
   '/debts': 'debts',
+  '/receivables': 'receivables',
+  '/loans': 'loans',
   '/shopping': 'shopping',
   '/settings': 'settings',
   '/admin': 'admin',
