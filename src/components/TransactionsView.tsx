@@ -19,6 +19,7 @@ import { buildBalanceMap, formatAccountOptionLabel } from '../lib/wallets';
 import { DateInput } from './DateInput';
 import { formatMoney, formatShortDate, getTodayDate } from '../lib/format';
 import { CategoryIcon } from './CategoryIcon';
+import { TransactionDetailModal } from './TransactionDetailModal';
 
 interface TransactionsViewProps {
   settings: AppSettings;
@@ -81,6 +82,7 @@ export function TransactionsView({
   const [deletingBulk, setDeletingBulk] = useState(false);
   const [bulkCategory, setBulkCategory] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [viewingTx, setViewingTx] = useState<Transaction | null>(null);
 
   useEffect(() => {
     setCategory(initialCategory);
@@ -722,7 +724,7 @@ export function TransactionsView({
                           </button>
                           <button
                             type="button"
-                            onClick={() => onEditEntry(tx)}
+                            onClick={() => setViewingTx(tx)}
                             className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                           >
                             <CategoryIcon category={tx.category} size="md" />
@@ -821,7 +823,7 @@ export function TransactionsView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onEditEntry(tx)}
+                    onClick={() => setViewingTx(tx)}
                     className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                   >
                     <CategoryIcon category={tx.category} size="md" />
@@ -888,6 +890,16 @@ export function TransactionsView({
           </div>
         )}
       </div>
+
+      <TransactionDetailModal
+        tx={viewingTx}
+        settings={settings}
+        privacyMode={privacyMode}
+        onClose={() => setViewingTx(null)}
+        onEdit={onEditEntry}
+        onDuplicate={onDuplicateEntry}
+        onDelete={onDeleteEntry}
+      />
     </div>
   );
 }
