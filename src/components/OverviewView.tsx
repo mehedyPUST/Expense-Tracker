@@ -409,44 +409,44 @@ export function OverviewView({
                 )}
               </div>
 
-              {/* Instant Quick-Action Dock */}
-              <div className="flex flex-wrap items-center gap-2 pt-2">
+              {/* Instant Quick-Action Dock — symmetric 4-up on mobile, single inline row on desktop */}
+              <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2 pt-2">
                 <button
                   type="button"
                   onClick={onAddEntry}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                  className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-semibold leading-none rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                  <span>{t.expense}</span>
+                  <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <span className="truncate max-w-full">{t.expense}</span>
                 </button>
                 {onOpenIncome && (
                   <button
                     type="button"
                     onClick={onOpenIncome}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-semibold leading-none rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
                   >
-                    <ArrowDownLeft className="w-3.5 h-3.5" />
-                    <span>{t.income}</span>
+                    <ArrowDownLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    <span className="truncate max-w-full">{t.income}</span>
                   </button>
                 )}
                 {onOpenTransfer && (
                   <button
                     type="button"
                     onClick={onOpenTransfer}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-medium rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-medium leading-none rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
                   >
-                    <ArrowLeftRight className="w-3.5 h-3.5 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
-                    <span>{t.transfer}</span>
+                    <ArrowLeftRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
+                    <span className="truncate max-w-full">{t.transfer}</span>
                   </button>
                 )}
                 {onManageWallets && (
                   <button
                     type="button"
                     onClick={onManageWallets}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-medium rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[54px] sm:min-h-[36px] px-1.5 sm:px-3.5 py-2 sm:py-0 text-[11.5px] sm:text-[13px] font-medium leading-none rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer min-w-0"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" />
-                    <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
+                    <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 text-slate-500 dark:text-slate-300" />
+                    <span className="truncate max-w-full">{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
                   </button>
                 )}
               </div>
