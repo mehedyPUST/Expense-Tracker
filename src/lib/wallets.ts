@@ -12,6 +12,7 @@ import { translateAccount } from './i18n';
 
 export const OPENING_BALANCE_CATEGORY = 'Opening Balance';
 export const BALANCE_ADJUSTMENT_CATEGORY = 'Balance Adjustment';
+export const TRANSFER_CHARGE_CATEGORY = 'Transfer Charge';
 export const MAX_ACCOUNTS = 30;
 
 export function isBalanceAdjustmentTx(

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Trash2, X } from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType, WalletBalance } from '../types';
-import { COPY, translateCategory } from '../lib/i18n';
+import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { DateInput } from './DateInput';
 import { formatDigitsForLanguage, normalizeMathExpression } from '../lib/digits';
 import { formatMoney, getCurrencySymbol, getTodayDate } from '../lib/format';
@@ -10,6 +10,7 @@ import {
   buildBalanceMap,
   formatAccountOptionLabel,
   OPENING_BALANCE_CATEGORY,
+  TRANSFER_CHARGE_CATEGORY,
 } from '../lib/wallets';
 import {
   findDuplicateTransactions,
@@ -140,6 +141,7 @@ export function TransactionModal({
   const [toAccount, setToAccount] = useState(settings.accounts[1] ?? settings.accounts[0] ?? 'bKash');
   const [date, setDate] = useState(getTodayDate());
   const [note, setNote] = useState('');
+  const [chargeExpr, setChargeExpr] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [categoryTouched, setCategoryTouched] = useState(false);
@@ -153,6 +155,7 @@ export function TransactionModal({
     if (!open) return;
     setError('');
     setDupState(null);
+    setChargeExpr('');
     setCategoryTouched(Boolean(editing || prefill?.category));
     if (editing) {
       setType(editing.type);
@@ -225,6 +228,17 @@ export function TransactionModal({
   const parsedAmount = useMemo(() => evaluateMathExpression(amountExpr), [amountExpr]);
   const hasOperator = /[+\-*/]/.test(amountExpr);
 
+  const chargeRawTrimmed = chargeExpr.trim();
+  const parsedChargeInput = useMemo(
+    () => (chargeRawTrimmed ? evaluateMathExpression(chargeRawTrimmed) : 0),
+    [chargeRawTrimmed]
+  );
+  const computedCharge = useMemo(() => {
+    if (editing || type !== 'transfer' || !chargeRawTrimmed) return 0;
+    if (parsedChargeInput === null || parsedChargeInput <= 0) return 0;
+    return Math.round(parsedChargeInput * 100) / 100;
+  }, [editing, type, chargeRawTrimmed, parsedChargeInput]);
+
   const smartTitleSuggestions = useMemo(() => {
     if (editing || type === 'transfer' || recentTransactions.length === 0) return [];
     const needle = title.trim().toLowerCase();
@@ -258,7 +272,8 @@ export function TransactionModal({
       editing &&
       editing.type === type &&
       (editing.category === OPENING_BALANCE_CATEGORY ||
-        editing.category === BALANCE_ADJUSTMENT_CATEGORY) &&
+        editing.category === BALANCE_ADJUSTMENT_CATEGORY ||
+        editing.category === TRANSFER_CHARGE_CATEGORY) &&
       !filtered.includes(editing.category)
     ) {
       return [editing.category, ...filtered];
@@ -282,13 +297,33 @@ export function TransactionModal({
 
   const currentAccountBal = balanceMap.has(account) ? (balanceMap.get(account) ?? 0) : null;
   const currentToBal = balanceMap.has(toAccount) ? (balanceMap.get(toAccount) ?? 0) : null;
+  const transferFromDelta = useMemo(() => {
+    if (!parsedAmount || parsedAmount <= 0) return 0;
+    return -(parsedAmount + computedCharge);
+  }, [parsedAmount, computedCharge]);
+  const transferToDelta = useMemo(() => {
+    if (!parsedAmount || parsedAmount <= 0) return 0;
+    return parsedAmount;
+  }, [parsedAmount]);
   const effectiveEditDelta = useMemo(() => {
     if (currentAccountBal === null || !parsedAmount || parsedAmount <= 0) return null;
     if (editing) return null;
     const next =
-      type === 'income' ? currentAccountBal + parsedAmount : currentAccountBal - parsedAmount;
+      type === 'income'
+        ? currentAccountBal + parsedAmount
+        : type === 'transfer'
+          ? currentAccountBal + transferFromDelta
+          : currentAccountBal - parsedAmount;
     return Math.round(next * 100) / 100;
-  }, [currentAccountBal, parsedAmount, editing, type]);
+  }, [currentAccountBal, parsedAmount, editing, type, transferFromDelta]);
+  const projectedToBal = useMemo(() => {
+    if (currentToBal === null || editing || type !== 'transfer' || !parsedAmount || parsedAmount <= 0) {
+      return null;
+    }
+    return Math.round((currentToBal + transferToDelta) * 100) / 100;
+  }, [currentToBal, editing, type, parsedAmount, transferToDelta]);
+  const formatPreviewMoney = (val: number) =>
+    formatMoney(val, settings.currency, { decimals: Math.abs(val) % 1 === 0 ? 0 : 2 });
 
   const [savedAnotherNotice, setSavedAnotherNotice] = useState(false);
 
@@ -349,6 +384,31 @@ export function TransactionModal({
       );
       return;
     }
+    if (!editing && type === 'transfer' && chargeRawTrimmed) {
+      if (parsedChargeInput === null || parsedChargeInput < 0) {
+        setError(
+          settings.language === 'bn'
+            ? 'সঠিক চার্জের পরিমাণ লিখুন (0 বা তার বেশি)।'
+            : 'Please enter a valid charge amount (0 or greater).'
+        );
+        return;
+      }
+    }
+
+    const bn = settings.language === 'bn';
+    const userNote = note.trim();
+    const hasTransferCharge = !editing && type === 'transfer' && computedCharge > 0;
+    const formattedCharge = hasTransferCharge
+      ? formatPreviewMoney(computedCharge)
+      : '';
+    const transferFeeTag = hasTransferCharge
+      ? bn
+        ? `চার্জ: ${formattedCharge}`
+        : `Charge: ${formattedCharge}`
+      : '';
+    const finalNote = transferFeeTag
+      ? (userNote ? `${userNote} | ${transferFeeTag}` : transferFeeTag).slice(0, 500)
+      : userNote;
 
     const payload: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'> = {
       title: title.trim(),
@@ -358,8 +418,27 @@ export function TransactionModal({
       account,
       ...(type === 'transfer' ? { toAccount } : {}),
       date,
-      note: note.trim(),
+      note: finalNote,
     };
+
+    const chargePayload: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'> | null =
+      hasTransferCharge
+        ? {
+            title: (bn
+              ? `${translateAccount(account, 'bn')} → ${translateAccount(toAccount, 'bn')} চার্জ`
+              : `${translateAccount(account, 'en')} → ${translateAccount(toAccount, 'en')} Charge`
+            ).slice(0, 140),
+            amount: computedCharge,
+            type: 'expense',
+            category: TRANSFER_CHARGE_CATEGORY,
+            account,
+            date,
+            note: (bn
+              ? `${formatPreviewMoney(parsedAmount)} ট্রান্সফারের চার্জ${userNote ? ` · ${userNote}` : ''}`
+              : `Transfer charge on ${formatPreviewMoney(parsedAmount)}${userNote ? ` · ${userNote}` : ''}`
+            ).slice(0, 500),
+          }
+        : null;
 
     if (!editing && !force) {
       const dup = findDuplicateTransactions(
@@ -393,17 +472,29 @@ export function TransactionModal({
     }
 
     setSubmitting(true);
+    let transferSaved = false;
     try {
       if (editing) {
         await onUpdate(editing.id, payload);
       } else {
         await onCreate(payload);
+        transferSaved = true;
+        if (chargePayload) {
+          await onCreate(chargePayload);
+        }
       }
       await onSaved();
       setDupState(null);
       if (addAnother && !editing) {
         setAmountExpr('');
-        setTitle('');
+        setChargeExpr('');
+        setTitle(
+          type === 'transfer'
+            ? settings.language === 'bn'
+              ? 'ওয়ালেট ট্রান্সফার'
+              : 'Account Transfer'
+            : ''
+        );
         setNote('');
         setSavedAnotherNotice(true);
         const amountEl = document.getElementById('tx-amount');
@@ -412,7 +503,16 @@ export function TransactionModal({
         onClose();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save entry');
+      if (transferSaved && chargePayload) {
+        await onSaved().catch(() => undefined);
+        setError(
+          bn
+            ? 'ট্রান্সফার সেভ হয়েছে, কিন্তু চার্জ এন্ট্রি সেভ করা যায়নি। অনুগ্রহ করে চার্জটি আলাদা খরচ হিসেবে যোগ করুন।'
+            : 'Transfer saved, but the charge entry failed to save. Please log the charge separately as an expense.'
+        );
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to save entry');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -703,11 +803,11 @@ export function TransactionModal({
                     <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
                       <span className={currentAccountBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}>
-                        {privacyMode ? '••••' : formatMoney(currentAccountBal, settings.currency, { decimals: 0 })}
+                        {privacyMode ? '••••' : formatPreviewMoney(currentAccountBal)}
                       </span>
                       {effectiveEditDelta !== null && (
                         <span className={effectiveEditDelta < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400 font-semibold'}>
-                          {' → '}{privacyMode ? '••••' : formatMoney(effectiveEditDelta, settings.currency, { decimals: 0 })}
+                          {' → '}{privacyMode ? '••••' : formatPreviewMoney(effectiveEditDelta)}
                         </span>
                       )}
                     </p>
@@ -736,17 +836,62 @@ export function TransactionModal({
                     <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
                       <span className="text-slate-700 dark:text-slate-300">
-                        {privacyMode ? '••••' : formatMoney(currentToBal, settings.currency, { decimals: 0 })}
+                        {privacyMode ? '••••' : formatPreviewMoney(currentToBal)}
                       </span>
-                      {!editing && parsedAmount && parsedAmount > 0 && account !== toAccount && (
+                      {projectedToBal !== null && account !== toAccount && (
                         <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                          {' → '}{privacyMode ? '••••' : formatMoney(currentToBal + parsedAmount, settings.currency, { decimals: 0 })}
+                          {' → '}{privacyMode ? '••••' : formatPreviewMoney(projectedToBal)}
                         </span>
                       )}
                     </p>
                   )}
                 </div>
               </div>
+
+              {/* Simple manual transfer charge input (new transfers only) */}
+              {!editing && (
+                <div className="pt-1">
+                  <label
+                    htmlFor="tx-charge"
+                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                  >
+                    {settings.language === 'bn'
+                      ? 'ট্রান্সফার চার্জ (ঐচ্ছিক)'
+                      : 'Transfer Charge (Optional)'}
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium font-mono text-slate-400 dark:text-slate-500">
+                      {symbol}
+                    </span>
+                    <input
+                      id="tx-charge"
+                      type="text"
+                      inputMode="decimal"
+                      value={formatDigitsForLanguage(chargeExpr, settings.language)}
+                      onChange={(e) => setChargeExpr(normalizeMathExpression(e.target.value))}
+                      placeholder="0"
+                      className={`w-full min-h-[42px] pl-8 ${chargeExpr ? 'pr-10' : 'pr-3.5'} py-2.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none`}
+                    />
+                    {chargeExpr && (
+                      <button
+                        type="button"
+                        onClick={() => setChargeExpr('')}
+                        aria-label={settings.language === 'bn' ? 'চার্জ মুছুন' : 'Clear charge'}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  {computedCharge > 0 && parsedAmount && parsedAmount > 0 && (
+                    <p className="mt-1.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {settings.language === 'bn'
+                        ? `${translateAccount(account, 'bn')} থেকে কাটা হবে ${privacyMode ? '••••' : formatPreviewMoney(parsedAmount + computedCharge)} (চার্জ ${privacyMode ? '••••' : formatPreviewMoney(computedCharge)} আলাদা খরচ হিসেবে যুক্ত হবে)`
+                        : `Debits ${privacyMode ? '••••' : formatPreviewMoney(parsedAmount + computedCharge)} from ${translateAccount(account, 'en')} (${privacyMode ? '••••' : formatPreviewMoney(computedCharge)} logged as expense)`}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

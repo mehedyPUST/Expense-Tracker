@@ -40,6 +40,7 @@ import {
   BALANCE_ADJUSTMENT_CATEGORY,
   isBalanceAdjustmentTx,
   OPENING_BALANCE_CATEGORY,
+  TRANSFER_CHARGE_CATEGORY,
 } from './lib/wallets';
 import { saveCategoryRule } from './lib/categoryRules';
 import { OverviewView } from './components/OverviewView';
@@ -623,7 +624,11 @@ export default function App() {
     data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>
   ) => {
     await api.createTransaction(data);
-    if (data.type !== 'transfer' && !isBalanceAdjustmentTx(data)) {
+    if (
+      data.type !== 'transfer' &&
+      !isBalanceAdjustmentTx(data) &&
+      data.category !== TRANSFER_CHARGE_CATEGORY
+    ) {
       saveCategoryRule({ keyword: data.title, category: data.category, type: data.type });
     }
   };
@@ -632,7 +637,11 @@ export default function App() {
     data: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>
   ) => {
     await api.createTransaction(data);
-    if (data.type !== 'transfer' && !isBalanceAdjustmentTx(data)) {
+    if (
+      data.type !== 'transfer' &&
+      !isBalanceAdjustmentTx(data) &&
+      data.category !== TRANSFER_CHARGE_CATEGORY
+    ) {
       saveCategoryRule({ keyword: data.title, category: data.category, type: data.type });
     }
     await refreshCore();
@@ -656,7 +665,8 @@ export default function App() {
       data.title &&
       data.category &&
       (data.type === 'expense' || data.type === 'income') &&
-      !isBalanceAdjustmentTx({ category: data.category })
+      !isBalanceAdjustmentTx({ category: data.category }) &&
+      data.category !== TRANSFER_CHARGE_CATEGORY
     ) {
       saveCategoryRule({ keyword: data.title, category: data.category, type: data.type });
     }

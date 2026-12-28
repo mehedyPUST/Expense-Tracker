@@ -29,6 +29,7 @@ export const CATEGORY_LABELS: Record<string, { bn: string; en: string }> = {
   Tech: { bn: 'প্রযুক্তি', en: 'Technology' },
   Travel: { bn: 'ভ্রমণ', en: 'Travel' },
   Transfer: { bn: 'ট্রান্সফার', en: 'Transfer' },
+  'Transfer Charge': { bn: 'ট্রান্সফার চার্জ', en: 'Transfer Charge' },
   'Opening Balance': { bn: 'প্রাথমিক ব্যালেন্স', en: 'Opening Balance' },
   'Balance Adjustment': { bn: 'ব্যালেন্স সমন্বয়', en: 'Balance Adjustment' },
 };

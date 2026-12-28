@@ -9,6 +9,7 @@ import {
   Home,
   Laptop,
   Plane,
+  Receipt,
   ShieldCheck,
   ShoppingBag,
   ShoppingBasket,
@@ -49,6 +50,7 @@ const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   Tech: { icon: Laptop, bg: 'bg-sky-50 dark:bg-sky-950/45', fg: 'text-sky-700 dark:text-sky-300' },
   Travel: { icon: Plane, bg: 'bg-sky-50 dark:bg-sky-950/45', fg: 'text-sky-700 dark:text-sky-300' },
   Transfer: { icon: ArrowLeftRight, bg: 'bg-slate-100 dark:bg-slate-800', fg: 'text-teal-700 dark:text-teal-300' },
+  'Transfer Charge': { icon: Receipt, bg: 'bg-amber-50 dark:bg-amber-950/45', fg: 'text-amber-700 dark:text-amber-300' },
 };
 
 const DEFAULT_STYLE: CategoryStyle = {
