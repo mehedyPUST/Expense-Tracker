@@ -408,7 +408,7 @@ export function AnalyticsView({
             <p className="text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]">
               {t.kpiTotalIncome}
             </p>
-            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
+            <p className="mt-1.5 font-mono text-xl sm:text-[23px] tabular-nums font-semibold tracking-[-0.02em] text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
               {money(analytics.summary.totalIncome, { decimals: 0 })}
             </p>
           </div>
@@ -416,7 +416,7 @@ export function AnalyticsView({
             <p className="text-xs font-medium text-rose-900/80 dark:text-rose-200/80">
               {t.kpiTotalExpense}
             </p>
-            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-rose-600 dark:text-rose-400">
+            <p className="mt-1.5 font-mono text-xl sm:text-[23px] tabular-nums font-semibold tracking-[-0.02em] text-rose-600 dark:text-rose-400">
               {money(analytics.summary.totalExpense, { decimals: 0 })}
             </p>
           </div>
@@ -424,7 +424,7 @@ export function AnalyticsView({
             <p className="text-xs font-medium text-sky-900/80 dark:text-sky-200/80">
               {t.kpiSavingsRate}
             </p>
-            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-sky-700 dark:text-sky-300">
+            <p className="mt-1.5 font-mono text-xl sm:text-[23px] tabular-nums font-semibold tracking-[-0.02em] text-sky-700 dark:text-sky-300">
               {privacyMode ? '••%' : `${analytics.summary.savingsRate.toFixed(1)}%`}
             </p>
           </div>
@@ -432,7 +432,7 @@ export function AnalyticsView({
             <p className="text-xs font-medium text-amber-900/80 dark:text-amber-200/80">
               {bn ? 'দৈনিক গড় খরচ' : 'Avg daily spend'}
             </p>
-            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-amber-800 dark:text-amber-300">
+            <p className="mt-1.5 font-mono text-xl sm:text-[23px] tabular-nums font-semibold tracking-[-0.02em] text-amber-800 dark:text-amber-300">
               {money(analytics.summary.avgDailyExpense, { decimals: 0 })}
             </p>
           </div>

@@ -219,32 +219,32 @@ export function GoalsView({
                 </span>{' '}
                 {bn ? 'লক্ষ্য পূরণ' : 'reached'}
               </p>
-              <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
+              <p className="font-mono text-[30px] sm:text-4xl font-semibold tabular-nums tracking-[-0.03em] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
                 {money(totalSaved, { decimals: 0 })}
               </p>
             </div>
             <div className="flex items-center gap-5 sm:gap-7 text-left sm:text-right">
               <div>
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {t.goalTarget}
                 </p>
-                <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                <p className="font-mono tabular-nums text-[15px] sm:text-[17px] font-semibold text-slate-900 dark:text-white">
                   {money(totalTarget, { decimals: 0 })}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {bn ? 'বাকি' : 'Remaining'}
                 </p>
-                <p className="font-mono tabular-nums text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                <p className="font-mono tabular-nums text-[15px] sm:text-[17px] font-semibold text-slate-900 dark:text-white">
                   {money(totalRemaining, { decimals: 0 })}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {t.percent}
                 </p>
-                <p className="font-mono tabular-nums text-sm sm:text-base font-extrabold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                <p className="font-mono tabular-nums text-[15px] sm:text-[17px] font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
                   {overallPct.toFixed(1)}%
                 </p>
               </div>

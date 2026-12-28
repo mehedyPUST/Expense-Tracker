@@ -176,7 +176,7 @@ export function DebtsView({
                   {bn ? 'টি চলমান' : 'active'}
                 </p>
                 <p
-                  className={`font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight ${
+                  className={`font-mono text-[30px] sm:text-4xl font-semibold tabular-nums tracking-[-0.03em] ${
                     totals.net >= 0
                       ? 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
                       : 'text-rose-700 dark:text-rose-400'
@@ -511,7 +511,7 @@ export function DebtsView({
             <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 classic:text-[#9e3000]">
               {t.splitPerPerson}
             </span>
-            <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
+            <span className="font-mono text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
               {money(Math.max(0, (Number(splitTotal) || 0) / Math.max(2, Number(splitPeople) || 2)))}
             </span>
           </div>
@@ -630,7 +630,7 @@ export function DebtsView({
               <span className="text-sm font-bold text-slate-900 dark:text-white">
                 {t.zakatPayableAmount}
               </span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
+              <span className="font-mono text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
                 {money(zakatCalc.due)}
               </span>
             </div>

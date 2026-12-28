@@ -209,7 +209,7 @@ export function BudgetsView({
                   {totalRemaining >= 0 ? t.remaining : t.exceededBy} · {daysRemaining} {t.daysLeft}
                 </p>
                 <p
-                  className={`text-3xl sm:text-4xl font-display tabular-nums font-extrabold tracking-tight ${
+                  className={`text-[30px] sm:text-4xl font-mono tabular-nums font-semibold tracking-[-0.03em] ${
                     overTotal
                       ? 'text-rose-600 dark:text-rose-400'
                       : 'text-slate-900 dark:text-slate-50'

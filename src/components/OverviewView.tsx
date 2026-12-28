@@ -366,19 +366,19 @@ export function OverviewView({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-8">
           {/* Primary focal KPI */}
           <div className="min-w-0 space-y-2.5">
-            <div className="flex items-center justify-between gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span className="truncate">{t.safeToSpendLabel}</span>
-              <span className="shrink-0 whitespace-nowrap">
-                <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between gap-3 text-[13px] font-medium text-slate-600 dark:text-slate-400">
+              <span className="truncate leading-snug">{t.safeToSpendLabel}</span>
+              <span className="shrink-0 whitespace-nowrap text-[12.5px] font-normal text-slate-500 dark:text-slate-400">
+                <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                   {daysElapsed}/{daysInMonth}
                 </span>{' '}
                 {settings.language === 'bn' ? 'দিন' : 'days'}
               </span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <p
-                className={`text-[38px] sm:text-[46px] lg:text-[50px] leading-none font-display tabular-nums font-extrabold tracking-tight ${
+                className={`text-[32px] sm:text-[40px] lg:text-[44px] leading-[1.08] font-mono tabular-nums font-semibold tracking-[-0.03em] ${
                   safeToSpend < 0
                     ? 'text-rose-600 dark:text-rose-400'
                     : 'text-slate-900 dark:text-slate-50'
@@ -387,21 +387,21 @@ export function OverviewView({
                 {money(safeToSpend, { signed: safeToSpend < 0, decimals: 0 })}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-slate-600 dark:text-slate-300 leading-snug">
                 <span className="whitespace-nowrap">
                   {t.safePerDayLabel}{' '}
-                  <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
+                  <strong className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
                     {money(dailySafeAllowance, { decimals: 0 })}
                   </strong>
                 </span>
                 {summary.totalExpense > 0 && analytics?.insights && (
                   <>
-                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+                    <span aria-hidden="true" className="text-slate-400 dark:text-slate-500">
                       ·
                     </span>
                     <span className="whitespace-nowrap">
                       {settings.language === 'bn' ? 'আনুমানিক ব্যয়' : 'Projected'}{' '}
-                      <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200">
                         {money(analytics.insights.projectedMonthExpense, { decimals: 0 })}
                       </span>
                     </span>
@@ -414,7 +414,7 @@ export function OverviewView({
                 <button
                   type="button"
                   onClick={onAddEntry}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   <span>{t.expense}</span>
@@ -423,7 +423,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onOpenIncome}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <ArrowDownLeft className="w-3.5 h-3.5" />
                     <span>{t.income}</span>
@@ -433,7 +433,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onOpenTransfer}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-medium rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
                     <span>{t.transfer}</span>
@@ -443,7 +443,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onManageWallets}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 text-[13px] font-medium rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" />
                     <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
@@ -456,10 +456,10 @@ export function OverviewView({
           {/* Integrated Secondary Financial Columns */}
           <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-[#163948] shrink-0">
             <div className="min-w-0 space-y-1">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
                 {t.kpiTotalIncome}
               </p>
-              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-emerald-700 dark:text-emerald-400 truncate">
                 {money(summary.totalIncome, { decimals: 0 })}
               </p>
               {summary.incomeDeltaPct !== 0 && (
@@ -467,10 +467,10 @@ export function OverviewView({
               )}
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
                 {t.kpiTotalExpense}
               </p>
-              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 truncate">
                 {money(summary.totalExpense, { decimals: 0 })}
               </p>
               {summary.expenseDeltaPct !== 0 && (
@@ -478,10 +478,10 @@ export function OverviewView({
               )}
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate leading-snug">
                 {t.kpiSavingsRate}
               </p>
-              <p className="text-[15px] sm:text-xl font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 truncate">
+              <p className="text-[17px] sm:text-[21px] leading-tight font-mono tabular-nums font-semibold tracking-[-0.02em] text-slate-900 dark:text-slate-50 truncate">
                 {privacyMode ? '••%' : `${summary.savingsRate.toFixed(1)}%`}
               </p>
             </div>
@@ -511,12 +511,12 @@ export function OverviewView({
               title={`${t.paceTodayLabel}: ${monthPacePct}%`}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-slate-600 dark:text-slate-400">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#00ed64] shrink-0" />
                 {t.spent}{' '}
-                <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                   {money(summary.totalExpense, { decimals: 0 })}
                 </span>
               </span>
@@ -524,7 +524,7 @@ export function OverviewView({
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-2 h-2 rounded-full bg-amber-400 dark:bg-amber-500 shrink-0" />
                   {t.safeUpcomingLabel}{' '}
-                  <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                  <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                     {money(upcomingBillsTotal, { decimals: 0 })}
                   </span>
                 </span>
@@ -532,14 +532,16 @@ export function OverviewView({
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-emerald-200 dark:bg-emerald-800 shrink-0" />
                 {t.remaining}{' '}
-                <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                   {money(Math.max(0, safeToSpend), { decimals: 0 })}
                 </span>
               </span>
             </div>
-            <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap">
+            <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
               {t.paceTodayLabel}{' '}
-              <span className="font-mono tabular-nums">{monthPacePct}%</span>
+              <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
+                {monthPacePct}%
+              </span>
             </span>
           </div>
         </div>
@@ -554,12 +556,12 @@ export function OverviewView({
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder={t.quickLogPlaceholder}
-                className="flex-1 min-w-0 bg-transparent py-1 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none"
+                className="flex-1 min-w-0 bg-transparent py-1 text-[13.5px] sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400/90 dark:placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none"
               />
               <button
                 type="submit"
                 disabled={!parsedQuick || quickSaving}
-                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 classic:disabled:bg-slate-100 classic:disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default"
+                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-[12.5px] font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 classic:disabled:bg-slate-100 classic:disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
                 {t.quickLogBtn}
@@ -590,8 +592,8 @@ export function OverviewView({
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-x-2 overflow-x-auto no-scrollbar px-0.5 text-[11px] text-slate-400 dark:text-slate-500">
-                <span className="shrink-0">
+              <div className="flex items-center gap-x-2 overflow-x-auto no-scrollbar px-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
+                <span className="shrink-0 font-medium">
                   {settings.language === 'bn' ? 'উদাহরণ:' : 'Try:'}
                 </span>
                 {(settings.language === 'bn'
@@ -600,14 +602,14 @@ export function OverviewView({
                 ).map((sample, idx) => (
                   <span key={sample} className="inline-flex items-center gap-x-2 shrink-0">
                     {idx > 0 && (
-                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                         ·
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => setQuickText(sample)}
-                      className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap cursor-pointer"
+                      className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap cursor-pointer font-mono"
                     >
                       {sample}
                     </button>

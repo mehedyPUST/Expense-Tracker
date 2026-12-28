@@ -393,7 +393,7 @@ export function RecurringView({
                 )}
               </p>
               <p
-                className={`font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight ${
+                className={`font-mono text-[30px] sm:text-4xl font-semibold tabular-nums tracking-[-0.03em] ${
                   summary.overdueCount > 0
                     ? 'text-rose-700 dark:text-rose-400'
                     : 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
@@ -404,28 +404,28 @@ export function RecurringView({
             </div>
             <div className="flex flex-wrap items-center gap-5 sm:gap-7">
               <div>
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {bn ? 'মাসিক মোট বিল' : 'Monthly bills'}
                 </p>
-                <p className={`text-sm sm:text-base font-bold text-slate-900 dark:text-white ${numCls}`}>
+                <p className={`text-[15px] sm:text-[17px] font-semibold text-slate-900 dark:text-white ${numCls}`}>
                   {money(summary.monthlyExpense)}
                 </p>
               </div>
               {summary.monthlyIncome > 0 && (
                 <div>
-                  <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                     {bn ? 'নিয়মিত আয়' : 'Monthly income'}
                   </p>
-                  <p className={`text-sm sm:text-base font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] ${numCls}`}>
+                  <p className={`text-[15px] sm:text-[17px] font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] ${numCls}`}>
                     {money(summary.monthlyIncome)}
                   </p>
                 </div>
               )}
               <div>
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {bn ? 'অগ্রগতি' : 'Cycle done'}
                 </p>
-                <p className={`text-sm sm:text-base font-extrabold text-slate-900 dark:text-white ${numCls}`}>
+                <p className={`text-[15px] sm:text-[17px] font-semibold text-slate-900 dark:text-white ${numCls}`}>
                   {Math.round(paidPct)}%
                 </p>
               </div>

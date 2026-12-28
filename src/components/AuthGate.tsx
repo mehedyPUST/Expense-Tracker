@@ -220,23 +220,23 @@ export function AuthGate({
   const safetyNotice = (
     <div
       role="note"
-      className="w-full rounded-xl px-3.5 py-3 border border-amber-200/85 dark:border-amber-800/55 bg-amber-50/85 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 text-left"
+      className="w-full rounded-xl px-4 py-3 border border-amber-200/85 dark:border-amber-800/55 bg-amber-50/85 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 text-center"
     >
-      <div className="flex items-start gap-2.5">
-        <ShieldAlert
-          className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
-          aria-hidden="true"
-        />
-        <div className="space-y-0.5 min-w-0">
-          <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+      <div className="flex flex-col items-center gap-1">
+        <div className="inline-flex items-center justify-center gap-1.5 text-amber-900 dark:text-amber-200">
+          <ShieldAlert
+            className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
+          <p className="text-xs font-semibold">
             {bn ? 'নিরাপত্তা সতর্কতা' : 'Safety Notice'}
           </p>
-          <p className="text-[12px] leading-relaxed text-amber-900/85 dark:text-amber-100/85">
-            {bn
-              ? 'এই অ্যাপে আপনার ব্যাংক অ্যাকাউন্ট নম্বর, MFS (বিকাশ/নগদ/রকেট) নম্বর, পিন, পাসওয়ার্ড বা NID নম্বরের কোনো প্রয়োজন নেই। অনুগ্রহ করে এসব ব্যক্তিগত ও সংবেদনশীল তথ্য কখনোই এখানে লিখবেন না।'
-              : 'This app never requires your bank account number, MFS (bKash/Nagad/Rocket) number, PIN, password, or NID number. Please never enter these sensitive details anywhere here.'}
-          </p>
         </div>
+        <p className="text-[12px] leading-relaxed text-amber-900/85 dark:text-amber-100/85 text-balance">
+          {bn
+            ? 'এই অ্যাপে আপনার ব্যাংক অ্যাকাউন্ট নম্বর, MFS (বিকাশ/নগদ/রকেট) নম্বর, পিন, পাসওয়ার্ড বা NID নম্বরের কোনো প্রয়োজন নেই। অনুগ্রহ করে এসব ব্যক্তিগত ও সংবেদনশীল তথ্য কখনোই এখানে লিখবেন না।'
+            : 'This app never requires your bank account number, MFS (bKash/Nagad/Rocket) number, PIN, password, or NID number. Please never enter these sensitive details anywhere here.'}
+        </p>
       </div>
     </div>
   );
