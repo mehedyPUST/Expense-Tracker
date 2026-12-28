@@ -100,7 +100,7 @@ export function GoalsView({
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff7a00] rounded-xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           {t.addGoal}
@@ -110,7 +110,7 @@ export function GoalsView({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="rounded-2xl surface-card bg-white dark:bg-[#001f2f] border border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8]/80 p-5 space-y-4 animate-panel-in"
+          className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-5 space-y-4 animate-panel-in"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -123,7 +123,7 @@ export function GoalsView({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={bn ? 'যেমন: জরুরি তহবিল, ল্যাপটপ' : 'e.g. Emergency Fund'}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
               />
             </div>
             <div>
@@ -133,10 +133,10 @@ export function GoalsView({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
               >
                 {['Savings', 'Safety', 'Tech', 'Travel', 'Education', 'Family'].map((c) => (
-                  <option key={c} value={c} className="bg-white dark:bg-[#001f2f]">
+                  <option key={c} value={c} className="bg-white dark:bg-[#151c24]">
                     {translateCategory(c, settings.language)}
                   </option>
                 ))}
@@ -151,7 +151,7 @@ export function GoalsView({
                 required
                 value={targetAmount}
                 onValueChange={setTargetAmount}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
               />
             </div>
             <div>
@@ -162,7 +162,7 @@ export function GoalsView({
                 language={settings.language}
                 value={savedAmount}
                 onValueChange={setSavedAmount}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
               />
             </div>
             <div>
@@ -174,7 +174,7 @@ export function GoalsView({
                 required
                 ariaLabel={t.goalDeadline}
                 onChange={setDeadline}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -185,7 +185,7 @@ export function GoalsView({
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
               />
             </div>
           </div>
@@ -193,13 +193,13 @@ export function GoalsView({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl cursor-pointer"
             >
               {t.cancel}
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff7a00] rounded-xl cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl cursor-pointer"
             >
               {t.save}
             </button>
@@ -212,14 +212,14 @@ export function GoalsView({
         <div className="rounded-2xl surface-card amanah-card-emerald border p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]">
+              <p className="text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#733419]">
                 {bn ? 'মোট সঞ্চয় অগ্রগতি' : 'Total savings progress'} ·{' '}
                 <span className="font-mono tabular-nums">
                   {completedCount}/{goals.length}
                 </span>{' '}
                 {bn ? 'লক্ষ্য পূরণ' : 'reached'}
               </p>
-              <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight text-emerald-800 dark:text-[#00ff84] classic:text-[#d94100]">
+              <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight text-emerald-800 dark:text-[#58b594] classic:text-[#96411e]">
                 {money(totalSaved, { decimals: 0 })}
               </p>
             </div>
@@ -244,16 +244,16 @@ export function GoalsView({
                 <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                   {t.percent}
                 </p>
-                <p className="font-mono tabular-nums text-sm sm:text-base font-extrabold text-emerald-700 dark:text-[#00ff84] classic:text-[#ff4d00]">
+                <p className="font-mono tabular-nums text-sm sm:text-base font-extrabold text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]">
                   {overallPct.toFixed(1)}%
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="h-2.5 rounded-full bg-white/75 dark:bg-[#000f18]/70 overflow-hidden">
+          <div className="h-2.5 rounded-full bg-white/75 dark:bg-[#0e1318]/70 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-[#00ff84] dark:to-[#00e5cf] classic:from-[#ff4d00] classic:to-[#ff9500] transition-all duration-300"
+              className="h-full rounded-full bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] transition-all duration-300"
               style={{ width: `${overallPct}%` }}
             />
           </div>
@@ -261,8 +261,8 @@ export function GoalsView({
       )}
 
       {goals.length === 0 ? (
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#001f2f] border border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8]/80 px-6 py-16 text-center space-y-2">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 classic:bg-orange-50 text-emerald-700 dark:text-[#00ff84] classic:text-[#ff4d00] flex items-center justify-center mx-auto">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 px-6 py-16 text-center space-y-2">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 classic:bg-orange-50 text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] flex items-center justify-center mx-auto">
             <Target className="w-5 h-5" />
           </div>
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t.noGoals}</p>
@@ -293,7 +293,7 @@ export function GoalsView({
                 className={`rounded-2xl surface-card surface-interactive border p-5 flex flex-col gap-4 ${
                   complete
                     ? 'amanah-card-emerald'
-                    : 'bg-white dark:bg-[#001f2f] border-slate-200/80 dark:border-[#164458] classic:border-[#ffd2b8]/80'
+                    : 'bg-white dark:bg-[#151c24] border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -306,7 +306,7 @@ export function GoalsView({
                           r={radius}
                           fill="none"
                           strokeWidth="5"
-                          className="stroke-slate-100 dark:stroke-[#082b39] classic:stroke-orange-100"
+                          className="stroke-slate-100 dark:stroke-[#1c2630] classic:stroke-orange-100"
                         />
                         <circle
                           cx="30"
@@ -319,14 +319,14 @@ export function GoalsView({
                           strokeDashoffset={dashOffset}
                           className={
                             complete
-                              ? 'stroke-emerald-600 dark:stroke-[#00ff84]'
-                              : 'stroke-emerald-500 dark:stroke-[#00e5cf] classic:stroke-[#ff4d00]'
+                              ? 'stroke-emerald-600 dark:stroke-[#58b594]'
+                              : 'stroke-emerald-500 dark:stroke-[#5da0ae] classic:stroke-[#b4532a]'
                           }
                         />
                       </svg>
                       <span className="absolute inset-0 flex items-center justify-center text-xs font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
                         {complete ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#00ff84]" />
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#58b594]" />
                         ) : (
                           `${Math.round(pctRaw)}%`
                         )}
@@ -360,7 +360,7 @@ export function GoalsView({
                 <div className="grid grid-cols-3 gap-3 pt-1">
                   <div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.goalSaved}</p>
-                    <p className="mt-0.5 text-sm font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ff84] classic:text-[#d94100]">
+                    <p className="mt-0.5 text-sm font-mono tabular-nums font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e]">
                       {money(goal.savedAmount, { decimals: 0 })}
                     </p>
                   </div>
@@ -377,7 +377,7 @@ export function GoalsView({
                     <p
                       className={`mt-0.5 text-sm font-semibold ${
                         complete
-                          ? 'text-emerald-700 dark:text-[#00ff84]'
+                          ? 'text-emerald-700 dark:text-[#58b594]'
                           : 'font-mono tabular-nums text-slate-800 dark:text-slate-200'
                       }`}
                     >
@@ -408,7 +408,7 @@ export function GoalsView({
                 )}
 
                 {!complete && (
-                  <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-[#164458]">
+                  <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-[#283442]">
                     {/* One-tap quick deposit buttons */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       {QUICK_DEPOSIT_AMOUNTS.map((amt) => (
@@ -417,7 +417,7 @@ export function GoalsView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleQuickDeposit(goal.id, amt)}
-                          className="px-2.5 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-lg border border-emerald-200/80 dark:border-[#1c5268] classic:border-[#ffd2b8] bg-emerald-50/70 dark:bg-[#082b39] classic:bg-orange-50/80 text-emerald-800 dark:text-[#00ff84] classic:text-[#c43c00] hover:bg-emerald-100 dark:hover:bg-[#103b4d] transition-colors cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-lg border border-emerald-200/80 dark:border-[#314050] classic:border-[#e3ded5] bg-emerald-50/70 dark:bg-[#1c2630] classic:bg-orange-50/80 text-emerald-800 dark:text-[#58b594] classic:text-[#8c4020] hover:bg-emerald-100 dark:hover:bg-[#24313e] transition-colors cursor-pointer disabled:opacity-50"
                         >
                           +{symbol}
                           {amt.toLocaleString()}
@@ -428,7 +428,7 @@ export function GoalsView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleQuickDeposit(goal.id, remaining)}
-                          className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-[#1c5268] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-[#314050] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {bn ? 'লক্ষ্য পূর্ণ করুন' : 'Complete'}
                         </button>
@@ -443,13 +443,13 @@ export function GoalsView({
                           setDeposits((prev) => ({ ...prev, [goal.id]: next }))
                         }
                         placeholder={`${t.contributionAmount} (${symbol})`}
-                        className="flex-1 min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#000f18]/75 border border-slate-200 dark:border-[#164458] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none"
+                        className="flex-1 min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
                       />
                       <button
                         type="button"
                         disabled={isBusy || !(Number(deposits[goal.id]) > 0)}
                         onClick={() => void handleDeposit(goal.id)}
-                        className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-white dark:text-[#000f18] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ff84] dark:hover:bg-[#33ff9c] classic:bg-[#ff4d00] classic:hover:bg-[#e64500] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                        className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#73c5a7] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                       >
                         {t.addContribution}
                       </button>

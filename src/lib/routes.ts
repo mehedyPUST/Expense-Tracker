@@ -78,7 +78,7 @@ export function applyThemeModeToDom(mode: AppThemeMode): void {
   root.classList.toggle('dark', mode === 'dark');
   root.classList.toggle('classic', mode === 'classic');
 
-  const metaColor = mode === 'dark' ? '#001118' : mode === 'classic' ? '#eff0f5' : '#ebf3f0';
+  const metaColor = mode === 'dark' ? '#0e1318' : mode === 'classic' ? '#f1eee9' : '#f1f3f2';
   let meta = document.querySelector('meta[name="theme-color"]:not([media])') as HTMLMetaElement | null;
   if (!meta) {
     meta = document.createElement('meta');

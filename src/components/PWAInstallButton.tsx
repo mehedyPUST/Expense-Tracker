@@ -77,7 +77,7 @@ export function PWAInstallButton({
         if (e.target === e.currentTarget) setShowIOSGuide(false);
       }}
     >
-      <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] p-5 surface-elevated animate-modal-in space-y-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] p-5 surface-elevated animate-modal-in space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-600/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
@@ -101,7 +101,7 @@ export function PWAInstallButton({
           <button
             type="button"
             onClick={() => setShowIOSGuide(false)}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1c2630] cursor-pointer"
             aria-label={bn ? 'বন্ধ করুন' : 'Close'}
           >
             <X className="w-4 h-4" />
@@ -152,7 +152,7 @@ export function PWAInstallButton({
         <button
           type="button"
           onClick={() => setShowIOSGuide(false)}
-          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#001118] text-xs font-semibold cursor-pointer transition-colors"
+          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0e1318] text-xs font-semibold cursor-pointer transition-colors"
         >
           {bn ? 'বুঝেছি' : 'Got it'}
         </button>
@@ -170,7 +170,7 @@ export function PWAInstallButton({
           type="button"
           onClick={() => void handleInstallClick()}
           title={bn ? 'অ্যাপ ইনস্টল করুন' : 'Install App'}
-          className={`w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-600/25 dark:border-emerald-400/25 bg-emerald-50/80 dark:bg-emerald-950/40 classic:bg-[#fff5ef] text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer ${
+          className={`w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-600/25 dark:border-emerald-400/25 bg-emerald-50/80 dark:bg-emerald-950/40 classic:bg-[#faf3ef] text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer ${
             collapsed ? 'p-2' : 'px-3 py-2 text-xs font-semibold'
           }`}
         >
@@ -183,7 +183,7 @@ export function PWAInstallButton({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] amanah-card-emerald p-5 sm:p-6 space-y-4">
+    <section className="rounded-2xl border border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#151c24] amanah-card-emerald p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-600/12 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -206,7 +206,7 @@ export function PWAInstallButton({
             <button
               type="button"
               onClick={() => void handleInstallClick()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#001118] text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0e1318] text-xs font-semibold transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{bn ? 'ইনস্টল করুন' : 'Install App'}</span>
@@ -221,7 +221,7 @@ export function PWAInstallButton({
             type="button"
             onClick={() => void handleWarmCache()}
             disabled={warming}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#163948] bg-white/80 dark:bg-[#082b39] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#163948]/60 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#283442] bg-white/80 dark:bg-[#1c2630] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#283442]/60 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${warming ? 'animate-spin' : ''}`} />
             <span>
@@ -237,8 +237,8 @@ export function PWAInstallButton({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/70 dark:border-[#163948]">
-        <div className="rounded-xl bg-white/80 dark:bg-[#082b39]/70 border border-slate-200/60 dark:border-[#163948] px-3 py-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/70 dark:border-[#283442]">
+        <div className="rounded-xl bg-white/80 dark:bg-[#1c2630]/70 border border-slate-200/60 dark:border-[#283442] px-3 py-2.5">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {bn ? 'মোড' : 'Mode'}
           </p>
@@ -252,7 +252,7 @@ export function PWAInstallButton({
                 : 'Web Browser'}
           </p>
         </div>
-        <div className="rounded-xl bg-white/80 dark:bg-[#082b39]/70 border border-slate-200/60 dark:border-[#163948] px-3 py-2.5">
+        <div className="rounded-xl bg-white/80 dark:bg-[#1c2630]/70 border border-slate-200/60 dark:border-[#283442] px-3 py-2.5">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {bn ? 'অপেক্ষমাণ পরিবর্তন' : 'Pending Sync'}
           </p>
@@ -266,7 +266,7 @@ export function PWAInstallButton({
                 : `${pendingChanges} queued`}
           </p>
         </div>
-        <div className="rounded-xl bg-white/80 dark:bg-[#082b39]/70 border border-slate-200/60 dark:border-[#163948] px-3 py-2.5">
+        <div className="rounded-xl bg-white/80 dark:bg-[#1c2630]/70 border border-slate-200/60 dark:border-[#283442] px-3 py-2.5">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {bn ? 'সর্বশেষ সিঙ্ক' : 'Last Synced'}
           </p>

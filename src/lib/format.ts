@@ -126,16 +126,16 @@ export function getRecentMonthOptions(count = 12): string[] {
 }
 
 export const CHART_COLORS = [
-  '#0F766E',
-  '#2563EB',
-  '#D97706',
-  '#DC2626',
-  '#7C3AED',
-  '#059669',
-  '#4F46E5',
-  '#BE123C',
-  '#0284C7',
-  '#64748B',
+  '#1f6f78',
+  '#3e6b94',
+  '#a67023',
+  '#a94a56',
+  '#6c6296',
+  '#237a5b',
+  '#505891',
+  '#8e4c5c',
+  '#4f7f8c',
+  '#66737e',
 ];
 
 export function getCategoryColor(index: number): string {

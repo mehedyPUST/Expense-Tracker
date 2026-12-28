@@ -101,20 +101,20 @@ export function getWalletMeta(account: string): WalletMeta {
       kind: 'mfs',
       icon: Smartphone,
       accent: isPink
-        ? 'text-pink-600 dark:text-pink-400'
+        ? 'text-rose-700 dark:text-rose-300'
         : isOrange
-          ? 'text-orange-600 dark:text-orange-400'
-          : 'text-purple-600 dark:text-purple-400',
+          ? 'text-amber-700 dark:text-amber-300'
+          : 'text-indigo-700 dark:text-indigo-300',
       bgSoft: isPink
-        ? 'bg-pink-50 dark:bg-pink-950/50 border-pink-200/70 dark:border-pink-800/60'
+        ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/50'
         : isOrange
-          ? 'bg-orange-50 dark:bg-orange-950/50 border-orange-200/70 dark:border-orange-800/60'
-          : 'bg-purple-50 dark:bg-purple-950/50 border-purple-200/70 dark:border-purple-800/60',
+          ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200/70 dark:border-amber-800/50'
+          : 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200/70 dark:border-indigo-800/50',
       bar: isPink
-        ? 'bg-pink-500/85 dark:bg-pink-400/85'
+        ? 'bg-rose-500/80 dark:bg-rose-400/80'
         : isOrange
-          ? 'bg-orange-500/85 dark:bg-orange-400/85'
-          : 'bg-purple-500/85 dark:bg-purple-400/85',
+          ? 'bg-amber-500/80 dark:bg-amber-400/80'
+          : 'bg-indigo-500/80 dark:bg-indigo-400/80',
       labelBn: 'MFS',
       labelEn: 'MFS',
     };
@@ -181,10 +181,10 @@ export function getWalletMeta(account: string): WalletMeta {
     return {
       kind: 'cash',
       icon: Wallet,
-      accent: 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]',
+      accent: 'text-emerald-700 dark:text-emerald-400 classic:text-[#b4532a]',
       bgSoft:
         'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/70 dark:border-emerald-800/60',
-      bar: 'bg-emerald-600/85 dark:bg-[#00ed64]/85 classic:bg-[#f85606]/85',
+      bar: 'bg-emerald-600/85 dark:bg-[#58b594]/85 classic:bg-[#b4532a]/85',
       labelBn: 'ক্যাশ',
       labelEn: 'Cash',
     };

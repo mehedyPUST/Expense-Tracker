@@ -349,7 +349,7 @@ export function GoogleDriveBackupCard({
   const displayName = user.displayName || user.email || 'Google Account';
 
   return (
-    <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-6 space-y-5">
+    <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-6 space-y-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -407,7 +407,7 @@ export function GoogleDriveBackupCard({
       )}
 
       {/* 1. Personal Google Drive Auto-Backup */}
-      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#163948] p-4 space-y-3">
+      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#283442] p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-start gap-2.5 min-w-0">
             <HardDrive className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
@@ -512,7 +512,7 @@ export function GoogleDriveBackupCard({
       </div>
 
       {/* 2. Firebase Firestore Snapshot Backup */}
-      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#163948] p-4 space-y-3">
+      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#283442] p-4 space-y-3">
         <div className="flex items-start gap-2.5 min-w-0">
           <Cloud className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
@@ -579,7 +579,7 @@ export function GoogleDriveBackupCard({
       </div>
 
       {/* 3. Optional MongoDB Mirror */}
-      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#163948] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-[#283442] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
           <Database className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
@@ -635,7 +635,7 @@ export function GoogleDriveBackupCard({
             if (e.target === e.currentTarget && !busy) setConfirmState(null);
           }}
         >
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl surface-elevated bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] p-6 space-y-4 animate-modal-in">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl surface-elevated bg-white dark:bg-[#151c24] border border-slate-200/90 dark:border-[#283442] p-6 space-y-4 animate-modal-in">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {confirmState.kind === 'drive-overwrite'
                 ? bn

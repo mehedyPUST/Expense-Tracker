@@ -471,12 +471,12 @@ export function TransactionModal({
       aria-modal="true"
       aria-labelledby="tx-modal-title"
     >
-      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
+      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/90 dark:border-[#283442] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
         <div
           className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
           aria-hidden="true"
         />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#163948]">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#283442]">
           <h2
             id="tx-modal-title"
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
@@ -596,7 +596,7 @@ export function TransactionModal({
                 value={formatDigitsForLanguage(amountExpr, settings.language)}
                 onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
                 placeholder={settings.language === 'bn' ? '০' : '0'}
-                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ff84] classic:focus:border-[#ff4d00] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors ${
+                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors ${
                   settings.language === 'bn' ? 'font-sans' : 'font-mono'
                 }`}
               />
@@ -893,7 +893,7 @@ export function TransactionModal({
           )}
 
           {/* Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#163948]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#283442]">
             {editing ? (
               <div className="flex items-center gap-1">
                 <button
@@ -937,7 +937,7 @@ export function TransactionModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[42px] px-5 py-2 text-sm font-bold text-white dark:text-[#000f18] classic:text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-[#00ff84] dark:to-[#00f5e0] classic:from-[#ff5200] classic:to-[#ff7a00] rounded-xl shadow-sm active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                className="min-h-[42px] px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl shadow-xs active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
               >
                 {t.save}
               </button>

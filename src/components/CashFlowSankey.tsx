@@ -84,7 +84,7 @@ export function CashFlowSankey({
           key: '__savings__',
           label: settings.language === 'bn' ? 'নিট সঞ্চয়' : 'Net Savings',
           amount: extraSavings,
-          color: '#059669',
+          color: '#237a5b',
           isSavings: true,
         });
       }
@@ -100,7 +100,7 @@ export function CashFlowSankey({
       });
     };
 
-    const leftColors = ['#0F766E', '#0D9488', '#14B8A6', '#2563EB', '#4F46E5', '#64748B'];
+    const leftColors = ['#1f6f78', '#287a70', '#3d867e', '#3e6b94', '#565b8c', '#66737e'];
     const rightColors = topExpense.map((_, idx) => getCategoryColor(idx + 2));
 
     const leftNodes = buildNodes(topIncome, leftTotal, leftColors);
@@ -177,7 +177,7 @@ export function CashFlowSankey({
   const baseTotal = Math.max(flow.totalIncome, flow.totalExpense, 1);
 
   return (
-    <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-4 sm:p-6 min-w-0">
+    <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-4 sm:p-6 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -346,7 +346,7 @@ export function CashFlowSankey({
             </div>
           ))}
         </div>
-        <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-[#163948]">
+        <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-[#283442]">
           <p className="text-xs font-semibold text-rose-700 dark:text-rose-400">
             {t.expense} & {settings.language === 'bn' ? 'সঞ্চয়' : 'Savings'}
           </p>

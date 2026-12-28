@@ -360,7 +360,7 @@ export function SettingsView({
         <div
           role="tablist"
           aria-label={bn ? 'সেটিংস বিভাগ' : 'Settings sections'}
-          className="flex items-center gap-1 p-1 rounded-2xl bg-slate-200/65 dark:bg-[#06222e] classic:bg-[#eceef2] overflow-x-auto no-scrollbar w-full sm:w-fit"
+          className="flex items-center gap-1 p-1 rounded-2xl bg-slate-200/65 dark:bg-[#17202a] classic:bg-[#eff1f2] overflow-x-auto no-scrollbar w-full sm:w-fit"
         >
           {tabs.map(({ key, label, icon: Icon }) => {
             const active = activeTab === key;
@@ -376,13 +376,13 @@ export function SettingsView({
                 }}
                 className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-white dark:bg-[#001e2b] classic:bg-white text-slate-900 dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#151c24] classic:bg-white text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-emerald-600 dark:text-[#00ed64] classic:text-[#f85606]' : ''
+                    active ? 'text-emerald-600 dark:text-[#58b594] classic:text-[#b4532a]' : ''
                   }`}
                 />
                 <span>{label}</span>
@@ -428,8 +428,8 @@ export function SettingsView({
           />
 
           {/* Account & Profile Card */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
-            <div className="p-5 sm:p-6 surface-hero border-b border-slate-100 dark:border-[#163948] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] overflow-hidden">
+            <div className="p-5 sm:p-6 surface-hero border-b border-slate-100 dark:border-[#283442] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 {googleUser?.photoURL && !avatarFailed ? (
                   <img
@@ -437,10 +437,10 @@ export function SettingsView({
                     alt={userDisplayName}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/20 dark:ring-[#00ed64]/25 classic:ring-[#f85606]/25 shrink-0"
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/20 dark:ring-[#58b594]/25 classic:ring-[#b4532a]/25 shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-full bg-emerald-700 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white text-base font-bold flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-emerald-700 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white text-base font-bold flex items-center justify-center shrink-0">
                     {userDisplayName.slice(0, 1).toUpperCase()}
                   </div>
                 )}
@@ -459,7 +459,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={onOpenOnboarding}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-500/35 classic:border-[#f85606]/35 bg-white/90 dark:bg-[#002330] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00] hover:bg-emerald-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-500/35 classic:border-[#b4532a]/35 bg-white/90 dark:bg-[#172029] text-emerald-800 dark:text-[#58b594] classic:text-[#8c4020] hover:bg-emerald-50 dark:hover:bg-[#1c2630] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     {bn ? 'সেটআপ গাইড' : 'Setup Guide'}
@@ -492,7 +492,7 @@ export function SettingsView({
                     type="text"
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -507,7 +507,7 @@ export function SettingsView({
                     language={settings.language}
                     value={monthlyIncomeGoal}
                     onValueChange={setMonthlyIncomeGoal}
-                    className={`w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
+                    className={`w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -524,7 +524,7 @@ export function SettingsView({
                     value={basicAddress}
                     onChange={(e) => setBasicAddress(e.target.value)}
                     placeholder={bn ? 'যেমন: মিরপুর, ঢাকা' : 'e.g. Mirpur, Dhaka'}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                   />
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                     {bn
@@ -534,7 +534,7 @@ export function SettingsView({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#163948]">
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#283442]">
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {profileDirty
                     ? bn
@@ -547,7 +547,7 @@ export function SettingsView({
                 <button
                   type="submit"
                   disabled={saving || !profileDirty}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Check className="w-4 h-4" />
                   {saving
@@ -561,7 +561,7 @@ export function SettingsView({
           </div>
 
           {/* Appearance, Language & Currency Card */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-5">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 sm:p-6 space-y-5">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {bn ? 'থিম, ভাষা ও মুদ্রা' : 'Appearance, Language & Currency'}
@@ -591,12 +591,12 @@ export function SettingsView({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-[#163948]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-[#283442]">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
                   {t.languageLabel}
                 </label>
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39]">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#1c2630]">
                   {(['bn', 'en'] as Language[]).map((lang) => (
                     <button
                       key={lang}
@@ -604,7 +604,7 @@ export function SettingsView({
                       onClick={() => void onUpdateSettings({ language: lang })}
                       className={`min-h-[38px] py-1.5 px-3 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                         settings.language === lang
-                          ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
+                          ? 'bg-white dark:bg-[#151c24] text-slate-900 dark:text-slate-100 shadow-xs'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -625,7 +625,7 @@ export function SettingsView({
                   id="pref-currency"
                   value={settings.currency}
                   onChange={(e) => void onUpdateSettings({ currency: e.target.value as CurrencyCode })}
-                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -643,7 +643,7 @@ export function SettingsView({
       {activeTab === 'organize' && (
         <div className="space-y-5 animate-panel-in">
           {/* Wallets & Live Balances */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-baseline gap-2.5 flex-wrap">
@@ -651,7 +651,7 @@ export function SettingsView({
                     {t.walletsTitle}
                   </h2>
                   <span
-                    className={`text-sm font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] ${numCls}`}
+                    className={`text-sm font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] ${numCls}`}
                   >
                     {money(totalLiquid)}
                   </span>
@@ -662,7 +662,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={onManageWallets}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 text-xs font-bold rounded-xl text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 text-xs font-bold rounded-xl text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   {bn ? 'ব্যালেন্স সমন্বয় করুন' : 'Adjust Balances'}
@@ -670,7 +670,7 @@ export function SettingsView({
               )}
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-[#163948]">
+            <div className="divide-y divide-slate-100 dark:divide-[#283442]">
               {settings.accounts.map((acc) => {
                 const meta = getWalletMeta(acc);
                 const Icon = meta.icon;
@@ -707,7 +707,7 @@ export function SettingsView({
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveWallet(null)}
-                            className="min-h-[32px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 cursor-pointer"
+                            className="min-h-[32px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 cursor-pointer"
                           >
                             {t.cancel}
                           </button>
@@ -755,13 +755,13 @@ export function SettingsView({
                     void handleAddWallet();
                   }
                 }}
-                className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
               <button
                 type="button"
                 disabled={busyAction === 'add-wallet' || !newWallet.trim()}
                 onClick={() => void handleAddWallet()}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#89cbb3] bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45"
               >
                 <Plus className="w-4 h-4" />
                 {t.addButton}
@@ -770,10 +770,10 @@ export function SettingsView({
           </div>
 
           {/* Categories as Clean Visual Chips */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <Tag className="w-4 h-4 text-emerald-700 dark:text-[#00ed64] shrink-0 mt-1" />
+                <Tag className="w-4 h-4 text-emerald-700 dark:text-[#58b594] shrink-0 mt-1" />
                 <div>
                   <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     {t.categoriesTitle}
@@ -785,7 +785,7 @@ export function SettingsView({
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39] self-start sm:self-auto shrink-0">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#1c2630] self-start sm:self-auto shrink-0">
                 {(['expense', 'income'] as const).map((kind) => (
                   <button
                     key={kind}
@@ -796,7 +796,7 @@ export function SettingsView({
                     }}
                     className={`min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                       catTab === kind
-                        ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
+                        ? 'bg-white dark:bg-[#151c24] text-slate-900 dark:text-slate-100 shadow-xs'
                         : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -840,7 +840,7 @@ export function SettingsView({
                 return (
                   <div
                     key={cat}
-                    className="inline-flex items-center gap-2 pl-2 pr-2 py-1.5 rounded-xl bg-slate-50 dark:bg-[#082b39]/70 border border-slate-200/80 dark:border-[#163948] text-xs font-medium text-slate-800 dark:text-slate-200"
+                    className="inline-flex items-center gap-2 pl-2 pr-2 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1c2630]/70 border border-slate-200/80 dark:border-[#283442] text-xs font-medium text-slate-800 dark:text-slate-200"
                   >
                     <CategoryIcon category={cat} size="sm" />
                     <span>{translateCategory(cat, settings.language)}</span>
@@ -859,7 +859,7 @@ export function SettingsView({
               })}
             </div>
 
-            <div className="flex gap-2 pt-2 border-t border-slate-100 dark:border-[#163948]">
+            <div className="flex gap-2 pt-2 border-t border-slate-100 dark:border-[#283442]">
               <input
                 type="text"
                 value={newCategory}
@@ -871,13 +871,13 @@ export function SettingsView({
                     void handleAddCategory();
                   }
                 }}
-                className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
               <button
                 type="button"
                 disabled={busyAction === 'add-cat' || !newCategory.trim()}
                 onClick={() => void handleAddCategory()}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#89cbb3] bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45"
               >
                 <Plus className="w-4 h-4" />
                 {t.addButton}
@@ -904,9 +904,9 @@ export function SettingsView({
           )}
 
           {/* Local Export & Restore — Clear Action Cards */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 sm:p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <Database className="w-5 h-5 text-emerald-700 dark:text-[#00ed64] shrink-0 mt-0.5" />
+              <Database className="w-5 h-5 text-emerald-700 dark:text-[#58b594] shrink-0 mt-0.5" />
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {bn ? 'ফাইল এক্সপোর্ট ও রিস্টোর' : 'Export & Restore Files'}
@@ -926,10 +926,10 @@ export function SettingsView({
                 type="button"
                 disabled={busyAction === 'csv'}
                 onClick={() => void handleExportCsv()}
-                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#163948] bg-slate-50/70 dark:bg-[#001118]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#082b39]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
+                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#283442] bg-slate-50/70 dark:bg-[#0e1318]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#1c2630]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <FileSpreadsheet className="w-5 h-5 text-emerald-700 dark:text-[#00ed64]" />
+                  <FileSpreadsheet className="w-5 h-5 text-emerald-700 dark:text-[#58b594]" />
                   <Download className="w-3.5 h-3.5 text-slate-400" />
                 </div>
                 <div>
@@ -946,7 +946,7 @@ export function SettingsView({
                 type="button"
                 disabled={busyAction === 'json'}
                 onClick={() => void handleExportJson()}
-                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#163948] bg-slate-50/70 dark:bg-[#001118]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#082b39]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
+                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#283442] bg-slate-50/70 dark:bg-[#0e1318]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#1c2630]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
               >
                 <div className="flex items-center justify-between gap-2">
                   <FileJson className="w-5 h-5 text-sky-600 dark:text-sky-400" />
@@ -966,7 +966,7 @@ export function SettingsView({
                 type="button"
                 disabled={busyAction === 'import'}
                 onClick={() => fileRef.current?.click()}
-                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#163948] bg-slate-50/70 dark:bg-[#001118]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#082b39]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
+                className="text-left p-4 rounded-xl border border-slate-200/90 dark:border-[#283442] bg-slate-50/70 dark:bg-[#0e1318]/55 hover:border-emerald-400/60 dark:hover:border-emerald-400/40 hover:bg-emerald-50/35 dark:hover:bg-[#1c2630]/70 transition-colors cursor-pointer space-y-2 disabled:opacity-50"
               >
                 <div className="flex items-center justify-between gap-2">
                   <Upload className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -991,7 +991,7 @@ export function SettingsView({
           </div>
 
           {/* Separated Danger / Testing Zone */}
-          <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-rose-200/75 dark:border-rose-900/55 p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-rose-200/75 dark:border-rose-900/55 p-5 sm:p-6 space-y-4">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <div>
@@ -1006,7 +1006,7 @@ export function SettingsView({
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-[#163948]">
+            <div className="divide-y divide-slate-100 dark:divide-[#283442]">
               {/* Demo Data Row */}
               <div className="py-3 first:pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1032,7 +1032,7 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => setConfirmSeed(false)}
-                      className="min-h-[36px] px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 cursor-pointer"
+                      className="min-h-[36px] px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 cursor-pointer"
                     >
                       {t.cancel}
                     </button>
@@ -1041,7 +1041,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={() => setConfirmSeed(true)}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] cursor-pointer whitespace-nowrap self-start sm:self-auto"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     {t.seedDemo}
@@ -1074,7 +1074,7 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => setConfirmClear(false)}
-                      className="min-h-[36px] px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 cursor-pointer"
+                      className="min-h-[36px] px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 cursor-pointer"
                     >
                       {t.cancel}
                     </button>

@@ -244,16 +244,16 @@ export function WalletManagerModal({
       aria-modal="true"
       aria-labelledby="wallet-manager-title"
     >
-      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
+      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/90 dark:border-[#283442] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
         <div
           className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 sm:hidden"
           aria-hidden="true"
         />
 
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-[#163948] shrink-0">
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-[#283442] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 classic:bg-[#fff5ef] border border-emerald-200/70 dark:border-emerald-800/60 classic:border-[#f85606]/30 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 classic:bg-[#faf3ef] border border-emerald-200/70 dark:border-emerald-800/60 classic:border-[#b4532a]/30 text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -274,7 +274,7 @@ export function WalletManagerModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer shrink-0"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors cursor-pointer shrink-0"
             aria-label={t.close}
           >
             <X className="w-4 h-4" />
@@ -282,7 +282,7 @@ export function WalletManagerModal({
         </div>
 
         {/* Live Totals Summary Bar */}
-        <div className="px-5 sm:px-6 py-3.5 bg-emerald-50/55 dark:bg-[#001118]/75 classic:bg-[#fff8f4] border-b border-slate-200/70 dark:border-[#163948] shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-emerald-50/55 dark:bg-[#0e1318]/75 classic:bg-[#fbf9f6] border-b border-slate-200/70 dark:border-[#283442] shrink-0">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -292,7 +292,7 @@ export function WalletManagerModal({
                 className={`text-lg font-mono tabular-nums font-bold truncate ${
                   previewNetWorth.totalLiquid < 0
                     ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-emerald-800 dark:text-[#00ed64] classic:text-[#f85606]'
+                    : 'text-emerald-800 dark:text-[#58b594] classic:text-[#b4532a]'
                 }`}
               >
                 {money(previewNetWorth.totalLiquid)}
@@ -330,7 +330,7 @@ export function WalletManagerModal({
             </div>
           </div>
           {(previewNetWorth.receivables > 0 || previewNetWorth.payables > 0) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 pt-2 border-t border-emerald-200/50 dark:border-[#163948] text-[11px] text-slate-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 pt-2 border-t border-emerald-200/50 dark:border-[#283442] text-[11px] text-slate-600 dark:text-slate-400">
               <span>
                 {bn ? 'পাওনা (+):' : 'Receivable (+):'}{' '}
                 <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
@@ -363,7 +363,7 @@ export function WalletManagerModal({
               </span>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-[#163948] rounded-2xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001118]/45 overflow-hidden">
+            <div className="divide-y divide-slate-100 dark:divide-[#283442] rounded-2xl border border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#0e1318]/45 overflow-hidden">
               {draftAccounts.map((acc) => {
                 const meta = getWalletMeta(acc);
                 const Icon = meta.icon;
@@ -393,7 +393,7 @@ export function WalletManagerModal({
                           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {translateAccount(acc, settings.language)}
                           </p>
-                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#082b39] text-slate-500 dark:text-slate-400 shrink-0">
+                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1c2630] text-slate-500 dark:text-slate-400 shrink-0">
                             {bn ? meta.labelBn : meta.labelEn}
                           </span>
                         </div>
@@ -436,7 +436,7 @@ export function WalletManagerModal({
                           }
                           ariaLabel={`${translateAccount(acc, settings.language)} ${bn ? 'ব্যালেন্স' : 'balance'}`}
                           placeholder="0"
-                          className="w-full min-h-[40px] pl-7 pr-3 py-1.5 text-sm font-mono tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#f85606] focus:outline-none text-right"
+                          className="w-full min-h-[40px] pl-7 pr-3 py-1.5 text-sm font-mono tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 classic:focus:border-[#b4532a] focus:outline-none text-right"
                         />
                       </div>
                       {draftAccounts.length > 1 && (
@@ -458,7 +458,7 @@ export function WalletManagerModal({
           </div>
 
           {/* Add Custom Source */}
-          <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#244e60] bg-slate-50/70 dark:bg-[#001118]/40 p-4 space-y-4">
+          <div className="rounded-2xl border border-dashed border-slate-300 dark:border-[#354455] bg-slate-50/70 dark:bg-[#0e1318]/40 p-4 space-y-4">
             <div className="space-y-2.5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                 {bn ? 'নতুন টাকার সোর্স যোগ করুন' : 'Add a New Money Source'}
@@ -480,7 +480,7 @@ export function WalletManagerModal({
                       addSource(newName, newBalance);
                     }
                   }}
-                  className="sm:col-span-6 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                  className="sm:col-span-6 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 />
                 <div className="relative sm:col-span-4">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
@@ -492,14 +492,14 @@ export function WalletManagerModal({
                     value={newBalance}
                     onValueChange={setNewBalance}
                     placeholder={bn ? 'বর্তমান টাকা' : 'Current balance'}
-                    className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-white dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                    className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-white dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => addSource(newName, newBalance)}
                   disabled={!newName.trim() || draftAccounts.length >= MAX_ACCOUNTS}
-                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[42px] px-3 py-2 text-xs font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[42px] px-3 py-2 text-xs font-bold text-white dark:text-[#0e1318] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors cursor-pointer disabled:opacity-45 whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
                   {t.addButton}
@@ -508,7 +508,7 @@ export function WalletManagerModal({
             </div>
 
             {/* Logical Quick Presets */}
-            <div className="space-y-3 pt-2 border-t border-slate-200/70 dark:border-[#163948]">
+            <div className="space-y-3 pt-2 border-t border-slate-200/70 dark:border-[#283442]">
               {WALLET_PRESET_GROUPS.map((group) => {
                 const available = group.items.filter(
                   (item) =>
@@ -527,7 +527,7 @@ export function WalletManagerModal({
                           type="button"
                           disabled={draftAccounts.length >= MAX_ACCOUNTS}
                           onClick={() => addSource(preset)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60 dark:hover:border-emerald-400/60 hover:text-emerald-800 dark:hover:text-[#00ed64] classic:hover:border-[#f85606]/60 classic:hover:text-[#f85606] transition-colors cursor-pointer disabled:opacity-40"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#283442] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60 dark:hover:border-emerald-400/60 hover:text-emerald-800 dark:hover:text-[#58b594] classic:hover:border-[#b4532a]/60 classic:hover:text-[#b4532a] transition-colors cursor-pointer disabled:opacity-40"
                         >
                           <Plus className="w-3 h-3 shrink-0" />
                           <span>{translateAccount(preset, settings.language)}</span>
@@ -548,7 +548,7 @@ export function WalletManagerModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-t border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-t border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#151c24] shrink-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {pendingAdjustments.length > 0
               ? bn
@@ -563,7 +563,7 @@ export function WalletManagerModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl transition-colors cursor-pointer"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl transition-colors cursor-pointer"
             >
               {t.cancel}
             </button>
@@ -571,7 +571,7 @@ export function WalletManagerModal({
               type="button"
               disabled={saving || !hasChanges}
               onClick={() => void handleSave()}
-              className="min-h-[40px] px-5 py-2 text-sm font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer disabled:opacity-45"
+              className="min-h-[40px] px-5 py-2 text-sm font-bold text-white dark:text-[#0e1318] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors cursor-pointer disabled:opacity-45"
             >
               {saving ? (bn ? 'সংরক্ষণ হচ্ছে...' : 'Saving...') : t.save}
             </button>

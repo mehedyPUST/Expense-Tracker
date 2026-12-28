@@ -39,8 +39,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#e2f4ec' },
-    { media: '(prefers-color-scheme: dark)', color: '#000f18' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f6f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1318' },
   ],
 };
 
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#e2f4ec] text-slate-900 dark:bg-[#000f18] dark:text-[#eef6f8] classic:bg-[#eceef6] classic:text-[#1f2229] antialiased">
+      <body className="bg-[#f4f6f5] text-slate-900 dark:bg-[#0e1318] dark:text-[#e6ebef] classic:bg-[#f5f3ef] classic:text-[#211e1b] antialiased">
         <ThemeInitializer />
         <DisableNumberInputWheel />
         <ErrorBoundary>{children}</ErrorBoundary>
