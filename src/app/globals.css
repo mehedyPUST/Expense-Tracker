@@ -486,6 +486,47 @@ html.classic .app-canvas {
     radial-gradient(circle at 92% 4%, rgba(255, 112, 46, 0.035), transparent 38%);
 }
 
+@keyframes amanah-logo-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.amanah-logo-orbit-sweep {
+  will-change: transform;
+  background: conic-gradient(
+    transparent 0deg 215deg,
+    rgba(5, 150, 105, 0.16) 260deg,
+    rgba(5, 150, 105, 0.78) 315deg,
+    rgba(110, 231, 183, 0.92) 348deg,
+    transparent 360deg
+  );
+  animation: amanah-logo-orbit-spin 2.2s linear infinite;
+}
+
+html.dark .amanah-logo-orbit-sweep {
+  background: conic-gradient(
+    transparent 0deg 215deg,
+    rgba(0, 237, 100, 0.14) 260deg,
+    rgba(0, 237, 100, 0.72) 315deg,
+    rgba(158, 255, 200, 0.9) 348deg,
+    transparent 360deg
+  );
+}
+
+html.classic .amanah-logo-orbit-sweep {
+  background: conic-gradient(
+    transparent 0deg 215deg,
+    rgba(248, 86, 6, 0.16) 260deg,
+    rgba(248, 86, 6, 0.82) 315deg,
+    rgba(255, 210, 184, 0.95) 348deg,
+    transparent 360deg
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

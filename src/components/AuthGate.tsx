@@ -1,10 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
-  ArrowDownLeft,
-  ArrowUpRight,
   Cloud,
+  Languages,
   Lock,
   Moon,
   ShieldCheck,
@@ -12,6 +12,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { Language, ThemeMode } from '../types';
+import { banglaToEnglishDigits } from '../lib/digits';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface AuthGateProps {
@@ -24,6 +25,151 @@ interface AuthGateProps {
   onToggleTheme: () => void;
 }
 
+interface FormattedDateInfo {
+  todayLabel: string;
+  gregorian: string;
+  hijri: string;
+  bangla: string;
+}
+
+const BANGLA_MONTHS_BN = [
+  'বৈশাখ',
+  'জ্যৈষ্ঠ',
+  'আষাঢ়',
+  'শ্রাবণ',
+  'ভাদ্র',
+  'আশ্বিন',
+  'কার্তিক',
+  'অগ্রহায়ণ',
+  'পৌষ',
+  'মাঘ',
+  'ফাল্গুন',
+  'চৈত্র',
+];
+
+const BANGLA_MONTHS_EN = [
+  'Boishakh',
+  'Jyoishtho',
+  'Asharh',
+  'Srabon',
+  'Bhadro',
+  'Ashwin',
+  'Kartik',
+  'Agrahayan',
+  'Poush',
+  'Magh',
+  'Falgun',
+  'Chaitra',
+];
+
+function isGregorianLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/**
+ * Revised Bangla Academy (2019) solar calendar conversion.
+ * Pohela Boishakh falls on 14 April every year; the first 6 months have
+ * 31 days, Kartik-Agrahayan-Poush-Magh have 30, Falgun has 29 (30 in leap
+ * years), and Chaitra has 30.
+ */
+function getBanglaDateString(date: Date, bn: boolean): string {
+  const gYear = date.getFullYear();
+  const startOfDay = new Date(gYear, date.getMonth(), date.getDate());
+  const boishakhStart = new Date(gYear, 3, 14); // 14 April
+
+  let banglaYear = gYear - 593;
+  let refStart = boishakhStart;
+  let leapYearForFalgun = gYear + 1;
+
+  if (startOfDay < boishakhStart) {
+    banglaYear = gYear - 594;
+    refStart = new Date(gYear - 1, 3, 14);
+    leapYearForFalgun = gYear;
+  }
+
+  const diffDays = Math.floor(
+    (startOfDay.getTime() - refStart.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const falgunDays = isGregorianLeapYear(leapYearForFalgun) ? 30 : 29;
+  const monthLengths = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, falgunDays, 30];
+
+  let remaining = diffDays;
+  let monthIdx = 0;
+  while (monthIdx < 11 && remaining >= monthLengths[monthIdx]) {
+    remaining -= monthLengths[monthIdx];
+    monthIdx += 1;
+  }
+
+  const bDay = remaining + 1;
+  const monthName = bn ? BANGLA_MONTHS_BN[monthIdx] : BANGLA_MONTHS_EN[monthIdx];
+  return bn
+    ? `${bDay} ${monthName} ${banglaYear} বঙ্গাব্দ`
+    : `${bDay} ${monthName} ${banglaYear} BS`;
+}
+
+function getHijriDateString(date: Date, bn: boolean): string {
+  const locales = bn
+    ? ['bn-BD-u-ca-islamic-umalqura-nu-latn', 'bn-BD-u-ca-islamic-nu-latn']
+    : ['en-GB-u-ca-islamic-umalqura-nu-latn', 'en-GB-u-ca-islamic-nu-latn'];
+
+  for (const locale of locales) {
+    try {
+      const parts = new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).formatToParts(date);
+      const day = banglaToEnglishDigits(
+        parts.find((p) => p.type === 'day')?.value ?? ''
+      );
+      const month = parts.find((p) => p.type === 'month')?.value ?? '';
+      const year = banglaToEnglishDigits(
+        parts.find((p) => p.type === 'year')?.value ?? ''
+      );
+      if (day && month && year) {
+        return bn ? `${day} ${month} ${year} হিজরি` : `${day} ${month} ${year} AH`;
+      }
+    } catch {
+      // Try next locale fallback
+    }
+  }
+  return '';
+}
+
+function buildTodayInfo(date: Date, bn: boolean): FormattedDateInfo {
+  let gregorian = '';
+  try {
+    const parts = new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      numberingSystem: 'latn',
+    }).formatToParts(date);
+    const weekday = parts.find((p) => p.type === 'weekday')?.value ?? '';
+    const day = banglaToEnglishDigits(
+      parts.find((p) => p.type === 'day')?.value ?? ''
+    );
+    const month = parts.find((p) => p.type === 'month')?.value ?? '';
+    const year = banglaToEnglishDigits(
+      parts.find((p) => p.type === 'year')?.value ?? ''
+    );
+    gregorian =
+      weekday && day && month && year
+        ? `${weekday}, ${day} ${month} ${year}`
+        : banglaToEnglishDigits(date.toDateString());
+  } catch {
+    gregorian = banglaToEnglishDigits(date.toDateString());
+  }
+
+  return {
+    todayLabel: bn ? 'আজকের তারিখ' : 'Today',
+    gregorian,
+    hijri: getHijriDateString(date, bn),
+    bangla: getBanglaDateString(date, bn),
+  };
+}
+
 export function AuthGate({
   language,
   theme,
@@ -34,19 +180,11 @@ export function AuthGate({
   onToggleTheme,
 }: AuthGateProps) {
   const bn = language === 'bn';
-  const numCls = 'font-mono tabular-nums';
+  const [dateInfo, setDateInfo] = useState<FormattedDateInfo | null>(null);
 
-  const previewRows = bn
-    ? [
-        { label: 'মাসিক বেতন', sub: 'ব্যাংক · আয়', amount: '+৳72,000', income: true },
-        { label: 'মাসিক বাজার', sub: 'কার্ড · গ্রোসারিজ', amount: '−৳3,450', income: false },
-        { label: 'বিদ্যুৎ ও গ্যাস', sub: 'বিকাশ · বিল', amount: '−৳1,890', income: false },
-      ]
-    : [
-        { label: 'Monthly salary', sub: 'Bank · Income', amount: '+৳72,000', income: true },
-        { label: 'Groceries run', sub: 'Card · Groceries', amount: '−৳3,450', income: false },
-        { label: 'Power & gas bill', sub: 'bKash · Utilities', amount: '−৳1,890', income: false },
-      ];
+  useEffect(() => {
+    setDateInfo(buildTodayInfo(new Date(), bn));
+  }, [bn]);
 
   const trustItems = bn
     ? [
@@ -78,280 +216,149 @@ export function AuthGate({
         },
       ];
 
+  const utilityBar = (embedded = false) => (
+    <div
+      className={`inline-flex items-center gap-1 p-1 rounded-2xl border transition-colors border-slate-200/85 dark:border-[#163948] classic:border-[#e5e7eb] ${
+        embedded
+          ? 'bg-white/80 dark:bg-[#00151f]/75 classic:bg-white/90'
+          : 'bg-white/88 dark:bg-[#001e2b]/90 classic:bg-white/95 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)]'
+      } backdrop-blur-xl`}
+    >
+      <button
+        type="button"
+        onClick={onToggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        className="w-10 h-10 rounded-xl inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-emerald-50/80 dark:hover:bg-[#082b39] classic:hover:bg-[#fff3eb] hover:text-emerald-700 dark:hover:text-[#00ed64] classic:hover:text-[#f85606] active:scale-95 transition-all cursor-pointer shrink-0"
+      >
+        {theme === 'dark' ? (
+          <Sun className="w-[18px] h-[18px] text-amber-400" />
+        ) : (
+          <Moon className="w-[18px] h-[18px]" />
+        )}
+      </button>
+      <span
+        className="w-px h-4 bg-slate-200/85 dark:bg-[#163948] classic:bg-[#e5e7eb] shrink-0"
+        aria-hidden="true"
+      />
+      <button
+        type="button"
+        onClick={onToggleLanguage}
+        aria-label={bn ? 'ভাষা পরিবর্তন করুন (English)' : 'Switch language (বাংলা)'}
+        title={bn ? 'English' : 'বাংলা'}
+        className="h-10 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50/80 dark:hover:bg-[#082b39] classic:hover:bg-[#fff3eb] hover:text-emerald-700 dark:hover:text-[#00ed64] classic:hover:text-[#f85606] active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+      >
+        <Languages className="w-[17px] h-[17px] text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]" />
+        <span>{bn ? 'English' : 'বাংলা'}</span>
+      </button>
+    </div>
+  );
+
   return (
-    <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-slate-100">
-      {/* Desktop Left Editorial Architectural Panel */}
-      <aside className="hidden lg:flex lg:w-[52%] xl:w-[54%] relative overflow-hidden bg-[#001118] text-white flex-col justify-between p-10 xl:p-14">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-slate-100 app-canvas">
+      {/* Subtle Ambient Architectural Horizon Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden select-none"
+      >
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(145deg, #001118 0%, #02232d 48%, #001118 100%)',
+              'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(5,150,105,0.09), transparent 70%)',
           }}
         />
-        <img
-          src="/images/wafir_auth_backdrop.jpg"
-          alt=""
-          referrerPolicy="no-referrer"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-left opacity-88 pointer-events-none select-none"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(3, 12, 16, 0.72) 0%, rgba(3, 12, 16, 0.48) 42%, rgba(3, 10, 14, 0.88) 100%)',
-          }}
-        />
-
-        {/* Brand Lockup */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 flex items-center justify-center shrink-0 backdrop-blur-sm">
-            <Wallet className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[17px] font-bold tracking-tight leading-none text-white whitespace-nowrap">
-              {bn ? 'ওয়াফির' : 'Wafir'}
-            </p>
-            <p className="text-[11px] font-medium text-emerald-100/75 mt-1 tracking-wide whitespace-nowrap">
-              Expense Tracker
-            </p>
-          </div>
-        </div>
-
-        {/* Center Editorial Copy & Frosted Ledger Snapshot */}
-        <div className="relative z-10 w-full max-w-[510px] space-y-8 my-auto py-8">
-          <div className="space-y-3.5">
-            <h2
-              className="text-[32px] xl:text-[40px] font-semibold tracking-tight leading-[1.18] text-white"
-              style={{ textWrap: 'balance' }}
+        <svg
+          className="hidden sm:block absolute bottom-0 inset-x-0 w-full h-[180px] opacity-[0.075] dark:opacity-[0.11] classic:opacity-[0.06] text-emerald-900 dark:text-[#00ed64] classic:text-[#f85606]"
+          viewBox="0 0 1200 220"
+          preserveAspectRatio="xMidYMax slice"
+          fill="currentColor"
+        >
+          <path d="M0 220 L0 190 L120 190 L120 162 C136 146 154 134 166 124 C178 134 196 146 212 162 L212 190 L260 190 L260 150 C268 128 282 114 294 106 C306 114 320 128 328 150 L328 144 L344 144 L344 150 C340 108 378 72 412 48 C446 72 484 108 480 150 L480 144 L496 144 L496 150 C504 128 518 114 530 106 C542 114 556 128 564 150 L564 188 L740 188 L740 164 L786 164 C792 130 822 110 838 96 C854 110 884 130 890 164 L960 164 L960 98 L972 72 L984 98 L984 188 L1045 188 C1050 154 1074 138 1088 128 C1102 138 1126 154 1131 188 L1200 188 L1200 220 Z" />
+        </svg>
+        <svg
+          className="hidden sm:block absolute bottom-0 inset-x-0 w-full h-[14px] opacity-[0.12] dark:opacity-[0.16] classic:opacity-[0.1] text-emerald-700 dark:text-[#71f6a8] classic:text-[#d9480f]"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="wafirAuthBorderTrim"
+              width="28"
+              height="14"
+              patternUnits="userSpaceOnUse"
             >
-              {bn
-                ? 'প্রতিদিনের হিসাব, বাজেট ও সঞ্চয়—একটি শান্ত ও গোছানো জায়গায়।'
-                : 'Quiet clarity over every expense, budget, and savings goal.'}
-            </h2>
-            <p className="text-[14.5px] xl:text-[15px] text-slate-200/80 leading-relaxed max-w-md">
-              {bn
-                ? 'বাংলা বা ইংরেজিতে কয়েক সেকেন্ডে খরচ লিখুন, নিরাপদে খরচযোগ্য ব্যালেন্স জানুন এবং সব তথ্য ক্লাউডে সুরক্ষিত রাখুন।'
-                : 'Log transactions in seconds, track your real safe-to-spend balance, and keep everything privately synced.'}
-            </p>
-          </div>
-
-          {/* Single-elevation frosted financial summary preview */}
-          <div className="rounded-2xl bg-[#001118]/72 backdrop-blur-xl border border-white/12 p-6 shadow-[0_28px_56px_-18px_rgba(0,0,0,0.68)]">
-            <div className="flex items-end justify-between gap-4 pb-4 border-b border-white/10">
-              <div>
-                <p className="text-xs font-medium text-slate-300/85">
-                  {bn ? 'এই মাসে নিরাপদে খরচযোগ্য' : 'Safe to spend this month'}
-                </p>
-                <p
-                  className={`mt-1.5 text-[30px] font-semibold text-white tracking-tight leading-none ${numCls}`}
-                >
-                  {'৳42,850'}
-                </p>
-              </div>
-              <div className="flex items-center gap-1 text-xs font-medium text-emerald-300 shrink-0 pb-0.5 whitespace-nowrap">
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                <span className={numCls}>{'38.4%'}</span>
-                <span>{bn ? 'সঞ্চয়' : 'saved'}</span>
-              </div>
-            </div>
-
-            <div className="py-4 space-y-2.5 border-b border-white/10">
-              <div className="h-2 w-full rounded-full bg-white/12 overflow-hidden flex">
-                <div className="h-full w-[44%] bg-emerald-400" />
-                <div className="h-full w-[16%] bg-amber-300" />
-                <div className="h-full w-[40%] bg-white/15" />
-              </div>
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300/85">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>{bn ? 'খরচ' : 'Spent'}</span>
-                  <span className={numCls}>{'44%'}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300" aria-hidden="true" />
-                  <span>{bn ? 'বিল' : 'Bills'}</span>
-                  <span className={numCls}>{'16%'}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/35" aria-hidden="true" />
-                  <span>{bn ? 'বাকি' : 'Left'}</span>
-                  <span className={numCls}>{'40%'}</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 divide-y divide-white/[0.08]">
-              {previewRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="py-2.5 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        row.income
-                          ? 'bg-emerald-400/15 text-emerald-300'
-                          : 'bg-white/[0.08] text-slate-300'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {row.income ? (
-                        <ArrowDownLeft className="w-3.5 h-3.5" />
-                      ) : (
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      )}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-white truncate">
-                        {row.label}
-                      </p>
-                      <p className="text-[11px] text-slate-300/70 truncate">
-                        {row.sub}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-[13px] font-semibold whitespace-nowrap shrink-0 ${numCls} ${
-                      row.income ? 'text-emerald-300' : 'text-slate-100'
-                    }`}
-                  >
-                    {row.amount}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Quiet Metadata Line */}
-        <div className="relative z-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-300/80">
-          <span>{bn ? 'বাজেট ও বিশ্লেষণ' : 'Budgets & analytics'}</span>
-          <span aria-hidden="true" className="text-white/30">·</span>
-          <span>{bn ? 'ফ্রি ক্লাউড সিঙ্ক' : 'Free cloud sync'}</span>
-          <span aria-hidden="true" className="text-white/30">·</span>
-          <span>{bn ? 'বাংলা ও ইংরেজি' : 'Bengali & English'}</span>
-        </div>
-      </aside>
-
-      {/* Mobile & Tablet Atmospheric Header (< lg) */}
-      <div className="relative lg:hidden overflow-hidden bg-[#001118] text-white shrink-0">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(145deg, #001118 0%, #02232d 55%, #001118 100%)',
-          }}
-        />
-        <img
-          src="/images/wafir_auth_backdrop.jpg"
-          alt=""
-          referrerPolicy="no-referrer"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-[22%_35%] opacity-85 pointer-events-none select-none"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(3, 12, 16, 0.72) 0%, rgba(3, 12, 16, 0.56) 50%, rgba(3, 10, 14, 0.88) 100%)',
-          }}
-        />
-
-        <div className="relative z-10 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-11 sm:px-8 sm:pb-14">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-emerald-400/18 border border-emerald-300/30 text-emerald-200 flex items-center justify-center shrink-0 backdrop-blur-sm">
-                <Wallet className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[16px] font-bold tracking-tight leading-none text-white whitespace-nowrap">
-                  {bn ? 'ওয়াফির' : 'Wafir'}
-                </p>
-                <p className="text-[10.5px] font-medium text-emerald-100/80 mt-1 whitespace-nowrap">
-                  Expense Tracker
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={onToggleLanguage}
-                className="min-h-[40px] px-3.5 text-xs font-medium rounded-xl border border-white/20 bg-white/12 hover:bg-white/20 text-white backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {bn ? 'English' : 'বাংলা'}
-              </button>
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-white/20 bg-white/12 hover:bg-white/20 text-white backdrop-blur-md transition-colors cursor-pointer"
-              >
-                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-7 sm:mt-9 max-w-md space-y-1.5">
-            <p className="text-[22px] sm:text-[26px] font-semibold tracking-tight leading-[1.24] text-white">
-              {bn
-                ? 'হিসাব, বাজেট ও সঞ্চয়—সব এক জায়গায়।'
-                : 'Quiet clarity over every taka.'}
-            </p>
-            <p className="text-[12.5px] text-slate-200/80">
-              {bn
-                ? 'বাজেট · বিশ্লেষণ · ফ্রি ক্লাউড সিঙ্ক'
-                : 'Budgets · Analytics · Free cloud sync'}
-            </p>
-          </div>
-        </div>
+              <path
+                d="M0 14 L14 2 L28 14"
+                stroke="currentColor"
+                strokeWidth="0.9"
+                fill="none"
+              />
+              <path
+                d="M14 5 L17 9 L14 13 L11 9 Z"
+                fill="currentColor"
+                opacity="0.65"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#wafirAuthBorderTrim)" />
+        </svg>
       </div>
 
-      {/* Sign-In Workspace (Responsive Sheet on Mobile, Floating Card on Tablet, Clean Split Pane on Desktop) */}
-      <div className="flex-1 flex flex-col min-w-0 relative lg:bg-white dark:lg:bg-[#001118] classic:lg:bg-white lg:border-l lg:border-slate-200/80 dark:lg:border-[#163948] classic:lg:border-[#e5e7eb]">
-        {/* Desktop subtle atmospheric glow */}
-        <div
-          className="hidden lg:block absolute inset-0 pointer-events-none surface-hero opacity-60"
-          aria-hidden="true"
-        />
-
-        {/* Desktop Top Utility Bar */}
-        <header className="hidden lg:flex relative z-10 items-center justify-end px-8 xl:px-10 h-18 shrink-0">
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onToggleLanguage}
-              className="min-h-[38px] px-3.5 text-xs font-medium rounded-xl border border-slate-200/90 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {bn ? 'English' : 'বাংলা'}
-            </button>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-          </div>
-        </header>
-
-        {/* Main Form Container */}
-        <main className="relative z-10 flex-1 flex flex-col lg:items-center lg:justify-center sm:px-6 lg:px-12 -mt-6 sm:-mt-8 lg:mt-0 sm:pb-10 lg:pb-8">
-          <div className="flex-1 sm:flex-none flex flex-col justify-between w-full sm:max-w-[440px] lg:max-w-[392px] sm:mx-auto rounded-t-[26px] sm:rounded-3xl lg:rounded-none bg-white dark:bg-[#001e2b] lg:bg-transparent dark:lg:bg-transparent classic:bg-white classic:lg:bg-transparent sm:border sm:border-slate-200/85 dark:sm:border-[#163948] lg:border-0 sm:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.12)] dark:sm:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.62)] lg:shadow-none px-6 pt-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 lg:p-0 animate-panel-in">
-            <div className="space-y-6">
-              <div className="space-y-2.5">
-                <h1 className="text-[24px] sm:text-[26px] lg:text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.24]">
-                  {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to Wafir'}
+      {/* Main Responsive Shell */}
+      <div className="relative z-10 min-h-[100dvh] w-full max-w-[1120px] mx-auto px-[max(0.875rem,env(safe-area-inset-left))] sm:px-6 lg:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col">
+        <main className="w-full min-w-0 flex-1 flex flex-col justify-center py-2 sm:py-4">
+          {/* Mobile & Tablet Compact Amanah Card (< lg) */}
+          <div className="lg:hidden w-full max-w-sm sm:max-w-[420px] mx-auto rounded-3xl bg-white/96 dark:bg-[#001e2b]/96 classic:bg-white/98 backdrop-blur-xl border border-slate-200/85 dark:border-[#163948] classic:border-[#e5e7eb] shadow-[0_16px_44px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_22px_52px_-16px_rgba(0,10,15,0.68)] overflow-hidden animate-panel-in">
+            {/* Vibrant Gradient Header Band with Salam & Brand */}
+            <div className="bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 dark:from-[#023b2c] dark:via-[#004d38] dark:to-[#001e2b] classic:bg-none classic:bg-[#f85606] text-white px-5 py-4 flex items-center gap-3.5">
+              <div className="relative inline-flex items-center justify-center shrink-0">
+                <div className="relative inline-flex items-center justify-center overflow-hidden p-[2px] rounded-2xl bg-white/15 ring-1 ring-white/25">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-[-70%] amanah-logo-orbit-sweep pointer-events-none"
+                  />
+                  <span className="relative w-11 h-11 rounded-[14px] bg-[#047857] dark:bg-[#00281f] classic:bg-[#e04800] text-white flex items-center justify-center">
+                    <Wallet className="w-5 h-5" />
+                  </span>
+                </div>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-emerald-100/90 classic:text-white/90 truncate">
+                  {bn ? 'আসসালামু আলাইকুম' : 'Assalamu Alaikum'}
+                </p>
+                <h1 className="font-display text-lg font-bold tracking-tight leading-tight truncate text-white">
+                  {bn ? 'ওয়াফির' : 'Wafir'}
                 </h1>
-                <p className="text-[14px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              </div>
+            </div>
+
+            {/* Card Form Body */}
+            <div className="p-5 sm:p-6 space-y-4">
+              {/* Compact Day / Hijri / Bangla Date Strip */}
+              {dateInfo && (
+                <div className="text-center pb-3.5 border-b border-slate-200/75 dark:border-[#163948] classic:border-[#e5e7eb] space-y-0.5 tabular-nums">
+                  <p className="text-[13.5px] font-semibold font-mono text-slate-800 dark:text-slate-100">
+                    {dateInfo.gregorian}
+                  </p>
+                  {dateInfo.hijri && (
+                    <p className="text-xs font-medium font-mono text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                      {dateInfo.hijri}
+                    </p>
+                  )}
+                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    {dateInfo.bangla}
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <h2 className="font-display text-[19px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
+                  {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to continue'}
+                </h2>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   {bn
-                    ? 'Google দিয়ে সাইন ইন করে দৈনন্দিন লেনদেন, বাজেট ও সঞ্চয়ের লক্ষ্য নিরাপদে পরিচালনা করুন।'
-                    : 'Continue with your Google account to manage expenses, budgets, and savings privately.'}
+                    ? 'Google দিয়ে সাইন ইন করে দৈনন্দিন হিসাব, বাজেট ও সঞ্চয় নিরাপদে পরিচালনা করুন।'
+                    : 'Continue with your Google account to track expenses, budgets, and savings privately.'}
                 </p>
               </div>
 
@@ -381,35 +388,170 @@ export function AuthGate({
                 }
               />
 
-              {/* Unboxed calm privacy & trust assurances */}
-              <div className="pt-5 border-t border-slate-200/80 dark:border-[#163948] space-y-3.5 text-[13px] text-slate-600 dark:text-slate-400">
+              {/* Compact Unboxed Trust Lines */}
+              <div className="pt-3.5 border-t border-slate-200/75 dark:border-[#163948] space-y-2.5 text-[12.5px] text-slate-600 dark:text-slate-400">
                 {trustItems.map(({ icon: Icon, text }) => (
-                  <div key={text} className="flex items-start gap-3">
-                    <span className="mt-0.5 text-emerald-700 dark:text-emerald-400 shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </span>
+                  <div key={text} className="flex items-start gap-2.5">
+                    <Icon className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]" />
                     <span className="leading-snug">{text}</span>
                   </div>
                 ))}
               </div>
+
+              <p className="pt-2.5 border-t border-slate-100 dark:border-[#082b39] text-center text-[11.5px] text-slate-500 dark:text-slate-400">
+                {bn
+                  ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
+                  : 'Allow pop-ups in your browser to complete sign-in.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Desktop Centered Amanah Split Glass Card (>= lg) */}
+          <div className="hidden lg:grid amanah-card-emerald backdrop-blur-xl border rounded-2xl p-9 xl:p-11 grid-cols-12 gap-10 xl:gap-12 items-center animate-panel-in">
+            {/* Left Column: Orbiting Emblem, Salam, Brand, Day/Date (Gregorian + Hijri + Bangla) & Embedded Utility Bar */}
+            <div className="lg:col-span-6 self-stretch flex flex-col items-center justify-between text-center pt-5 pb-1 px-4">
+              <div className="my-auto flex flex-col items-center space-y-5">
+                {/* Orbiting Emblem */}
+                <div className="relative inline-flex items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -inset-3 rounded-[30px] bg-gradient-to-tr from-emerald-600/15 via-emerald-500/10 to-teal-400/15 dark:from-emerald-500/18 dark:via-emerald-400/10 dark:to-[#00ed64]/16 classic:from-[#f85606]/18 classic:via-[#ff8c42]/10 classic:to-[#f85606]/16 blur-xl pointer-events-none"
+                  />
+                  <div className="relative inline-flex items-center justify-center overflow-hidden bg-emerald-600/12 dark:bg-emerald-400/14 classic:bg-[#f85606]/12 ring-1 ring-emerald-700/15 dark:ring-white/12 classic:ring-[#f85606]/20 shadow-[0_18px_38px_-18px_rgba(4,120,87,0.42)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)] classic:shadow-[0_18px_38px_-18px_rgba(248,86,6,0.38)] p-[2.5px] rounded-[24px]">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-[-65%] amanah-logo-orbit-sweep pointer-events-none"
+                    />
+                    <span className="relative inline-flex items-center justify-center w-[74px] h-[74px] rounded-[21.5px] bg-[#047857] dark:bg-gradient-to-br dark:from-[#065f46] dark:to-[#042f2e] classic:bg-[#f85606] text-white">
+                      <Wallet className="w-8 h-8" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Salam & Brand Title */}
+                <div className="space-y-2 max-w-md">
+                  <p className="text-[13px] font-semibold tracking-wide text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                    {bn ? 'আসসালামু আলাইকুম' : 'Assalamu Alaikum'}
+                  </p>
+                  <h2
+                    className="font-display text-3xl xl:text-[34px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.2]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    {bn ? 'ওয়াফির' : 'Wafir'}
+                  </h2>
+                </div>
+
+                <div
+                  className="w-12 h-px bg-emerald-600/35 dark:bg-[#00ed64]/35 classic:bg-[#f85606]/35"
+                  aria-hidden="true"
+                />
+
+                <p
+                  className="text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-md"
+                  style={{ textWrap: 'balance' }}
+                >
+                  {bn
+                    ? 'প্রতিদিনের হিসাব, বাজেট ও সঞ্চয়—একটি শান্ত ও গোছানো জায়গায়।'
+                    : 'Quiet clarity over every expense, budget, and savings goal.'}
+                </p>
+
+                {/* Day, Gregorian, Hijri & Bangla Date Block */}
+                <div className="pt-4 mt-1 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] w-full max-w-sm flex flex-col items-center space-y-2.5 min-h-[112px]">
+                  {dateInfo && (
+                    <>
+                      <h3 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white border-b-2 border-emerald-600/75 dark:border-[#00ed64]/75 classic:border-[#f85606]/75 pb-0.5 px-2">
+                        {dateInfo.todayLabel}
+                      </h3>
+                      <div className="space-y-0.5 text-center tabular-nums font-mono">
+                        <p className="text-[15px] font-semibold text-slate-800 dark:text-slate-100">
+                          {dateInfo.gregorian}
+                        </p>
+                        {dateInfo.hijri && (
+                          <p className="text-[13px] font-medium text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                            {dateInfo.hijri}
+                          </p>
+                        )}
+                        <p className="text-[13px] text-slate-500 dark:text-slate-400">
+                          {dateInfo.bangla}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Embedded Language & Theme Utility Dock */}
+              <div className="pt-6">{utilityBar(true)}</div>
             </div>
 
-            {/* Mobile/Tablet bottom note inside sheet */}
-            <p className="lg:hidden mt-8 pt-4 border-t border-slate-100 dark:border-[#03323e] text-center text-xs text-slate-500 dark:text-slate-500">
-              {bn
-                ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
-                : 'Allow pop-ups in your browser to complete sign-in.'}
-            </p>
+            {/* Right Column: Focused Sign-In Workspace */}
+            <div className="lg:col-span-6 lg:border-l lg:border-slate-200/80 dark:lg:border-[#163948] classic:lg:border-[#e5e7eb] lg:pl-10 xl:pl-12 py-4">
+              <div className="w-full max-w-[380px] mx-auto space-y-6">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
+                    {bn ? 'ব্যক্তিগত হিসাব খাতা' : 'Personal Expense Tracker'}
+                  </p>
+                  <h1 className="font-display text-[28px] xl:text-[30px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.22]">
+                    {bn ? 'আপনার অ্যাকাউন্টে স্বাগতম' : 'Sign in to Wafir'}
+                  </h1>
+                  <p className="text-[14px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {bn
+                      ? 'Google দিয়ে সাইন ইন করে দৈনন্দিন লেনদেন, বাজেট ও সঞ্চয়ের লক্ষ্য নিরাপদে পরিচালনা করুন।'
+                      : 'Continue with your Google account to manage expenses, budgets, and savings privately.'}
+                  </p>
+                </div>
+
+                {notice && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px] bg-rose-50 dark:bg-rose-950/45 border border-rose-200/90 dark:border-rose-900/70 text-rose-800 dark:text-rose-200 leading-relaxed"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                    <span>{notice}</span>
+                  </div>
+                )}
+
+                <GoogleSignInButton
+                  onClick={onSignIn}
+                  loading={isSigningIn}
+                  disabled={isSigningIn}
+                  fullWidth
+                  label={
+                    isSigningIn
+                      ? bn
+                        ? 'সাইন-ইন হচ্ছে...'
+                        : 'Signing in...'
+                      : bn
+                        ? 'Google দিয়ে চালিয়ে যান'
+                        : 'Continue with Google'
+                  }
+                />
+
+                <div className="pt-5 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] space-y-3.5 text-[13px] text-slate-600 dark:text-slate-300">
+                  {trustItems.map(({ icon: Icon, text }) => (
+                    <div key={text} className="flex items-start gap-3">
+                      <Icon className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]" />
+                      <span className="leading-snug">{text}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="pt-4 border-t border-slate-200/60 dark:border-[#082b39] text-xs text-slate-500 dark:text-slate-400">
+                  {bn
+                    ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
+                    : 'Allow pop-ups in your browser to complete sign-in.'}
+                </p>
+              </div>
+            </div>
           </div>
         </main>
 
-        {/* Desktop Quiet Footer */}
-        <footer className="hidden lg:flex relative z-10 items-center justify-center px-8 pb-7 pt-2">
-          <p className="text-xs text-slate-500 dark:text-slate-500 text-center">
-            {bn
-              ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
-              : 'Allow pop-ups in your browser to complete sign-in.'}
-          </p>
+        {/* Mobile & Tablet Floating Utility Dock */}
+        <footer
+          aria-label="Login utility actions"
+          className="mt-auto pt-4 sm:pt-6 shrink-0 flex items-center justify-center lg:hidden"
+        >
+          {utilityBar(false)}
         </footer>
       </div>
     </div>
