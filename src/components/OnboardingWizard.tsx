@@ -452,7 +452,7 @@ export function OnboardingWizard({
       if (!title || !Number.isFinite(amountNum) || amountNum <= 0) {
         setError(
           bn
-            ? 'নিয়মিত খরচের প্রতিটি সারিতে নাম ও ০-এর বেশি পরিমাণ দিন, অথবা অপ্রয়োজনীয় সারি মুছে ফেলুন।'
+            ? 'নিয়মিত খরচের প্রতিটি সারিতে নাম ও 0-এর বেশি পরিমাণ দিন, অথবা অপ্রয়োজনীয় সারি মুছে ফেলুন।'
             : 'Please enter both a title and amount above 0 for each recurring expense, or remove the incomplete row.'
         );
         return;

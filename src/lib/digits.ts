@@ -36,10 +36,10 @@ export function englishToBanglaDigits(input: string): string {
 
 export function formatDigitsForLanguage(
   value: string | number,
-  language: Language
+  _language: Language
 ): string {
-  const str = String(value ?? '');
-  return language === 'bn' ? englishToBanglaDigits(str) : banglaToEnglishDigits(str);
+  void _language;
+  return banglaToEnglishDigits(String(value ?? ''));
 }
 
 export function normalizeNumericInput(

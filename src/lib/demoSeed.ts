@@ -102,7 +102,7 @@ export function createDemoSeedSnapshot(
     goals: [
       {
         id: makeId('gol'),
-        title: 'ইমার্জেন্সি ফান্ড (৬ মাস)',
+        title: 'ইমার্জেন্সি ফান্ড (6 মাস)',
         targetAmount: 300000,
         savedAmount: 185000,
         deadline: formatDate(new Date(now.getFullYear() + 1, 5, 30)),
@@ -140,8 +140,8 @@ export function createDemoSeedSnapshot(
       },
     ],
     shoppingList: [
-      { id: makeId('shp'), name: 'মিনিকেট চাল', quantity: '৫ কেজি', estimatedPrice: 400, checked: false, createdAt: stamp },
-      { id: makeId('shp'), name: 'মসুর ডাল', quantity: '২ কেজি', estimatedPrice: 280, checked: false, createdAt: stamp },
+      { id: makeId('shp'), name: 'মিনিকেট চাল', quantity: '5 কেজি', estimatedPrice: 400, checked: false, createdAt: stamp },
+      { id: makeId('shp'), name: 'মসুর ডাল', quantity: '2 কেজি', estimatedPrice: 280, checked: false, createdAt: stamp },
     ],
     settings: { ...currentSettings },
   };

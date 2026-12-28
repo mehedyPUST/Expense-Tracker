@@ -36,7 +36,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
     if (!isLearnableRuleKeyword(trimmed)) {
       setError(
         bn
-          ? 'অন্তত ৩ অক্ষরের একটি অর্থপূর্ণ নাম লিখুন (যেমন: স্বপ্ন, DESCO)।'
+          ? 'অন্তত 3 অক্ষরের একটি অর্থপূর্ণ নাম লিখুন (যেমন: স্বপ্ন, DESCO)।'
           : 'Enter a meaningful keyword of at least 3 characters (e.g. Shwapno, DESCO).'
       );
       return;

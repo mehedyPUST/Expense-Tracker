@@ -3,9 +3,9 @@
 @custom-variant classic (&:where(.classic, .classic *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Anek Bangla", system-ui, -apple-system, sans-serif;
-  --font-display: "Bricolage Grotesque", "Baloo Da 2", "Plus Jakarta Sans", "Anek Bangla", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Plus Jakarta Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Open Sans", "Anek Bangla", sans-serif;
+  --font-display: "Inter", "Baloo Da 2", sans-serif;
+  --font-mono: "Inter", "Open Sans", "Anek Bangla", sans-serif;
 
   --color-canvas-light: #ebf3f0;
   --color-canvas-dark: #001118;
@@ -131,7 +131,17 @@ html.classic {
     letter-spacing: -0.018em;
   }
 
-  .font-mono {
+  .font-mono,
+  .tabular-nums,
+  input[type="number"],
+  input[inputmode="numeric"],
+  input[inputmode="decimal"],
+  #tx-amount,
+  .recharts-text,
+  .recharts-label,
+  .recharts-tooltip-item-value,
+  .recharts-cartesian-axis-tick-value {
+    font-family: "Inter", "Open Sans", "Anek Bangla", sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
@@ -146,7 +156,15 @@ html.classic {
 
   html[lang="bn"] input::placeholder,
   html[lang="bn"] textarea::placeholder {
-    font-family: "Anek Bangla", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Open Sans", "Anek Bangla", sans-serif;
+  }
+
+  input[type="number"]::placeholder,
+  input[inputmode="numeric"]::placeholder,
+  input[inputmode="decimal"]::placeholder,
+  #tx-amount::placeholder {
+    font-family: "Inter", "Open Sans", "Anek Bangla", sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 
   html.dark input::placeholder,
@@ -426,6 +444,7 @@ html.classic .scrollbar-subtle {
 }
 
 .tabular-nums {
+  font-family: "Inter", "Open Sans", "Anek Bangla", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

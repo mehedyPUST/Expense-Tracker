@@ -30,6 +30,7 @@ function getMonthLabelFormatter(lang: Language): Intl.DateTimeFormat {
     formatter = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
       month: 'long',
       year: 'numeric',
+      numberingSystem: 'latn',
     });
     MONTH_LABEL_FORMAT_CACHE.set(lang, formatter);
   }

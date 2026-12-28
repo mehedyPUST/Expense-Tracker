@@ -98,7 +98,7 @@ function offlineFallbackHtml() {
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Wafir — Offline</title>
   <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:#ebf3f0;color:#0f172a;padding:24px;box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Open Sans","Anek Bangla",sans-serif;background:#ebf3f0;color:#0f172a;padding:24px;box-sizing:border-box}
     @media(prefers-color-scheme:dark){body{background:#001118;color:#e8f1f2}.card{background:#001e2b;border-color:#163948}p{color:#afc2ce}}
     .card{max-width:380px;width:100%;background:#fff;border:1px solid #cbd5e1;border-radius:20px;padding:28px;text-align:center}
     h1{font-size:18px;margin:0 0 8px}

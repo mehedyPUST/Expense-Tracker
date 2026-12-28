@@ -87,7 +87,7 @@ export function SettingsView({
   const effectiveThemeMode: AppThemeMode = themeMode ?? settings.theme;
   const t = COPY[settings.language];
   const bn = settings.language === 'bn';
-  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
+  const numCls = 'font-mono tabular-nums';
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const walletBalanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);

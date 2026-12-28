@@ -77,7 +77,7 @@ export function AppHeader({
           {pageTitle}
         </h1>
         {showMonthSelector && (
-          <span className="hidden xl:inline-flex items-center text-xs text-slate-400 dark:text-slate-500 font-medium pl-1 whitespace-nowrap">
+          <span className="hidden xl:inline-flex items-center text-xs text-slate-400 dark:text-slate-500 font-medium font-mono pl-1 whitespace-nowrap">
             <span aria-hidden="true" className="mr-2">·</span>
             {selectedMonth === 'all' ? t.allTime : formatMonthLabel(selectedMonth, language)}
           </span>
@@ -134,7 +134,7 @@ export function AppHeader({
               aria-label={t.monthLabel}
               value={selectedMonth}
               onChange={(e) => onChangeMonth(e.target.value)}
-              className="px-2 py-2 text-xs font-semibold bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="px-2 py-2 text-xs font-semibold font-mono bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
             >
               {monthOptions.map((m) => (
                 <option key={m} value={m} className="bg-white dark:bg-[#001e2b]">
@@ -169,7 +169,7 @@ export function AppHeader({
             aria-label={t.monthLabel}
             value={selectedMonth}
             onChange={(e) => onChangeMonth(e.target.value)}
-            className="sm:hidden min-h-[38px] max-w-[118px] px-2 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-700 dark:text-slate-200 truncate"
+            className="sm:hidden min-h-[38px] max-w-[118px] px-2 py-1.5 text-xs font-semibold font-mono rounded-xl bg-slate-50 dark:bg-[#082b39] border border-slate-200/80 dark:border-[#163948] text-slate-700 dark:text-slate-200 truncate"
           >
             {monthOptions.map((m) => (
               <option key={m} value={m}>

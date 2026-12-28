@@ -34,13 +34,13 @@ export function AuthGate({
   onToggleTheme,
 }: AuthGateProps) {
   const bn = language === 'bn';
-  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
+  const numCls = 'font-mono tabular-nums';
 
   const previewRows = bn
     ? [
-        { label: 'মাসিক বেতন', sub: 'ব্যাংক · আয়', amount: '+৳৭২,০০০', income: true },
-        { label: 'মাসিক বাজার', sub: 'কার্ড · গ্রোসারিজ', amount: '−৳৩,৪৫০', income: false },
-        { label: 'বিদ্যুৎ ও গ্যাস', sub: 'বিকাশ · বিল', amount: '−৳১,৮৯০', income: false },
+        { label: 'মাসিক বেতন', sub: 'ব্যাংক · আয়', amount: '+৳72,000', income: true },
+        { label: 'মাসিক বাজার', sub: 'কার্ড · গ্রোসারিজ', amount: '−৳3,450', income: false },
+        { label: 'বিদ্যুৎ ও গ্যাস', sub: 'বিকাশ · বিল', amount: '−৳1,890', income: false },
       ]
     : [
         { label: 'Monthly salary', sub: 'Bank · Income', amount: '+৳72,000', income: true },
@@ -147,12 +147,12 @@ export function AuthGate({
                 <p
                   className={`mt-1.5 text-[30px] font-semibold text-white tracking-tight leading-none ${numCls}`}
                 >
-                  {bn ? '৳৪২,৮৫০' : '৳42,850'}
+                  {'৳42,850'}
                 </p>
               </div>
               <div className="flex items-center gap-1 text-xs font-medium text-emerald-300 shrink-0 pb-0.5 whitespace-nowrap">
                 <ArrowUpRight className="w-3.5 h-3.5" />
-                <span className={numCls}>{bn ? '৩৮.৪%' : '38.4%'}</span>
+                <span className={numCls}>{'38.4%'}</span>
                 <span>{bn ? 'সঞ্চয়' : 'saved'}</span>
               </div>
             </div>
@@ -167,17 +167,17 @@ export function AuthGate({
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>{bn ? 'খরচ' : 'Spent'}</span>
-                  <span className={numCls}>{bn ? '৪৪%' : '44%'}</span>
+                  <span className={numCls}>{'44%'}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-300" aria-hidden="true" />
                   <span>{bn ? 'বিল' : 'Bills'}</span>
-                  <span className={numCls}>{bn ? '১৬%' : '16%'}</span>
+                  <span className={numCls}>{'16%'}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-white/35" aria-hidden="true" />
                   <span>{bn ? 'বাকি' : 'Left'}</span>
-                  <span className={numCls}>{bn ? '৪০%' : '40%'}</span>
+                  <span className={numCls}>{'40%'}</span>
                 </span>
               </div>
             </div>

@@ -52,7 +52,7 @@ export function RecurringRecordModal({
   const t = COPY[settings.language];
   const bn = settings.language === 'bn';
   const symbol = getCurrencySymbol(settings.currency);
-  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
+  const numCls = 'font-mono tabular-nums';
 
   const [mounted, setMounted] = useState(false);
   const [title, setTitle] = useState('');
@@ -182,7 +182,7 @@ export function RecurringRecordModal({
     if (!Number.isFinite(safeAmount) || safeAmount <= 0) {
       setError(
         bn
-          ? 'সঠিক পরিমাণ (০-এর বেশি) লিখুন।'
+          ? 'সঠিক পরিমাণ (0-এর বেশি) লিখুন।'
           : 'Please enter a valid amount greater than zero.'
       );
       return;

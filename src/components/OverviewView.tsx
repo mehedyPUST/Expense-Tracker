@@ -595,7 +595,7 @@ export function OverviewView({
                   {settings.language === 'bn' ? 'উদাহরণ:' : 'Try:'}
                 </span>
                 {(settings.language === 'bn'
-                  ? ['লাঞ্চ ১৮০ নগদ', 'রিকশা ৬০ ক্যাশ', 'বাজার ৫০০ বিকাশ']
+                  ? ['লাঞ্চ 180 নগদ', 'রিকশা 60 ক্যাশ', 'বাজার 500 বিকাশ']
                   : ['Lunch 180 cash', 'Coffee 120 bkash', 'Groceries 650 card']
                 ).map((sample, idx) => (
                   <span key={sample} className="inline-flex items-center gap-x-2 shrink-0">
@@ -732,7 +732,11 @@ export function OverviewView({
             <div className="min-w-0">
               <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
                 <Flame className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
-                {settings.language === 'bn' ? 'গত ১৪ দিনের খরচের গতি' : '14-Day Spending Pulse'}
+                {settings.language === 'bn' ? (
+                  <>গত <span className="font-mono tabular-nums">14</span> দিনের খরচের গতি</>
+                ) : (
+                  '14-Day Spending Pulse'
+                )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {settings.language === 'bn' ? 'মোট' : 'Total'}{' '}

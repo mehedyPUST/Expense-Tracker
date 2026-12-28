@@ -66,7 +66,7 @@ export function NumericInput({
         });
         onValueChange(next);
       }}
-      className={className}
+      className={`font-mono tabular-nums ${className}`}
     />
   );
 }

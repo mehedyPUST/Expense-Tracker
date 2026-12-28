@@ -190,9 +190,9 @@ export function TransactionsView({
       parts.push(translateAccount(account, settings.language));
     }
     if (preset === '7d') {
-      parts.push(settings.language === 'bn' ? 'গত ৭ দিন' : 'Last 7 days');
+      parts.push(settings.language === 'bn' ? 'গত 7 দিন' : 'Last 7 days');
     } else if (preset === '30d') {
-      parts.push(settings.language === 'bn' ? 'গত ৩০ দিন' : 'Last 30 days');
+      parts.push(settings.language === 'bn' ? 'গত 30 দিন' : 'Last 30 days');
     } else if (preset === 'all') {
       parts.push(settings.language === 'bn' ? 'সব সময়' : 'All time');
     } else if (from || to) {
@@ -483,8 +483,8 @@ export function TransactionsView({
               {(
                 [
                   { key: 'month', label: settings.language === 'bn' ? 'এই মাস' : 'This Month' },
-                  { key: '7d', label: settings.language === 'bn' ? 'গত ৭ দিন' : 'Last 7 Days' },
-                  { key: '30d', label: settings.language === 'bn' ? 'গত ৩০ দিন' : 'Last 30 Days' },
+                  { key: '7d', label: settings.language === 'bn' ? 'গত 7 দিন' : 'Last 7 Days' },
+                  { key: '30d', label: settings.language === 'bn' ? 'গত 30 দিন' : 'Last 30 Days' },
                   { key: 'all', label: settings.language === 'bn' ? 'সব সময়' : 'All Time' },
                 ] as const
               ).map((item) => (

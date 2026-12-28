@@ -252,7 +252,7 @@ export function AnalyticsView({
           </div>
           <div className="text-right text-xs text-slate-500">
             <p>{bn ? 'প্রস্তুতির তারিখ' : 'Generated on'}</p>
-            <p className={`${bn ? 'font-sans' : 'font-mono'} tabular-nums font-medium text-slate-700`}>
+            <p className="font-mono tabular-nums font-medium text-slate-700">
               {formatShortDate(getTodayDate(), settings.language)}
             </p>
           </div>
@@ -263,25 +263,25 @@ export function AnalyticsView({
             <div className="grid grid-cols-4 gap-3">
               <div className="rounded-xl border border-slate-300 p-3">
                 <p className="text-[11px] font-medium text-slate-500">{t.kpiTotalIncome}</p>
-                <p className={`mt-1 text-base font-bold text-emerald-800 ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                <p className="mt-1 text-base font-bold text-emerald-800 font-mono tabular-nums">
                   {money(analytics.summary.totalIncome, { decimals: 0 })}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-300 p-3">
                 <p className="text-[11px] font-medium text-slate-500">{t.kpiTotalExpense}</p>
-                <p className={`mt-1 text-base font-bold text-slate-900 ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                <p className="mt-1 text-base font-bold text-slate-900 font-mono tabular-nums">
                   {money(analytics.summary.totalExpense, { decimals: 0 })}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-300 p-3">
                 <p className="text-[11px] font-medium text-slate-500">{t.kpiNetBalance}</p>
-                <p className={`mt-1 text-base font-bold text-slate-900 ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                <p className="mt-1 text-base font-bold text-slate-900 font-mono tabular-nums">
                   {money(analytics.summary.netBalance, { signed: true, decimals: 0 })}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-300 p-3">
                 <p className="text-[11px] font-medium text-slate-500">{t.kpiSavingsRate}</p>
-                <p className={`mt-1 text-base font-bold text-slate-900 ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                <p className="mt-1 text-base font-bold text-slate-900 font-mono tabular-nums">
                   {privacyMode ? '••%' : `${analytics.summary.savingsRate.toFixed(1)}%`}
                 </p>
               </div>
@@ -307,10 +307,10 @@ export function AnalyticsView({
                           <td className="py-1.5 text-slate-800">
                             {translateCategory(item.category, settings.language)}
                           </td>
-                          <td className={`py-1.5 text-right font-medium ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                          <td className="py-1.5 text-right font-medium font-mono tabular-nums">
                             {money(item.amount, { decimals: 0 })}
                           </td>
-                          <td className={`py-1.5 text-right text-slate-600 ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                          <td className="py-1.5 text-right text-slate-600 font-mono tabular-nums">
                             {item.percent.toFixed(1)}%
                           </td>
                         </tr>
@@ -338,7 +338,7 @@ export function AnalyticsView({
                           <td className="py-1.5 text-slate-800">
                             {translateAccount(w.account, settings.language)}
                           </td>
-                          <td className={`py-1.5 text-right font-medium ${bn ? 'font-sans' : 'font-mono'} tabular-nums`}>
+                          <td className="py-1.5 text-right font-medium font-mono tabular-nums">
                             {money(w.balance, { decimals: 0 })}
                           </td>
                         </tr>

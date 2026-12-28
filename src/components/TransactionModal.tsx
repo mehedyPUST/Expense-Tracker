@@ -336,7 +336,7 @@ export function TransactionModal({
     if (!parsedAmount || parsedAmount <= 0) {
       setError(
         settings.language === 'bn'
-          ? 'সঠিক পরিমাণ (০-এর বেশি) লিখুন।'
+          ? 'সঠিক পরিমাণ (0-এর বেশি) লিখুন।'
           : 'Please enter a valid amount greater than zero.'
       );
       return;
@@ -575,17 +575,13 @@ export function TransactionModal({
               ) : (
                 <span className="text-[11px] font-sans font-normal text-slate-400 dark:text-slate-500">
                   {settings.language === 'bn'
-                    ? 'হিসাব লিখতে পারেন: ১২০+৮০'
+                    ? 'হিসাব লিখতে পারেন: 120+80'
                     : 'Math works: 120+80'}
                 </span>
               )}
             </div>
             <div className="relative">
-              <span
-                className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-medium text-slate-400 dark:text-slate-500 ${
-                  settings.language === 'bn' ? 'font-sans' : 'font-mono'
-                }`}
-              >
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-medium text-slate-400 dark:text-slate-500 font-mono">
                 {symbol}
               </span>
               <input
@@ -595,10 +591,8 @@ export function TransactionModal({
                 autoFocus
                 value={formatDigitsForLanguage(amountExpr, settings.language)}
                 onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
-                placeholder={settings.language === 'bn' ? '০' : '0'}
-                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors ${
-                  settings.language === 'bn' ? 'font-sans' : 'font-mono'
-                }`}
+                placeholder="0"
+                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl font-mono tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-mono placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors`}
               />
               {amountExpr && (
                 <button
@@ -829,7 +823,7 @@ export function TransactionModal({
                   [
                     { offset: 0, label: settings.language === 'bn' ? 'আজ' : 'Today' },
                     { offset: -1, label: settings.language === 'bn' ? 'গতকাল' : 'Yesterday' },
-                    { offset: -2, label: settings.language === 'bn' ? '২ দিন আগে' : '2d ago' },
+                    { offset: -2, label: settings.language === 'bn' ? '2 দিন আগে' : '2d ago' },
                   ] as const
                 ).map((dOpt) => {
                   const target = getRelativeDate(dOpt.offset);

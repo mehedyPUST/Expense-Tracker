@@ -67,7 +67,7 @@ export function RecurringView({
   const t = COPY[settings.language];
   const bn = settings.language === 'bn';
   const symbol = getCurrencySymbol(settings.currency);
-  const numCls = bn ? 'font-sans tabular-nums' : 'font-mono tabular-nums';
+  const numCls = 'font-mono tabular-nums';
   const balanceMap = useMemo(() => buildBalanceMap(walletBalances), [walletBalances]);
   const money = (amount: number, signed = false) =>
     privacyMode ? '•••••' : formatMoney(amount, settings.currency, { signed, decimals: 0 });
@@ -279,7 +279,7 @@ export function RecurringView({
     if (!Number.isFinite(num) || num <= 0) {
       setFormError(
         bn
-          ? 'সঠিক পরিমাণ (০-এর বেশি) লিখুন।'
+          ? 'সঠিক পরিমাণ (0-এর বেশি) লিখুন।'
           : 'Please enter a valid amount greater than zero.'
       );
       return;

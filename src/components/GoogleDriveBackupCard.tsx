@@ -414,7 +414,7 @@ export function GoogleDriveBackupCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {bn ? '১. আপনার নিজস্ব Google Drive' : '1. Your Personal Google Drive'}
+                  {bn ? '1. আপনার নিজস্ব Google Drive' : '1. Your Personal Google Drive'}
                 </p>
                 {driveConnected && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
@@ -517,7 +517,7 @@ export function GoogleDriveBackupCard({
           <Cloud className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {bn ? '২. Firebase Firestore ব্যাকআপ' : '2. Firebase Firestore Snapshot'}
+              {bn ? '2. Firebase Firestore ব্যাকআপ' : '2. Firebase Firestore Snapshot'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {checkingFs
@@ -584,7 +584,7 @@ export function GoogleDriveBackupCard({
           <Database className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {bn ? '৩. MongoDB মিরর ব্যাকআপ' : '3. MongoDB Mirror Backup'}
+              {bn ? '3. MongoDB মিরর ব্যাকআপ' : '3. MongoDB Mirror Backup'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               {checkingMongo
