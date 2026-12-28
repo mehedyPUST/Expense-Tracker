@@ -106,8 +106,8 @@ function CashFlowTooltip({
   const expense = payload.find((p) => p.dataKey === 'expense')?.value ?? 0;
   const net = income - expense;
   return (
-    <div className="rounded-xl bg-white dark:bg-[#151c24] border border-slate-200/90 dark:border-[#283442] surface-elevated px-3.5 py-2.5 text-xs space-y-1.5 min-w-[168px]">
-      <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-100 dark:border-[#283442]">
+    <div className="rounded-xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated px-3.5 py-2.5 text-xs space-y-1.5 min-w-[168px]">
+      <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-100 dark:border-[#163948]">
         {label}
       </p>
       <div className="flex items-center justify-between gap-4">
@@ -128,7 +128,7 @@ function CashFlowTooltip({
           {formatValue(expense)}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-[#283442]">
+      <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-[#163948]">
         <span className="text-slate-500 dark:text-slate-400">Net</span>
         <span
           className={`font-mono tabular-nums font-semibold ${
@@ -169,9 +169,9 @@ export function OverviewView({
   const t = COPY[settings.language];
   const isClassic = themeMode === 'classic';
   const isDark = !isClassic && (themeMode === 'dark' || settings.theme === 'dark');
-  const accentHex = isDark ? '#58b594' : isClassic ? '#b4532a' : '#17634a';
-  const accentSoftHex = isDark ? '#66a9b7' : isClassic ? '#aa6f46' : '#286d78';
-  const expenseHex = isDark ? '#d67c89' : '#b24151';
+  const accentHex = isDark ? '#00ed64' : isClassic ? '#f85606' : '#059669';
+  const accentSoftHex = isDark ? '#2dd4bf' : isClassic ? '#ff702e' : '#0D9488';
+  const expenseHex = isDark ? '#E11D48' : '#E11D48';
   const [quickText, setQuickText] = useState('');
   const [quickSaving, setQuickSaving] = useState(false);
   const [quickDupState, setQuickDupState] = useState<{
@@ -217,8 +217,8 @@ export function OverviewView({
     avgDailyExpense: 0,
   };
 
-  const chartGridColor = isDark ? '#283442' : isClassic ? '#e9e4dc' : '#e6eaec';
-  const chartTextColor = isDark ? '#9eacb9' : isClassic ? '#787066' : '#66737e';
+  const chartGridColor = isDark ? '#163948' : isClassic ? '#e5e7eb' : '#E5ECEA';
+  const chartTextColor = isDark ? '#afc2ce' : isClassic ? '#757575' : '#5C6B73';
 
   const topCategories = (analytics?.categoryBreakdown ?? []).slice(0, 6);
   const totalCategorySpend = topCategories.reduce((sum, c) => sum + c.amount, 0);
@@ -285,18 +285,18 @@ export function OverviewView({
   if (loading && !analytics) {
     return (
       <div className="space-y-5">
-        <div className="h-56 rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/70 dark:border-[#283442] animate-pulse" />
+        <div className="h-56 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/70 dark:border-[#283442] animate-pulse"
+              className="h-24 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse"
             />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/70 dark:border-[#283442] animate-pulse" />
-          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/70 dark:border-[#283442] animate-pulse" />
+          <div className="lg:col-span-8 h-80 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
+          <div className="lg:col-span-4 h-80 rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/70 dark:border-[#163948] animate-pulse" />
         </div>
       </div>
     );
@@ -362,7 +362,7 @@ export function OverviewView({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Flagship Executive Command Hero */}
-      <section className="rounded-2xl surface-card surface-hero amanah-card-emerald bg-white dark:bg-[#151c24] border p-5 sm:p-7 space-y-5 sm:space-y-6">
+      <section className="rounded-2xl surface-card surface-hero amanah-card-emerald bg-white dark:bg-[#001e2b] border p-5 sm:p-7 space-y-5 sm:space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-8">
           {/* Primary focal KPI */}
           <div className="min-w-0 space-y-2.5">
@@ -390,7 +390,7 @@ export function OverviewView({
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                 <span className="whitespace-nowrap">
                   {t.safePerDayLabel}{' '}
-                  <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e]">
+                  <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
                     {money(dailySafeAllowance, { decimals: 0 })}
                   </strong>
                 </span>
@@ -423,7 +423,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onOpenIncome}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#73c5a7] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] text-white dark:text-[#0e1318] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white shadow-xs active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <ArrowDownLeft className="w-3.5 h-3.5" />
                     <span>{t.income}</span>
@@ -433,9 +433,9 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onOpenTransfer}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#1c2630] border border-slate-200/90 dark:border-[#314050] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#58b594]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
-                    <ArrowLeftRight className="w-3.5 h-3.5 text-teal-600 dark:text-[#66a9b7] classic:text-[#b0603a]" />
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-teal-600 dark:text-[#2dd4bf] classic:text-[#ff702e]" />
                     <span>{t.transfer}</span>
                   </button>
                 )}
@@ -443,7 +443,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={onManageWallets}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#1c2630] border border-slate-200/90 dark:border-[#314050] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#58b594]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl bg-white/90 dark:bg-[#082b39] border border-slate-200/90 dark:border-[#1c4657] text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-[#00ed64]/50 active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" />
                     <span>{settings.language === 'bn' ? 'ওয়ালেট' : 'Wallets'}</span>
@@ -454,7 +454,7 @@ export function OverviewView({
           </div>
 
           {/* Integrated Secondary Financial Columns */}
-          <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-[#283442] shrink-0">
+          <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-9 border-slate-200/70 dark:border-[#163948] shrink-0">
             <div className="min-w-0 space-y-1">
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                 {t.kpiTotalIncome}
@@ -490,10 +490,10 @@ export function OverviewView({
 
         {/* Proportional Monthly Allocation Track with Pace Marker */}
         <div className="space-y-2.5 pt-0.5">
-          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-[#1c2630] overflow-visible flex">
+          <div className="relative h-2.5 w-full rounded-full bg-slate-100 dark:bg-[#082b39] overflow-visible flex">
             <div className="w-full h-full rounded-full overflow-hidden flex">
               <div
-                className="h-full bg-emerald-600 dark:bg-[#58b594]"
+                className="h-full bg-emerald-600 dark:bg-[#00ed64]"
                 style={{ width: `${spentPct}%` }}
               />
               <div
@@ -514,7 +514,7 @@ export function OverviewView({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#58b594] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#00ed64] shrink-0" />
                 {t.spent}{' '}
                 <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
                   {money(summary.totalExpense, { decimals: 0 })}
@@ -547,7 +547,7 @@ export function OverviewView({
         {/* Sleek Inline Natural-Language Quick-Log Bar */}
         {onQuickCreate && (
           <form onSubmit={handleQuickSubmit} className="space-y-2 pt-1">
-            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#0e1318]/80 border border-slate-200/90 dark:border-[#283442] focus-within:border-emerald-600 dark:focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-600/15 pl-3 pr-1.5 py-1.5 transition-colors">
+            <div className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#001118]/80 border border-slate-200/90 dark:border-[#163948] focus-within:border-emerald-600 dark:focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-600/15 pl-3 pr-1.5 py-1.5 transition-colors">
               <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <input
                 type="text"
@@ -559,7 +559,7 @@ export function OverviewView({
               <button
                 type="submit"
                 disabled={!parsedQuick || quickSaving}
-                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#b4532a] classic:hover:bg-[#9e4621] text-white dark:text-[#0e1318] classic:text-white disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 classic:disabled:bg-slate-100 classic:disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default"
+                className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-400 dark:hover:bg-emerald-300 classic:bg-[#f85606] classic:hover:bg-[#e04800] text-white dark:text-[#001118] classic:text-white disabled:bg-slate-100 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 classic:disabled:bg-slate-100 classic:disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
                 {t.quickLogBtn}
@@ -636,7 +636,7 @@ export function OverviewView({
           return (
           <section className={`grid grid-cols-1 ${gridColsClass} gap-3`}>
             {settings.monthlyIncomeGoal > 0 && (
-              <div className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#151c24] border p-4 space-y-2">
+              <div className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#001e2b] border p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
                     <Target className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
@@ -675,7 +675,7 @@ export function OverviewView({
                 onClick={() =>
                   onDrillDown?.({ category: analytics.insights.topExpenseCategory })
                 }
-                className="rounded-2xl surface-card amanah-card-rose bg-white dark:bg-[#151c24] border hover:border-rose-400/70 dark:hover:border-rose-500/60 p-4 text-left space-y-1 transition-colors cursor-pointer"
+                className="rounded-2xl surface-card amanah-card-rose bg-white dark:bg-[#001e2b] border hover:border-rose-400/70 dark:hover:border-rose-500/60 p-4 text-left space-y-1 transition-colors cursor-pointer"
               >
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {settings.language === 'bn' ? 'সর্বোচ্চ একক খরচ' : 'Largest expense'}
@@ -704,7 +704,7 @@ export function OverviewView({
                     category: analytics.insights.fastestGrowingCategory!.category,
                   })
                 }
-                className="rounded-2xl surface-card surface-interactive amanah-card-amber bg-white dark:bg-[#151c24] border hover:border-amber-400/80 dark:hover:border-amber-400/70 p-4 text-left space-y-1 cursor-pointer"
+                className="rounded-2xl surface-card surface-interactive amanah-card-amber bg-white dark:bg-[#001e2b] border hover:border-amber-400/80 dark:hover:border-amber-400/70 p-4 text-left space-y-1 cursor-pointer"
               >
                 <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -727,7 +727,7 @@ export function OverviewView({
 
       {/* 14-Day Daily Spending Velocity Strip (real ledger data) */}
       {velocityData.total14 > 0 && (
-        <section className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#151c24] border p-4 sm:p-5 space-y-3">
+        <section className="rounded-2xl surface-card amanah-card-teal bg-white dark:bg-[#001e2b] border p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
@@ -759,7 +759,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('transactions')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.viewAll}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -780,8 +780,8 @@ export function OverviewView({
                 <Tooltip
                   cursor={{ fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.04)' }}
                   contentStyle={{
-                    backgroundColor: isDark ? '#151c24' : '#FFFFFF',
-                    borderColor: isDark ? '#314050' : '#E2E8F0',
+                    backgroundColor: isDark ? '#001e2b' : '#FFFFFF',
+                    borderColor: isDark ? '#1c4657' : '#E2E8F0',
                     borderRadius: '12px',
                     fontSize: '12px',
                     boxShadow: '0 8px 24px rgba(15,23,42,0.14)',
@@ -826,10 +826,10 @@ export function OverviewView({
                           : entry.amount > velocityData.avg14 * 1.35 && velocityData.avg14 > 0
                             ? expenseHex
                             : isDark
-                              ? '#3b707d'
+                              ? '#0d9488'
                               : isClassic
-                                ? '#d2a289'
-                                : '#84c2ac'
+                                ? '#ffc6a6'
+                                : '#71f6a8'
                       }
                     />
                   ))}
@@ -853,7 +853,7 @@ export function OverviewView({
                   className={`text-sm font-mono tabular-nums font-bold ${
                     totalLiquid < 0
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]'
+                      : 'text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]'
                   }`}
                 >
                   {money(totalLiquid, { decimals: 0 })}
@@ -901,7 +901,7 @@ export function OverviewView({
                 <button
                   type="button"
                   onClick={onManageWallets}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-emerald-200/90 dark:border-emerald-500/35 classic:border-[#b4532a]/35 bg-emerald-50/75 dark:bg-emerald-950/40 classic:bg-[#faf3ef] text-emerald-800 dark:text-[#58b594] classic:text-[#8c4020] hover:bg-emerald-100/80 dark:hover:bg-emerald-950/65 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-emerald-200/90 dark:border-emerald-500/35 classic:border-[#f85606]/35 bg-emerald-50/75 dark:bg-emerald-950/40 classic:bg-[#fff5ef] text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00] hover:bg-emerald-100/80 dark:hover:bg-emerald-950/65 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   {settings.language === 'bn' ? 'ব্যালেন্স সেট / যোগ' : 'Set Balances'}
@@ -911,7 +911,7 @@ export function OverviewView({
                 <button
                   type="button"
                   onClick={onOpenTransfer}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#151c24] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/35 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/35 hover:border-emerald-300 dark:hover:border-emerald-500/60 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   {t.quickTransferBtn}
@@ -941,7 +941,7 @@ export function OverviewView({
                   key={w.account}
                   type="button"
                   onClick={() => onDrillDown?.({ account: w.account })}
-                  className={`group min-w-0 rounded-2xl surface-card surface-interactive amanah-card-slate bg-white dark:bg-[#151c24] border hover:border-emerald-500/70 dark:hover:border-[#58b594]/60 classic:hover:border-[#b4532a]/70 p-3.5 sm:p-4 text-left cursor-pointer ${orphanSpanClass}`}
+                  className={`group min-w-0 rounded-2xl surface-card surface-interactive amanah-card-slate bg-white dark:bg-[#001e2b] border hover:border-emerald-500/70 dark:hover:border-[#00ed64]/60 classic:hover:border-[#f85606]/70 p-3.5 sm:p-4 text-left cursor-pointer ${orphanSpanClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -979,7 +979,7 @@ export function OverviewView({
 
       {/* Primary Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#151c24] border p-5 sm:p-6 flex flex-col min-w-0">
+        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border p-5 sm:p-6 flex flex-col min-w-0">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
@@ -1035,7 +1035,7 @@ export function OverviewView({
                 />
                 <Tooltip
                   cursor={{
-                    stroke: isDark ? '#3a4a5b' : '#CBD5E1',
+                    stroke: isDark ? '#2b586b' : '#CBD5E1',
                     strokeWidth: 1,
                     strokeDasharray: '4 4',
                   }}
@@ -1052,7 +1052,7 @@ export function OverviewView({
                   dataKey="income"
                   stroke={accentHex}
                   strokeWidth={2.5}
-                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#151c24' : '#FFFFFF' }}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
                   fill="url(#incomeGrad)"
                   isAnimationActive={false}
                 />
@@ -1061,14 +1061,14 @@ export function OverviewView({
                   dataKey="expense"
                   stroke={expenseHex}
                   strokeWidth={2.2}
-                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#151c24' : '#FFFFFF' }}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
                   fill="url(#expenseGrad)"
                   isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-[#283442] text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-6 mt-4 pt-3.5 border-t border-slate-100 dark:border-[#163948] text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-2">
               <span
                 className="w-3 h-1 rounded-full"
@@ -1087,7 +1087,7 @@ export function OverviewView({
         </div>
 
         {/* Category Donut with Center Total */}
-        <div className="lg:col-span-4 rounded-2xl surface-card amanah-card-sky bg-white dark:bg-[#151c24] border p-5 sm:p-6 flex flex-col">
+        <div className="lg:col-span-4 rounded-2xl surface-card amanah-card-sky bg-white dark:bg-[#001e2b] border p-5 sm:p-6 flex flex-col">
           <div className="mb-3">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
               {t.categorySplitTitle}
@@ -1179,8 +1179,8 @@ export function OverviewView({
 
       {/* Bottom Split: Recent Activity + Budget Pace & Upcoming Bills */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#151c24] border overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-[#283442]">
+        <div className="lg:col-span-8 rounded-2xl surface-card amanah-card-slate bg-white dark:bg-[#001e2b] border overflow-hidden">
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
                 {t.recentTransactions}
@@ -1291,7 +1291,7 @@ export function OverviewView({
 
         {/* Right Stack */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-2xl surface-card amanah-card-indigo bg-white dark:bg-[#151c24] border p-5 sm:p-6">
+          <div className="rounded-2xl surface-card amanah-card-indigo bg-white dark:bg-[#001e2b] border p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
@@ -1331,7 +1331,7 @@ export function OverviewView({
                     ? 'bg-rose-600 dark:bg-rose-500'
                     : warn
                       ? 'bg-amber-500'
-                      : 'bg-emerald-600 dark:bg-[#58b594]';
+                      : 'bg-emerald-600 dark:bg-[#00ed64]';
                   return (
                     <button
                       key={b.id}
@@ -1373,7 +1373,7 @@ export function OverviewView({
             )}
           </div>
 
-          <div className="rounded-2xl surface-card amanah-card-amber bg-white dark:bg-[#151c24] border p-5 sm:p-6">
+          <div className="rounded-2xl surface-card amanah-card-amber bg-white dark:bg-[#001e2b] border p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-3.5">
               <div className="flex items-center gap-2 min-w-0">
                 <CalendarClock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />

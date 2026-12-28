@@ -52,7 +52,7 @@ export function DateInput({
 
   return (
     <div
-      className={`relative flex items-center justify-between gap-2 min-w-0 font-mono tabular-nums cursor-pointer focus-within:border-emerald-600 dark:focus-within:border-emerald-400 classic:focus-within:border-[#b4532a] ${className}`}
+      className={`relative flex items-center justify-between gap-2 min-w-0 font-mono tabular-nums cursor-pointer focus-within:border-emerald-600 dark:focus-within:border-emerald-400 classic:focus-within:border-[#f85606] ${className}`}
       onClick={openPicker}
     >
       <span

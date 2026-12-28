@@ -79,14 +79,14 @@ export function AuthGate({
       ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#f1f3f2] dark:bg-[#0e1318] classic:bg-[#f1eee9] text-slate-900 dark:text-slate-100">
+    <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-slate-100">
       {/* Desktop Left Editorial Architectural Panel */}
-      <aside className="hidden lg:flex lg:w-[52%] xl:w-[54%] relative overflow-hidden bg-[#0c1116] text-white flex-col justify-between p-10 xl:p-14">
+      <aside className="hidden lg:flex lg:w-[52%] xl:w-[54%] relative overflow-hidden bg-[#001118] text-white flex-col justify-between p-10 xl:p-14">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(145deg, #0c1116 0%, #162028 48%, #0b0f13 100%)',
+              'linear-gradient(145deg, #001118 0%, #02232d 48%, #001118 100%)',
           }}
         />
         <img
@@ -138,7 +138,7 @@ export function AuthGate({
           </div>
 
           {/* Single-elevation frosted financial summary preview */}
-          <div className="rounded-2xl bg-[#0c1116]/72 backdrop-blur-xl border border-white/12 p-6 shadow-[0_28px_56px_-18px_rgba(0,0,0,0.68)]">
+          <div className="rounded-2xl bg-[#001118]/72 backdrop-blur-xl border border-white/12 p-6 shadow-[0_28px_56px_-18px_rgba(0,0,0,0.68)]">
             <div className="flex items-end justify-between gap-4 pb-4 border-b border-white/10">
               <div>
                 <p className="text-xs font-medium text-slate-300/85">
@@ -236,12 +236,12 @@ export function AuthGate({
       </aside>
 
       {/* Mobile & Tablet Atmospheric Header (< lg) */}
-      <div className="relative lg:hidden overflow-hidden bg-[#0c1116] text-white shrink-0">
+      <div className="relative lg:hidden overflow-hidden bg-[#001118] text-white shrink-0">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(145deg, #0c1116 0%, #162028 55%, #0b0f13 100%)',
+              'linear-gradient(145deg, #001118 0%, #02232d 55%, #001118 100%)',
           }}
         />
         <img
@@ -311,7 +311,7 @@ export function AuthGate({
       </div>
 
       {/* Sign-In Workspace (Responsive Sheet on Mobile, Floating Card on Tablet, Clean Split Pane on Desktop) */}
-      <div className="flex-1 flex flex-col min-w-0 relative lg:bg-white dark:lg:bg-[#0e1318] classic:lg:bg-white lg:border-l lg:border-slate-200/80 dark:lg:border-[#283442] classic:lg:border-[#e5e7eb]">
+      <div className="flex-1 flex flex-col min-w-0 relative lg:bg-white dark:lg:bg-[#001118] classic:lg:bg-white lg:border-l lg:border-slate-200/80 dark:lg:border-[#163948] classic:lg:border-[#e5e7eb]">
         {/* Desktop subtle atmospheric glow */}
         <div
           className="hidden lg:block absolute inset-0 pointer-events-none surface-hero opacity-60"
@@ -324,7 +324,7 @@ export function AuthGate({
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="min-h-[38px] px-3.5 text-xs font-medium rounded-xl border border-slate-200/90 dark:border-[#283442] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-3.5 text-xs font-medium rounded-xl border border-slate-200/90 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer whitespace-nowrap"
             >
               {bn ? 'English' : 'বাংলা'}
             </button>
@@ -333,7 +333,7 @@ export function AuthGate({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#283442] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] transition-colors cursor-pointer"
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#163948] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -342,7 +342,7 @@ export function AuthGate({
 
         {/* Main Form Container */}
         <main className="relative z-10 flex-1 flex flex-col lg:items-center lg:justify-center sm:px-6 lg:px-12 -mt-6 sm:-mt-8 lg:mt-0 sm:pb-10 lg:pb-8">
-          <div className="flex-1 sm:flex-none flex flex-col justify-between w-full sm:max-w-[440px] lg:max-w-[392px] sm:mx-auto rounded-t-[26px] sm:rounded-3xl lg:rounded-none bg-white dark:bg-[#151c24] lg:bg-transparent dark:lg:bg-transparent classic:bg-white classic:lg:bg-transparent sm:border sm:border-slate-200/85 dark:sm:border-[#283442] lg:border-0 sm:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.12)] dark:sm:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.62)] lg:shadow-none px-6 pt-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 lg:p-0 animate-panel-in">
+          <div className="flex-1 sm:flex-none flex flex-col justify-between w-full sm:max-w-[440px] lg:max-w-[392px] sm:mx-auto rounded-t-[26px] sm:rounded-3xl lg:rounded-none bg-white dark:bg-[#001e2b] lg:bg-transparent dark:lg:bg-transparent classic:bg-white classic:lg:bg-transparent sm:border sm:border-slate-200/85 dark:sm:border-[#163948] lg:border-0 sm:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.12)] dark:sm:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.62)] lg:shadow-none px-6 pt-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 lg:p-0 animate-panel-in">
             <div className="space-y-6">
               <div className="space-y-2.5">
                 <h1 className="text-[24px] sm:text-[26px] lg:text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.24]">
@@ -382,7 +382,7 @@ export function AuthGate({
               />
 
               {/* Unboxed calm privacy & trust assurances */}
-              <div className="pt-5 border-t border-slate-200/80 dark:border-[#283442] space-y-3.5 text-[13px] text-slate-600 dark:text-slate-400">
+              <div className="pt-5 border-t border-slate-200/80 dark:border-[#163948] space-y-3.5 text-[13px] text-slate-600 dark:text-slate-400">
                 {trustItems.map(({ icon: Icon, text }) => (
                   <div key={text} className="flex items-start gap-3">
                     <span className="mt-0.5 text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -395,7 +395,7 @@ export function AuthGate({
             </div>
 
             {/* Mobile/Tablet bottom note inside sheet */}
-            <p className="lg:hidden mt-8 pt-4 border-t border-slate-100 dark:border-[#1f2b36] text-center text-xs text-slate-500 dark:text-slate-500">
+            <p className="lg:hidden mt-8 pt-4 border-t border-slate-100 dark:border-[#03323e] text-center text-xs text-slate-500 dark:text-slate-500">
               {bn
                 ? 'সাইন-ইন করতে ব্রাউজারে পপ-আপ অনুমতি চালু রাখুন।'
                 : 'Allow pop-ups in your browser to complete sign-in.'}

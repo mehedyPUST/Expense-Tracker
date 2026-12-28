@@ -50,13 +50,13 @@ export function DesktopBrandTile({
   collapsed: boolean;
 }) {
   return (
-    <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/92 dark:bg-[#151c24]/92 classic:bg-white/92 backdrop-blur-xl border border-slate-200/90 dark:border-[#283442] classic:border-[#e3ded5] px-4 h-[60px] surface-card overflow-hidden z-30">
+    <div className="hidden lg:flex items-center justify-center rounded-2xl bg-white/92 dark:bg-[#001e2b]/92 classic:bg-white/92 backdrop-blur-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] px-4 h-[60px] surface-card overflow-hidden z-30">
       <Link
         href="/"
         className={`flex items-center min-w-0 ${collapsed ? 'justify-center' : 'gap-2.5 w-full'}`}
         title={collapsed ? brand : undefined}
       >
-        <div className="w-8.5 h-8.5 rounded-xl bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="w-8.5 h-8.5 rounded-xl bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shrink-0 shadow-xs">
           <Wallet className="w-4 h-4 stroke-[2.2]" />
         </div>
         {!collapsed && (
@@ -102,7 +102,7 @@ export function DesktopSidebar({
     <div className="hidden lg:block lg:col-start-1 lg:row-start-2 relative min-h-0 group/sidebar">
       <aside
         id="dashboard-desktop-sidebar"
-        className="flex flex-col h-full rounded-3xl bg-white/92 dark:bg-[#151c24]/92 classic:bg-white/92 backdrop-blur-xl border border-slate-200/90 dark:border-[#283442] classic:border-[#e3ded5] overflow-hidden min-h-0 surface-card"
+        className="flex flex-col h-full rounded-3xl bg-white/92 dark:bg-[#001e2b]/92 classic:bg-white/92 backdrop-blur-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] overflow-hidden min-h-0 surface-card"
       >
         <div className="flex flex-col h-full min-h-0">
           {/* Compact Command Trigger */}
@@ -111,7 +111,7 @@ export function DesktopSidebar({
               type="button"
               onClick={onOpenCommand}
               title={bn ? 'দ্রুত খুঁজুন (Ctrl+K)' : 'Quick jump (Ctrl+K)'}
-              className={`flex items-center rounded-xl bg-slate-100/90 dark:bg-[#1c2630]/80 classic:bg-[#f5f5f5] border border-slate-200/80 dark:border-[#283442] classic:border-[#e5e7eb] text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-emerald-500/40 dark:hover:border-emerald-400/40 transition-colors cursor-pointer ${
+              className={`flex items-center rounded-xl bg-slate-100/90 dark:bg-[#082b39]/80 classic:bg-[#f5f5f5] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:border-emerald-500/40 dark:hover:border-emerald-400/40 transition-colors cursor-pointer ${
                 collapsed ? 'w-10 h-10 justify-center p-0' : 'w-full justify-between gap-2 px-3 py-2'
               }`}
             >
@@ -124,7 +124,7 @@ export function DesktopSidebar({
                 )}
               </span>
               {!collapsed && (
-                <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] text-slate-500 dark:text-slate-400 shrink-0">
+                <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] text-slate-500 dark:text-slate-400 shrink-0">
                   ⌘K
                 </kbd>
               )}
@@ -155,14 +155,14 @@ export function DesktopSidebar({
                         collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
                       } ${
                         active
-                          ? 'bg-emerald-50 dark:bg-[#58b594]/14 classic:bg-[#faf3ef] text-emerald-700 dark:text-[#58b594] classic:text-[#8c4020] font-semibold'
-                          : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-emerald-50/70 dark:hover:bg-[#1c2630]/80 classic:hover:bg-[#f7f0eb]'
+                          ? 'bg-emerald-50 dark:bg-[#00ed64]/14 classic:bg-[#fff5ef] text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] font-semibold'
+                          : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-emerald-50/70 dark:hover:bg-[#082b39]/80 classic:hover:bg-[#fff5ef]'
                       }`}
                     >
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
                           active
-                            ? 'text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]'
+                            ? 'text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]'
                             : 'text-slate-400 dark:text-slate-500'
                         }`}
                       />
@@ -173,12 +173,12 @@ export function DesktopSidebar({
               </div>
             ))}
 
-            <div className="pt-1 border-t border-slate-100 dark:border-[#283442]/80 classic:border-[#e5e7eb]/80">
+            <div className="pt-1 border-t border-slate-100 dark:border-[#163948]/80 classic:border-[#e5e7eb]/80">
               <button
                 type="button"
                 onClick={onOpenWalletManager}
                 title={bn ? 'ওয়ালেট ম্যানেজ' : 'Manage Wallets'}
-                className={`w-full flex items-center rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-[#1c2630]/75 classic:hover:bg-[#f5f5f5] transition-colors whitespace-nowrap cursor-pointer ${
+                className={`w-full flex items-center rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-[#082b39]/75 classic:hover:bg-[#f5f5f5] transition-colors whitespace-nowrap cursor-pointer ${
                   collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
                 }`}
               >
@@ -193,7 +193,7 @@ export function DesktopSidebar({
           </nav>
 
           {/* Bottom Controls & Profile */}
-          <div className="p-3 border-t border-slate-200/70 dark:border-[#283442] classic:border-[#e5e7eb] space-y-2 shrink-0">
+          <div className="p-3 border-t border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb] space-y-2 shrink-0">
             <PWAInstallButton
               language={settings.language}
               variant="sidebar"
@@ -224,14 +224,14 @@ export function DesktopSidebar({
                   <button
                     type="button"
                     onClick={onToggleLanguage}
-                    className="flex-1 min-w-0 py-1.5 px-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors whitespace-nowrap truncate cursor-pointer"
+                    className="flex-1 min-w-0 py-1.5 px-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors whitespace-nowrap truncate cursor-pointer"
                   >
                     {bn ? 'English' : 'বাংলা'}
                   </button>
                   <button
                     type="button"
                     onClick={onTogglePrivacy}
-                    className="p-1.5 rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors shrink-0 cursor-pointer"
+                    className="p-1.5 rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors shrink-0 cursor-pointer"
                     aria-label={privacyMode ? t.privacyShow : t.privacyHide}
                     title={privacyMode ? t.privacyShow : t.privacyHide}
                   >
@@ -241,7 +241,7 @@ export function DesktopSidebar({
                     type="button"
                     onClick={onManualRefresh}
                     disabled={isRefreshing}
-                    className="p-1.5 rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
+                    className="p-1.5 rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
                     aria-label={bn ? 'রিফ্রেশ করুন' : 'Refresh'}
                     title={bn ? 'রিফ্রেশ করুন' : 'Refresh'}
                   >
@@ -255,7 +255,7 @@ export function DesktopSidebar({
               <Link
                 href={TAB_PATHS.settings}
                 title={googleUser?.displayName || settings.profileName}
-                className={`min-w-0 flex items-center rounded-xl hover:bg-slate-100 dark:hover:bg-[#1c2630]/80 transition-colors ${
+                className={`min-w-0 flex items-center rounded-xl hover:bg-slate-100 dark:hover:bg-[#082b39]/80 transition-colors ${
                   collapsed ? 'p-1 justify-center' : 'flex-1 gap-2.5 p-1.5'
                 }`}
               >
@@ -265,10 +265,10 @@ export function DesktopSidebar({
                     alt={googleUser?.displayName || settings.profileName}
                     referrerPolicy="no-referrer"
                     onError={onAvatarError}
-                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-[#283442] shrink-0"
+                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-[#163948] shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {(googleUser?.displayName || settings.profileName).slice(0, 1).toUpperCase()}
                   </div>
                 )}
@@ -301,7 +301,7 @@ export function DesktopSidebar({
       <div className="group/seam absolute -right-3.5 inset-y-4 w-7 z-30 flex items-center justify-center pointer-events-none">
         <div
           aria-hidden="true"
-          className="w-[1.5px] h-20 rounded-full bg-gradient-to-b from-transparent via-emerald-500/45 to-transparent dark:via-emerald-400/40 classic:via-[#b4532a]/45 opacity-0 group-hover/seam:opacity-100 group-hover/sidebar:opacity-100 transition-opacity duration-200"
+          className="w-[1.5px] h-20 rounded-full bg-gradient-to-b from-transparent via-emerald-500/45 to-transparent dark:via-emerald-400/40 classic:via-[#f85606]/45 opacity-0 group-hover/seam:opacity-100 group-hover/sidebar:opacity-100 transition-opacity duration-200"
         />
         <button
           type="button"
@@ -317,7 +317,7 @@ export function DesktopSidebar({
                 ? 'সাইডবার সংকুচিত করুন (শুধু আইকন)'
                 : 'Collapse sidebar (icons only)'
           }
-          className="peer pointer-events-auto opacity-85 group-hover/sidebar:opacity-100 focus-visible:opacity-100 absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border border-slate-200/95 dark:border-[#2e3c4c] classic:border-[#e5e7eb] bg-white dark:bg-[#172029] classic:bg-white ring-1 ring-inset ring-white/80 dark:ring-white/5 text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-[#58b594] classic:hover:text-[#b4532a] hover:border-emerald-400/75 dark:hover:border-emerald-400/50 classic:hover:border-[#b4532a]/60 hover:bg-emerald-50/95 dark:hover:bg-[#1a242f] classic:hover:bg-[#faf3ef] hover:scale-105 active:scale-95 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center cursor-pointer shadow-[0_2px_8px_-2px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.65)]"
+          className="peer pointer-events-auto opacity-85 group-hover/sidebar:opacity-100 focus-visible:opacity-100 absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border border-slate-200/95 dark:border-[#1b4658] classic:border-[#e5e7eb] bg-white dark:bg-[#002330] classic:bg-white ring-1 ring-inset ring-white/80 dark:ring-white/5 text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-[#00ed64] classic:hover:text-[#f85606] hover:border-emerald-400/75 dark:hover:border-emerald-400/50 classic:hover:border-[#f85606]/60 hover:bg-emerald-50/95 dark:hover:bg-[#002330] classic:hover:bg-[#fff5ef] hover:scale-105 active:scale-95 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center cursor-pointer shadow-[0_2px_8px_-2px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.65)]"
         >
           <ChevronLeft
             strokeWidth={2.1}
@@ -329,7 +329,7 @@ export function DesktopSidebar({
         </button>
         <span
           role="tooltip"
-          className="pointer-events-none invisible opacity-0 peer-hover:visible peer-hover:opacity-100 -translate-x-1.5 peer-hover:translate-x-0 absolute left-full ml-1.5 top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-[#151d26]/95 classic:bg-[#212121]/95 text-white text-xs font-medium tracking-tight whitespace-nowrap shadow-lg shadow-slate-950/25 border border-slate-700/80 dark:border-[#2e3c4c] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="pointer-events-none invisible opacity-0 peer-hover:visible peer-hover:opacity-100 -translate-x-1.5 peer-hover:translate-x-0 absolute left-full ml-1.5 top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-[#001e2b]/95 classic:bg-[#212121]/95 text-white text-xs font-medium tracking-tight whitespace-nowrap shadow-lg shadow-slate-950/25 border border-slate-700/80 dark:border-[#1b4658] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
         >
           {collapsed
             ? bn

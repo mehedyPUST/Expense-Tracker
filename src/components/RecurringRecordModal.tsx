@@ -234,8 +234,8 @@ export function RecurringRecordModal({
           aria-modal="true"
           aria-labelledby="rec-record-title"
         >
-          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#151c24] border border-slate-200/90 dark:border-[#283442] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#283442]">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#001e2b] border border-slate-200/90 dark:border-[#163948] surface-elevated overflow-hidden pb-safe animate-sheet-up sm:animate-modal-in">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#163948]">
               <div className="min-w-0">
                 <h2
                   id="rec-record-title"
@@ -252,7 +252,7 @@ export function RecurringRecordModal({
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1c2630] cursor-pointer shrink-0"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer shrink-0"
                 aria-label={t.close}
               >
                 <X className="w-4 h-4" />
@@ -289,7 +289,7 @@ export function RecurringRecordModal({
                   maxLength={140}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
 
@@ -303,7 +303,7 @@ export function RecurringRecordModal({
                     required
                     value={amount}
                     onValueChange={setAmount}
-                    className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
+                    className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
                   />
                 </div>
                 <div>
@@ -314,7 +314,7 @@ export function RecurringRecordModal({
                     value={date}
                     required
                     onChange={setDate}
-                    className={`w-full min-h-[42px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 ${numCls}`}
+                    className={`w-full min-h-[42px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 ${numCls}`}
                   />
                 </div>
               </div>
@@ -326,10 +326,10 @@ export function RecurringRecordModal({
                 <select
                   value={account}
                   onChange={(e) => setAccount(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 >
                   {accountOptions.map((acc) => (
-                    <option key={acc} value={acc} className="bg-white dark:bg-[#151c24]">
+                    <option key={acc} value={acc} className="bg-white dark:bg-[#001e2b]">
                       {formatAccountOptionLabel(acc, balanceMap, settings, privacyMode)}
                     </option>
                   ))}
@@ -375,7 +375,7 @@ export function RecurringRecordModal({
                   maxLength={500}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                  className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
                 />
               </div>
 
@@ -397,19 +397,19 @@ export function RecurringRecordModal({
                 </p>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#283442]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#163948]">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={onClose}
-                  className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl cursor-pointer"
                 >
                   {t.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 text-sm font-bold text-white dark:text-[#0e1318] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 text-sm font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl cursor-pointer disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
                   {submitting

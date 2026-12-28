@@ -59,9 +59,9 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
   };
 
   return (
-    <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 sm:p-6 space-y-4">
+    <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 sm:p-6 space-y-4">
       <div className="flex items-start gap-2.5">
-        <Sparkles className="w-4 h-4 text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] shrink-0 mt-1" />
+        <Sparkles className="w-4 h-4 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] shrink-0 mt-1" />
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             {bn ? 'স্মার্ট অটো-ক্যাটাগরি নিয়ম' : 'Smart Auto-Category Rules'}
@@ -75,7 +75,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
       </div>
 
       {rules.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400 rounded-xl bg-slate-50 dark:bg-[#0e1318]/50 border border-dashed border-slate-200 dark:border-[#283442] px-4 py-3">
+        <p className="text-xs text-slate-500 dark:text-slate-400 rounded-xl bg-slate-50 dark:bg-[#001118]/50 border border-dashed border-slate-200 dark:border-[#163948] px-4 py-3">
           {bn
             ? 'এখনো কোনো শেখা নিয়ম নেই। নতুন লেনদেন যোগ করলে অথবা নিচে থেকে ম্যানুয়ালি যোগ করলে এখানে দেখাবে।'
             : 'No learned rules yet. Add transactions or create a rule below to auto-categorize future entries.'}
@@ -85,7 +85,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
           {rules.map((rule) => (
             <div
               key={rule.id}
-              className="inline-flex items-center gap-2 pl-2.5 pr-1.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1c2630]/70 border border-slate-200/80 dark:border-[#283442] text-xs"
+              className="inline-flex items-center gap-2 pl-2.5 pr-1.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#082b39]/70 border border-slate-200/80 dark:border-[#163948] text-xs"
             >
               <CategoryIcon category={rule.category} size="sm" />
               <span className="font-semibold text-slate-800 dark:text-slate-100 max-w-[140px] truncate">
@@ -109,7 +109,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_140px_auto] gap-2 pt-2 border-t border-slate-100 dark:border-[#283442]">
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_140px_auto] gap-2 pt-2 border-t border-slate-100 dark:border-[#163948]">
         <input
           type="text"
           value={keyword}
@@ -124,7 +124,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
               handleAdd();
             }
           }}
-          className="min-w-0 min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+          className="min-w-0 min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
         />
         <select
           value={ruleType}
@@ -134,7 +134,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
             const list = nextType === 'expense' ? settings.expenseCategories : settings.incomeCategories;
             setCategory(list[0] ?? 'Groceries');
           }}
-          className="min-h-[40px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+          className="min-h-[40px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
         >
           <option value="expense">{bn ? 'খরচ' : 'Expense'}</option>
           <option value="income">{bn ? 'আয়' : 'Income'}</option>
@@ -142,7 +142,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
         <select
           value={availableCategories.includes(category) ? category : availableCategories[0] ?? ''}
           onChange={(e) => setCategory(e.target.value)}
-          className="min-h-[40px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+          className="min-h-[40px] px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
         >
           {availableCategories.map((c) => (
             <option key={c} value={c}>
@@ -153,7 +153,7 @@ export function SmartCategoryRulesCard({ settings }: SmartCategoryRulesCardProps
         <button
           type="button"
           onClick={handleAdd}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#89cbb3] classic:text-[#b4532a] bg-emerald-50 dark:bg-emerald-950/60 classic:bg-orange-50 border border-emerald-200 dark:border-emerald-800 classic:border-orange-200 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-[#71f6a8] classic:text-[#f85606] bg-emerald-50 dark:bg-emerald-950/60 classic:bg-orange-50 border border-emerald-200 dark:border-emerald-800 classic:border-orange-200 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           {bn ? 'যোগ করুন' : 'Add'}

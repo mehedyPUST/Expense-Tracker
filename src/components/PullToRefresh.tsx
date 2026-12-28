@@ -326,10 +326,10 @@ export function PullToRefresh({ language, disabled = false, onRefresh }: PullToR
       <div
         className={`inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full backdrop-blur-md border shadow-[0_12px_32px_-10px_rgba(15,23,42,0.22)] dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.7)] transition-colors duration-200 ${
           phase === 'error'
-            ? 'bg-rose-50/95 dark:bg-[#281a1d]/95 border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200'
+            ? 'bg-rose-50/95 dark:bg-[#310d17]/95 border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200'
             : phase === 'success'
-              ? 'bg-emerald-50/95 dark:bg-[#152822]/95 classic:bg-[#faf3ef]/95 border-emerald-200 dark:border-emerald-500/40 classic:border-[#b4532a]/40 text-emerald-900 dark:text-[#89cbb3] classic:text-[#8c4020]'
-              : 'bg-white/95 dark:bg-[#151c24]/95 classic:bg-white/95 border-slate-200/90 dark:border-[#2e3c4c] classic:border-[#e5e7eb] text-slate-800 dark:text-slate-100'
+              ? 'bg-emerald-50/95 dark:bg-[#001e17]/95 classic:bg-[#fff5ef]/95 border-emerald-200 dark:border-emerald-500/40 classic:border-[#f85606]/40 text-emerald-900 dark:text-[#71f6a8] classic:text-[#c43c00]'
+              : 'bg-white/95 dark:bg-[#001e2b]/95 classic:bg-white/95 border-slate-200/90 dark:border-[#1b4658] classic:border-[#e5e7eb] text-slate-800 dark:text-slate-100'
         }`}
       >
         <div className="relative w-7 h-7 flex items-center justify-center shrink-0">
@@ -345,7 +345,7 @@ export function PullToRefresh({ language, disabled = false, onRefresh }: PullToR
                 r={RING_RADIUS}
                 fill="none"
                 strokeWidth="2.2"
-                className="stroke-slate-200 dark:stroke-[#283442]"
+                className="stroke-slate-200 dark:stroke-[#163948]"
               />
               <circle
                 cx="14"
@@ -358,15 +358,15 @@ export function PullToRefresh({ language, disabled = false, onRefresh }: PullToR
                 strokeDashoffset={strokeOffset}
                 className={`transition-colors duration-150 ${
                   isArmed
-                    ? 'stroke-emerald-600 dark:stroke-[#58b594] classic:stroke-[#b4532a]'
-                    : 'stroke-emerald-500/75 dark:stroke-[#58b594]/70 classic:stroke-[#b4532a]/75'
+                    ? 'stroke-emerald-600 dark:stroke-[#00ed64] classic:stroke-[#f85606]'
+                    : 'stroke-emerald-500/75 dark:stroke-[#00ed64]/70 classic:stroke-[#f85606]/75'
                 }`}
               />
             </svg>
           )}
 
           {phase === 'success' ? (
-            <span className="w-6 h-6 rounded-full bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white flex items-center justify-center shadow-xs">
+            <span className="w-6 h-6 rounded-full bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shadow-xs">
               <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
             </span>
           ) : phase === 'error' ? (
@@ -374,12 +374,12 @@ export function PullToRefresh({ language, disabled = false, onRefresh }: PullToR
               <AlertCircle className="w-3.5 h-3.5" strokeWidth={2.4} />
             </span>
           ) : phase === 'refreshing' ? (
-            <RefreshCw className="w-4 h-4 text-emerald-600 dark:text-[#58b594] classic:text-[#b4532a] animate-spin" />
+            <RefreshCw className="w-4 h-4 text-emerald-600 dark:text-[#00ed64] classic:text-[#f85606] animate-spin" />
           ) : (
             <RefreshCw
               className={`w-3.5 h-3.5 transition-colors duration-150 ${
                 isArmed
-                  ? 'text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]'
+                  ? 'text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
               style={{ transform: `rotate(${Math.round(progress * 260)}deg)` }}

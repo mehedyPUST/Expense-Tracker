@@ -78,8 +78,8 @@ export function OfflineIndicator({ language, uid }: OfflineIndicatorProps) {
       aria-live="polite"
       className={`fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px)+var(--wafir-kb-inset,0px))] lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px)+var(--wafir-kb-inset,0px))] left-1/2 -translate-x-1/2 z-[80] px-3.5 py-2 rounded-2xl border text-xs font-semibold flex items-center gap-2 surface-elevated animate-sheet-up max-w-[calc(100vw-2rem-env(safe-area-inset-left,0px)-env(safe-area-inset-right,0px))] no-print ${
         !online
-          ? 'bg-amber-50 dark:bg-[#1e1a0b] classic:bg-amber-50 border-amber-300/80 dark:border-amber-700/70 text-amber-900 dark:text-amber-200'
-          : 'bg-emerald-50 dark:bg-[#142620] classic:bg-[#faf3ef] border-emerald-300/80 dark:border-emerald-700/70 text-emerald-900 dark:text-emerald-200'
+          ? 'bg-amber-50 dark:bg-[#271f08] classic:bg-amber-50 border-amber-300/80 dark:border-amber-700/70 text-amber-900 dark:text-amber-200'
+          : 'bg-emerald-50 dark:bg-[#001e17] classic:bg-[#fff5ef] border-emerald-300/80 dark:border-emerald-700/70 text-emerald-900 dark:text-emerald-200'
       }`}
     >
       {!online ? (

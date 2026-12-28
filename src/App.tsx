@@ -1084,7 +1084,7 @@ export default function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f4f6f5] dark:bg-[#0e1318] classic:bg-[#f5f3ef]">
+      <div className="min-h-screen flex items-center justify-center bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5]">
         <div className="w-7 h-7 rounded-full border-2 border-emerald-700/20 border-t-emerald-700 dark:border-emerald-400/20 dark:border-t-emerald-400 animate-spin" />
       </div>
     );
@@ -1119,8 +1119,8 @@ export default function App() {
   if (accountSuspended) {
     const bn = settings.language === 'bn';
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-[#f4f6f5] dark:bg-[#0e1318] text-slate-900 dark:text-slate-100">
-        <div className="w-full max-w-md rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-rose-200/80 dark:border-rose-900/70 p-6 text-center space-y-4">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-[#ebf3f0] dark:bg-[#001118] text-slate-900 dark:text-slate-100">
+        <div className="w-full max-w-md rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-rose-200/80 dark:border-rose-900/70 p-6 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
             <Shield className="w-6 h-6" />
           </div>
@@ -1149,7 +1149,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-dvh lg:h-dvh lg:overflow-hidden app-canvas bg-[#f4f6f5] dark:bg-[#0e1318] classic:bg-[#f5f3ef] text-slate-900 dark:text-[#e6ebef] classic:text-[#211e1b] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`min-h-dvh lg:h-dvh lg:overflow-hidden app-canvas bg-[#ebf3f0] dark:bg-[#001118] classic:bg-[#eff0f5] text-slate-900 dark:text-[#e8f1f2] classic:text-[#212121] p-0 lg:p-3 lg:grid lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
         sidebarCollapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[252px_minmax(0,1fr)]'
       }`}
     >
@@ -1263,7 +1263,7 @@ export default function App() {
       </MobileNavDrawer>
 
       {/* Main Content Pane (col 2, row 2) — uses all remaining space next to sidebar */}
-      <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-200/90 lg:dark:border-[#283442] classic:lg:border-[#e3ded5] lg:bg-white/80 lg:dark:bg-[#151c24]/75 classic:lg:bg-[#faf8f5]/82 scrollbar-subtle min-w-0 min-h-0 w-full">
+      <main className="lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-200/90 lg:dark:border-[#163948] classic:lg:border-[#e5e7eb] lg:bg-white/80 lg:dark:bg-[#001e2b]/75 classic:lg:bg-[#eff0f5]/82 scrollbar-subtle min-w-0 min-h-0 w-full">
         <div className="px-3.5 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-24 lg:pb-8 w-full min-w-0">
 
           {error && (

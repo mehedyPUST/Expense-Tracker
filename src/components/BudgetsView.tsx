@@ -97,7 +97,7 @@ export function BudgetsView({
       {/* Add/update budget bar */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 space-y-4"
+        className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 space-y-4"
       >
         <div className="flex flex-col md:flex-row md:items-end gap-4">
           <div className="flex-1">
@@ -160,7 +160,7 @@ export function BudgetsView({
         </div>
 
         {unbudgetedCategories.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-[#283442] text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-[#163948] text-xs">
             <span className="text-slate-400 dark:text-slate-500 mr-1">
               {settings.language === 'bn' ? 'বাজেটহীন:' : 'Unbudgeted:'}
             </span>
@@ -196,7 +196,7 @@ export function BudgetsView({
           ? 'bg-rose-500'
           : overallPctRaw >= 80
             ? 'bg-amber-500'
-            : 'bg-emerald-500 dark:bg-[#58b594] classic:bg-[#b4532a]';
+            : 'bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]';
         return (
           <section
             className={`rounded-2xl surface-card surface-hero border p-5 sm:p-6 space-y-4 ${
@@ -220,7 +220,7 @@ export function BudgetsView({
                 {safeDailyTotal > 0 && (
                   <p className="text-xs text-slate-600 dark:text-slate-300">
                     {t.dailyAllowance}:{' '}
-                    <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e]">
+                    <strong className="font-mono tabular-nums font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
                       {money(safeDailyTotal)}
                     </strong>
                   </p>
@@ -242,7 +242,7 @@ export function BudgetsView({
               </div>
             </div>
             <div className="space-y-1.5">
-              <div className="relative h-2.5 w-full rounded-full bg-white/75 dark:bg-[#1c2630] overflow-visible">
+              <div className="relative h-2.5 w-full rounded-full bg-white/75 dark:bg-[#082b39] overflow-visible">
                 <div className="w-full h-full rounded-full overflow-hidden">
                   <div className={`h-full rounded-full ${barColor}`} style={{ width: `${overallPct}%` }} />
                 </div>
@@ -271,7 +271,7 @@ export function BudgetsView({
 
       {/* Budget Cards */}
       {budgets.length === 0 ? (
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] px-6 py-16 text-center">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t.noBudgets}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.noBudgetsSub}</p>
         </div>
@@ -286,7 +286,7 @@ export function BudgetsView({
               ? 'bg-rose-500'
               : warn
                 ? 'bg-amber-500'
-                : 'bg-emerald-500 dark:bg-[#58b594] classic:bg-[#b4532a]';
+                : 'bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]';
             const statusText = over
               ? t.statusOver
               : warn
@@ -301,7 +301,7 @@ export function BudgetsView({
                     ? 'amanah-card-rose'
                     : warn
                       ? 'amanah-card-amber'
-                      : 'amanah-card-slate bg-white dark:bg-[#151c24]'
+                      : 'amanah-card-slate bg-white dark:bg-[#001e2b]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -421,7 +421,7 @@ export function BudgetsView({
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-[#283442] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="pt-2 border-t border-slate-100 dark:border-[#163948] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
                     {(b.remaining ?? 0) >= 0 ? t.remaining : t.exceededBy}:{' '}
                     <strong

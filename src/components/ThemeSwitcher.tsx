@@ -32,19 +32,19 @@ export function ThemeSwitcher({
 
   const meta: Record<AppThemeMode, { label: string; desc: string; swatch: string }> = {
     light: {
-      label: bn ? 'লাইট (স্লেট)' : 'Light Slate',
-      desc: bn ? 'পরিচ্ছন্ন সাদা ও ফরেস্ট গ্রিন' : 'Crisp neutral & forest green',
-      swatch: 'bg-[#17634a]',
+      label: bn ? 'হালকা (এমেরাল্ড)' : 'Light Pearl',
+      desc: bn ? 'পরিচ্ছন্ন সবুজাভ সাদা' : 'Crisp emerald pearl',
+      swatch: 'bg-[#059669]',
     },
     dark: {
-      label: bn ? 'ডার্ক (অবসিডিয়ান)' : 'Obsidian Sage',
-      desc: bn ? 'গভীর স্লেট ও শান্ত সেজ' : 'Deep charcoal & muted sage',
-      swatch: 'bg-[#58b594]',
+      label: bn ? 'ডার্ক (ফরেস্ট)' : 'Forest Slate',
+      desc: bn ? 'গভীর স্লেট ও নিয়ন গ্রিন' : 'Deep slate & neon emerald',
+      swatch: 'bg-[#00ed64]',
     },
     classic: {
-      label: bn ? 'ক্লাসিক (স্টোন)' : 'Warm Stone',
-      desc: bn ? 'উষ্ণ স্টোন ও টেরাকোটা' : 'Warm stone & terracotta',
-      swatch: 'bg-[#b4532a]',
+      label: bn ? 'ক্লাসিক (অরেঞ্জ)' : 'Classic Orange',
+      desc: bn ? 'উষ্ণ কমলা ও স্লেট' : 'Warm orange & slate',
+      swatch: 'bg-[#f85606]',
     },
   };
 
@@ -61,16 +61,16 @@ export function ThemeSwitcher({
               onClick={() => onChange(key)}
               className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                 active
-                  ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50 classic:bg-[#faf3ef] ring-1 ring-emerald-600/20 dark:ring-emerald-400/25'
-                  : 'border-slate-200 dark:border-[#283442] bg-white dark:bg-[#151c24] hover:border-slate-300 dark:hover:border-[#3a4a5b]'
+                  ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/40 classic:bg-[#fff5ef] ring-1 ring-emerald-600/20 dark:ring-emerald-400/25'
+                  : 'border-slate-200 dark:border-[#163948] bg-white dark:bg-[#082b39]/40 hover:border-slate-300 dark:hover:border-[#2b586b]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-1.5">
                   <span className={`w-3.5 h-3.5 rounded-full ${item.swatch} shadow-xs`} />
                   {key === 'light' && <Sun className="w-3.5 h-3.5 text-emerald-700" />}
-                  {key === 'dark' && <Moon className="w-3.5 h-3.5 text-[#58b594]" />}
-                  {key === 'classic' && <Palette className="w-3.5 h-3.5 text-[#b4532a]" />}
+                  {key === 'dark' && <Moon className="w-3.5 h-3.5 text-emerald-400" />}
+                  {key === 'classic' && <Palette className="w-3.5 h-3.5 text-[#f85606]" />}
                 </div>
                 {active && (
                   <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
@@ -97,7 +97,7 @@ export function ThemeSwitcher({
         onClick={() => onChange(nextThemeMode(mode))}
         aria-label={label}
         title={`${label} — ${bn ? 'থিম বদলান' : 'Cycle theme'}`}
-        className="p-2 rounded-xl border border-slate-200 dark:border-[#283442] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] transition-colors shrink-0 cursor-pointer"
+        className="p-2 rounded-xl border border-slate-200 dark:border-[#163948] bg-white dark:bg-[#082b39] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#163948]/70 transition-colors shrink-0 cursor-pointer"
       >
         <CurrentIcon className="w-4 h-4" />
       </button>
@@ -109,15 +109,15 @@ export function ThemeSwitcher({
       type="button"
       onClick={() => onChange(nextThemeMode(mode))}
       title={bn ? 'থিম বদলান' : 'Cycle theme'}
-      className={`${fullWidth ? 'w-full' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#283442] bg-slate-50/80 dark:bg-[#1c2630]/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors cursor-pointer`}
+      className={`${fullWidth ? 'w-full' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#163948] bg-slate-50/80 dark:bg-[#082b39]/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#163948]/60 transition-colors cursor-pointer`}
     >
       <span className="inline-flex items-center gap-2 min-w-0">
         <CurrentIcon
           className={`w-3.5 h-3.5 shrink-0 ${
             mode === 'dark'
-              ? 'text-[#58b594]'
+              ? 'text-emerald-400'
               : mode === 'classic'
-                ? 'text-[#b4532a]'
+                ? 'text-[#f85606]'
                 : 'text-emerald-700'
           }`}
         />
@@ -127,17 +127,17 @@ export function ThemeSwitcher({
         <span className="inline-flex items-center gap-1 shrink-0" aria-hidden="true">
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'light' ? 'bg-[#17634a] scale-125' : 'bg-slate-300 dark:bg-[#3a4a5b]'
+              mode === 'light' ? 'bg-[#059669] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
             }`}
           />
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'dark' ? 'bg-[#58b594] scale-125' : 'bg-slate-300 dark:bg-[#3a4a5b]'
+              mode === 'dark' ? 'bg-[#00ed64] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
             }`}
           />
           <span
             className={`w-2 h-2 rounded-full transition-transform ${
-              mode === 'classic' ? 'bg-[#b4532a] scale-125' : 'bg-slate-300 dark:bg-[#3a4a5b]'
+              mode === 'classic' ? 'bg-[#f85606] scale-125' : 'bg-slate-300 dark:bg-[#2b586b]'
             }`}
           />
         </span>

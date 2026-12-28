@@ -61,19 +61,19 @@ export function AnalyticsView({
   const isClassic = themeMode === 'classic';
   const isDark = !isClassic && (themeMode === 'dark' || settings.theme === 'dark');
 
-  const accentHex = isDark ? '#58b594' : isClassic ? '#b4532a' : '#17634a';
-  const accentSoftHex = isDark ? '#66a9b7' : isClassic ? '#aa6f46' : '#286d78';
-  const expenseHex = isDark ? '#d67c89' : '#b24151';
-  const netHex = isDark ? '#72a1c4' : isClassic ? '#565b8c' : '#336d96';
-  const gridColor = isDark ? '#283442' : isClassic ? '#e9e4dc' : '#e6eaec';
-  const tickColor = isDark ? '#9eacb9' : isClassic ? '#787066' : '#66737e';
+  const accentHex = isDark ? '#00ed64' : isClassic ? '#f85606' : '#059669';
+  const accentSoftHex = isDark ? '#2dd4bf' : isClassic ? '#ff702e' : '#0D9488';
+  const expenseHex = isDark ? '#E11D48' : '#E11D48';
+  const netHex = isDark ? '#3B82F6' : isClassic ? '#4F46E5' : '#2563EB';
+  const gridColor = isDark ? '#163948' : isClassic ? '#e5e7eb' : '#E5ECEA';
+  const tickColor = isDark ? '#afc2ce' : isClassic ? '#757575' : '#5C6B73';
   const tooltipStyle = {
-    backgroundColor: isDark ? '#151c24' : '#FFFFFF',
-    borderColor: isDark ? '#283442' : isClassic ? '#e3ded5' : '#dfe3e6',
+    backgroundColor: isDark ? '#001e2b' : '#FFFFFF',
+    borderColor: isDark ? '#163948' : isClassic ? '#e5e7eb' : '#E2E8F0',
     borderRadius: '14px',
     fontSize: '12px',
     boxShadow: isDark ? '0 14px 32px rgba(0,0,0,0.45)' : '0 10px 24px rgba(15,23,42,0.09)',
-    color: isDark ? '#e6ebef' : isClassic ? '#211e1b' : '#161b20',
+    color: isDark ? '#e8f1f2' : isClassic ? '#212121' : '#0F172A',
   };
 
   const activeMonth = selectedMonth === 'all' ? getCurrentMonth() : selectedMonth;
@@ -212,7 +212,7 @@ export function AnalyticsView({
         case 2:
           return 'bg-orange-300/80 text-orange-950 border-orange-300';
         case 3:
-          return 'bg-[#b4532a] text-white border-[#9e4621]';
+          return 'bg-[#f85606] text-white border-[#e04800]';
         case 4:
           return 'bg-rose-600 text-white border-rose-700';
         default:
@@ -225,11 +225,11 @@ export function AnalyticsView({
       case 2:
         return 'bg-emerald-300/75 dark:bg-emerald-800/80 text-emerald-950 dark:text-emerald-50 border-emerald-300 dark:border-emerald-700';
       case 3:
-        return 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-[#0e1318] border-emerald-700 dark:border-emerald-400';
+        return 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-[#001118] border-emerald-700 dark:border-emerald-400';
       case 4:
         return 'bg-rose-500 dark:bg-rose-500 text-white border-rose-600 dark:border-rose-400';
       default:
-        return 'bg-slate-50 dark:bg-[#1c2630]/55 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-[#283442]';
+        return 'bg-slate-50 dark:bg-[#082b39]/55 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-[#163948]';
     }
   };
 
@@ -369,7 +369,7 @@ export function AnalyticsView({
                 `wafir-statement-${selectedMonth === 'all' ? 'all' : selectedMonth}.csv`
               );
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] classic:border-[#e3ded5] bg-white/90 dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] classic:border-[#e5e7eb] bg-white/90 dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5" />
             {t.exportCsv}
@@ -377,12 +377,12 @@ export function AnalyticsView({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] classic:border-[#e3ded5] bg-white/90 dark:bg-[#151c24] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1c2630] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] classic:border-[#e5e7eb] bg-white/90 dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#082b39] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             {t.printReport}
           </button>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#1c2630] classic:bg-[#efece6] border border-slate-200/70 dark:border-[#283442] classic:border-[#e3ded5]">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#082b39] classic:bg-[#efece6] border border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb]">
             {([6, 12] as const).map((m) => (
               <button
                 key={m}
@@ -390,7 +390,7 @@ export function AnalyticsView({
                 onClick={() => onChangeRange(m)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   rangeMonths === m
-                    ? 'bg-emerald-600 text-white dark:bg-[#58b594] dark:text-[#0e1318] classic:bg-[#b4532a] classic:text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001118] classic:bg-[#f85606] classic:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -405,10 +405,10 @@ export function AnalyticsView({
       {analytics && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div className="rounded-2xl surface-card surface-interactive amanah-card-emerald border p-4 sm:p-5">
-            <p className="text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#733419]">
+            <p className="text-xs font-medium text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]">
               {t.kpiTotalIncome}
             </p>
-            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e]">
+            <p className="mt-1.5 font-display text-xl sm:text-2xl tabular-nums font-extrabold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
               {money(analytics.summary.totalIncome, { decimals: 0 })}
             </p>
           </div>
@@ -440,7 +440,7 @@ export function AnalyticsView({
       )}
 
       {/* Interactive Daily Spending Heatmap Calendar */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-4 sm:p-6 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -448,7 +448,7 @@ export function AnalyticsView({
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {formatMonthLabel(activeMonth, settings.language)} ·{' '}
-              <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]">
+              <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]">
                 {heatmap.noSpendDays}{' '}
                 {bn ? 'দিন খরচমুক্ত' : 'no-spend days'}
               </span>
@@ -504,7 +504,7 @@ export function AnalyticsView({
                   cell.level
                 )} ${
                   isSelected
-                    ? 'ring-2 ring-emerald-600 dark:ring-[#58b594] classic:ring-[#b4532a] ring-offset-1 dark:ring-offset-[#151c24] scale-[1.03]'
+                    ? 'ring-2 ring-emerald-600 dark:ring-[#00ed64] classic:ring-[#f85606] ring-offset-1 dark:ring-offset-[#001e2b] scale-[1.03]'
                     : 'hover:scale-[1.02]'
                 }`}
                 title={`${cell.date}: ${money(cell.spend, { decimals: 0 })}`}
@@ -525,7 +525,7 @@ export function AnalyticsView({
         </div>
 
         {activeSelectedDay && (
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#283442] space-y-2 animate-panel-in">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#163948] space-y-2 animate-panel-in">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {formatShortDate(activeSelectedDay, settings.language)} · {selectedDayTxs.length}{' '}
@@ -534,7 +534,7 @@ export function AnalyticsView({
               <button
                 type="button"
                 onClick={() => setSelectedDay(null)}
-                className="text-xs font-medium text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] hover:underline cursor-pointer no-print"
+                className="text-xs font-medium text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] hover:underline cursor-pointer no-print"
               >
                 {t.close}
               </button>
@@ -544,13 +544,13 @@ export function AnalyticsView({
                 {t.noActivityDay}
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#283442]/70">
+              <div className="divide-y divide-slate-100 dark:divide-[#163948]/70">
                 {selectedDayTxs.map((tx) => (
                   <button
                     key={tx.id}
                     type="button"
                     onClick={() => onEditEntry?.(tx)}
-                    className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-[#1c2630]/40 rounded-lg px-2 -mx-2 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-[#082b39]/40 rounded-lg px-2 -mx-2 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CategoryIcon category={tx.category} size="sm" />
@@ -567,7 +567,7 @@ export function AnalyticsView({
                     <span
                       className={`text-sm font-mono tabular-nums font-semibold shrink-0 ${
                         tx.type === 'income'
-                          ? 'text-emerald-700 dark:text-[#58b594]'
+                          ? 'text-emerald-700 dark:text-[#00ed64]'
                           : tx.type === 'expense'
                             ? 'text-rose-600 dark:text-rose-400'
                             : 'text-sky-700 dark:text-sky-300'
@@ -598,7 +598,7 @@ export function AnalyticsView({
       />
 
       {/* Monthly Comparison Bar Chart */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-4 sm:p-6 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
           <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
             {t.monthlyComparison}
@@ -659,7 +659,7 @@ export function AnalyticsView({
       </div>
 
       {/* Cumulative daily curve */}
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-4 sm:p-6 min-w-0">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-4 sm:p-6 min-w-0">
         <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mb-4 sm:mb-5">
           {t.dailyCumulative}
         </h2>
@@ -703,7 +703,7 @@ export function AnalyticsView({
                 stroke={accentSoftHex}
                 strokeWidth={2.5}
                 fill="url(#cumExpenseGrad)"
-                activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#151c24' : '#FFFFFF' }}
+                activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#001e2b' : '#FFFFFF' }}
                 isAnimationActive={false}
               />
             </AreaChart>
@@ -713,7 +713,7 @@ export function AnalyticsView({
 
       {/* Weekday Pattern & Top Spending Items */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-4 sm:p-6 min-w-0">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-4 sm:p-6 min-w-0">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -775,8 +775,8 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#283442]">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.topPayeesTitle}
             </h2>
@@ -787,13 +787,13 @@ export function AnalyticsView({
               {t.noTransactions}
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#283442]/70">
+            <div className="divide-y divide-slate-100 dark:divide-[#163948]/70">
               {topPayees.map((item) => (
                 <button
                   key={item.title}
                   type="button"
                   onClick={() => onSelectCategory?.(item.category)}
-                  className="w-full flex items-center justify-between gap-3 px-6 py-3 hover:bg-slate-50/80 dark:hover:bg-[#1c2630]/40 transition-colors cursor-pointer text-left"
+                  className="w-full flex items-center justify-between gap-3 px-6 py-3 hover:bg-slate-50/80 dark:hover:bg-[#082b39]/40 transition-colors cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CategoryIcon category={item.category} size="sm" />
@@ -818,8 +818,8 @@ export function AnalyticsView({
 
       {/* Ranking tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#283442]">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.categoryRanking}
             </h2>
@@ -829,13 +829,13 @@ export function AnalyticsView({
               {t.noTransactions}
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#283442]/70">
+            <div className="divide-y divide-slate-100 dark:divide-[#163948]/70">
               {analytics!.categoryBreakdown.map((item, idx) => (
                 <button
                   key={item.category}
                   type="button"
                   onClick={() => onSelectCategory?.(item.category)}
-                  className="w-full px-6 py-3.5 space-y-1.5 hover:bg-slate-50/80 dark:hover:bg-[#1c2630]/40 transition-colors cursor-pointer text-left"
+                  className="w-full px-6 py-3.5 space-y-1.5 hover:bg-slate-50/80 dark:hover:bg-[#082b39]/40 transition-colors cursor-pointer text-left"
                 >
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <div className="flex items-center gap-2 min-w-0">
@@ -855,7 +855,7 @@ export function AnalyticsView({
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-[#1c2630] overflow-hidden">
+                    <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-[#082b39] overflow-hidden">
                       <div
                         className="h-full rounded-full transition-transform duration-300 origin-left"
                         style={{
@@ -879,8 +879,8 @@ export function AnalyticsView({
           )}
         </div>
 
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#283442]">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-[#163948]">
             <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.walletSummary}
             </h2>
@@ -893,23 +893,23 @@ export function AnalyticsView({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#283442] text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#1c2630]/40">
+                  <tr className="border-b border-slate-200 dark:border-[#163948] text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#082b39]/40">
                     <th className="py-3 pl-6 pr-3">{t.colAccount}</th>
                     <th className="py-3 px-3 text-right">{t.income}</th>
                     <th className="py-3 px-3 text-right">{t.expense}</th>
                     <th className="py-3 pl-3 pr-6 text-right">{t.net}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#283442]/70 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#163948]/70 text-sm">
                   {analytics!.accountBreakdown.map((acc) => (
-                    <tr key={acc.account} className="hover:bg-slate-50/60 dark:hover:bg-[#1c2630]/30 transition-colors">
+                    <tr key={acc.account} className="hover:bg-slate-50/60 dark:hover:bg-[#082b39]/30 transition-colors">
                       <td className="py-3.5 pl-6 pr-3 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
                         {translateAccount(acc.account, settings.language)}
                         <span className="ml-1.5 text-xs text-slate-400 font-normal">
                           · {acc.count}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 text-right font-mono tabular-nums text-emerald-700 dark:text-[#58b594] whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-right font-mono tabular-nums text-emerald-700 dark:text-[#00ed64] whitespace-nowrap">
                         {money(acc.income, { decimals: 0 })}
                       </td>
                       <td className="py-3.5 px-3 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400 whitespace-nowrap">

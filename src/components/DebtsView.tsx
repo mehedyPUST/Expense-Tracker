@@ -123,7 +123,7 @@ export function DebtsView({
     <div className="space-y-6">
       {/* Sub-navigation: Ledger / Split Bill / Zakat */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#1c2630] classic:bg-orange-50 border border-slate-200/70 dark:border-[#283442] classic:border-[#e3ded5]">
+        <div className="grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#082b39] classic:bg-orange-50 border border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb]">
           {(['ledger', 'split', 'zakat'] as const).map((tab) => (
             <button
               key={tab}
@@ -131,7 +131,7 @@ export function DebtsView({
               onClick={() => setSubTab(tab)}
               className={`min-h-[38px] px-3 sm:px-4 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                 subTab === tab
-                  ? 'bg-emerald-600 text-white dark:bg-[#58b594] dark:text-[#0e1318] classic:bg-[#b4532a] classic:text-white shadow-xs'
+                  ? 'bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001118] classic:bg-[#f85606] classic:text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -144,7 +144,7 @@ export function DebtsView({
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {t.addDebt}
@@ -167,7 +167,7 @@ export function DebtsView({
                 <p
                   className={`text-xs font-medium ${
                     totals.net >= 0
-                      ? 'text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#733419]'
+                      ? 'text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]'
                       : 'text-rose-900/80 dark:text-rose-200/80'
                   }`}
                 >
@@ -178,7 +178,7 @@ export function DebtsView({
                 <p
                   className={`font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight ${
                     totals.net >= 0
-                      ? 'text-emerald-800 dark:text-[#58b594] classic:text-[#96411e]'
+                      ? 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
                       : 'text-rose-700 dark:text-rose-400'
                   }`}
                 >
@@ -190,7 +190,7 @@ export function DebtsView({
                   <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {t.lentLabel}
                   </p>
-                  <p className="font-mono tabular-nums text-base font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e]">
+                  <p className="font-mono tabular-nums text-base font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00]">
                     {money(totals.totalLent)}
                   </p>
                 </div>
@@ -208,7 +208,7 @@ export function DebtsView({
             {grossTotal > 0 && (
               <div className="h-2.5 rounded-full bg-rose-200/70 dark:bg-rose-950/70 overflow-hidden flex">
                 <div
-                  className="h-full bg-emerald-500 dark:bg-[#58b594] classic:bg-[#b4532a] transition-all duration-300"
+                  className="h-full bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606] transition-all duration-300"
                   style={{ width: `${lentSharePct}%` }}
                 />
                 <div
@@ -222,15 +222,15 @@ export function DebtsView({
           {showForm && (
             <form
               onSubmit={handleCreate}
-              className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-5 space-y-4 animate-panel-in"
+              className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-5 space-y-4 animate-panel-in"
             >
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#1c2630]">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#082b39]">
                 <button
                   type="button"
                   onClick={() => setDirection('lent')}
                   className={`min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                     direction === 'lent'
-                      ? 'bg-white dark:bg-[#151c24] text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] shadow-xs'
+                      ? 'bg-white dark:bg-[#001e2b] text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] shadow-xs'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -241,7 +241,7 @@ export function DebtsView({
                   onClick={() => setDirection('borrowed')}
                   className={`min-h-[40px] py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                     direction === 'borrowed'
-                      ? 'bg-white dark:bg-[#151c24] text-rose-600 dark:text-rose-400 shadow-xs'
+                      ? 'bg-white dark:bg-[#001e2b] text-rose-600 dark:text-rose-400 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -259,7 +259,7 @@ export function DebtsView({
                     value={person}
                     onChange={(e) => setPerson(e.target.value)}
                     placeholder={t.personPlaceholder}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -271,7 +271,7 @@ export function DebtsView({
                     required
                     value={amount}
                     onValueChange={setAmount}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -283,7 +283,7 @@ export function DebtsView({
                     allowClear
                     ariaLabel={t.dueDateLabel}
                     onChange={setDueDate}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -294,7 +294,7 @@ export function DebtsView({
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                 </div>
               </div>
@@ -302,13 +302,13 @@ export function DebtsView({
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl cursor-pointer"
                 >
                   {t.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl cursor-pointer"
+                  className="min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl cursor-pointer"
                 >
                   {t.save}
                 </button>
@@ -332,8 +332,8 @@ export function DebtsView({
                   onClick={() => setStatusFilter(opt.key)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     statusFilter === opt.key
-                      ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-[#58b594] dark:border-[#58b594] dark:text-[#0e1318] classic:bg-[#b4532a] classic:border-[#b4532a] classic:text-white'
-                      : 'bg-white/80 dark:bg-[#151c24] border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1c2630]'
+                      ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-[#00ed64] dark:border-[#00ed64] dark:text-[#001118] classic:bg-[#f85606] classic:border-[#f85606] classic:text-white'
+                      : 'bg-white/80 dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#082b39]'
                   }`}
                 >
                   {opt.label}
@@ -343,8 +343,8 @@ export function DebtsView({
           )}
 
           {visibleDebts.length === 0 ? (
-            <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 px-6 py-16 text-center space-y-2">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 classic:bg-orange-50 text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] flex items-center justify-center mx-auto">
+            <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 px-6 py-16 text-center space-y-2">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 classic:bg-orange-50 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] flex items-center justify-center mx-auto">
                 <HandCoins className="w-5 h-5" />
               </div>
               <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t.noDebts}</p>
@@ -365,8 +365,8 @@ export function DebtsView({
                       debt.settled
                         ? 'amanah-card-slate opacity-85'
                         : isLent
-                          ? 'bg-white dark:bg-[#151c24] border-emerald-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80'
-                          : 'bg-white dark:bg-[#151c24] border-rose-200/80 dark:border-rose-900/60'
+                          ? 'bg-white dark:bg-[#001e2b] border-emerald-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80'
+                          : 'bg-white dark:bg-[#001e2b] border-rose-200/80 dark:border-rose-900/60'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -378,9 +378,9 @@ export function DebtsView({
                           <span
                             className={
                               debt.settled
-                                ? 'text-emerald-700 dark:text-[#58b594] font-medium'
+                                ? 'text-emerald-700 dark:text-[#00ed64] font-medium'
                                 : isLent
-                                  ? 'text-emerald-700 dark:text-[#58b594] classic:text-[#96411e] font-medium'
+                                  ? 'text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] font-medium'
                                   : 'text-rose-600 dark:text-rose-400 font-medium'
                             }
                           >
@@ -420,13 +420,13 @@ export function DebtsView({
                           {money(debt.paidAmount)} / {money(debt.amount)}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1c2630] overflow-hidden">
+                      <div className="h-2 rounded-full bg-slate-100 dark:bg-[#082b39] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
                             debt.settled
-                              ? 'bg-emerald-500 dark:bg-[#58b594]'
+                              ? 'bg-emerald-500 dark:bg-[#00ed64]'
                               : isLent
-                                ? 'bg-emerald-500 dark:bg-[#58b594] classic:bg-[#b4532a]'
+                                ? 'bg-emerald-500 dark:bg-[#00ed64] classic:bg-[#f85606]'
                                 : 'bg-rose-500'
                           }`}
                           style={{ width: `${pct}%` }}
@@ -435,7 +435,7 @@ export function DebtsView({
                     </div>
 
                     {!debt.settled && (
-                      <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-[#283442]">
+                      <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-[#163948]">
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <NumericInput
                             language={settings.language}
@@ -444,13 +444,13 @@ export function DebtsView({
                               setPayInputs((prev) => ({ ...prev, [debt.id]: next }))
                             }
                             placeholder={`${t.paymentAmount} (${symbol})`}
-                            className="flex-1 min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                            className="flex-1 min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                           />
                           <button
                             type="button"
                             disabled={isBusy || !(Number(payInputs[debt.id]) > 0)}
                             onClick={() => void handlePay(debt.id)}
-                            className="min-h-[42px] sm:min-h-[38px] px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-[#58b594] classic:text-[#8c4020] bg-emerald-50 dark:bg-[#1c2630] classic:bg-orange-50 hover:bg-emerald-100 dark:hover:bg-[#24313e] border border-emerald-200 dark:border-[#314050] classic:border-[#e3ded5] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                            className="min-h-[42px] sm:min-h-[38px] px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00] bg-emerald-50 dark:bg-[#082b39] classic:bg-orange-50 hover:bg-emerald-100 dark:hover:bg-[#163948] border border-emerald-200 dark:border-[#1c4657] classic:border-[#e5e7eb] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                           >
                             {t.recordPayment}
                           </button>
@@ -458,7 +458,7 @@ export function DebtsView({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handlePay(debt.id, remaining)}
-                            className="inline-flex items-center justify-center gap-1 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#73c5a7] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1 min-h-[42px] sm:min-h-[38px] px-3 py-2 text-xs font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#71f6a8] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>{bn ? 'পূর্ণ পরিশোধ' : 'Settle Full'}</span>
@@ -474,7 +474,7 @@ export function DebtsView({
         </>
       ) : subTab === 'split' ? (
         /* Equal Bill Splitter */
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-5 sm:p-6 space-y-5">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.splitTitle}
@@ -491,7 +491,7 @@ export function DebtsView({
                 value={splitTotal}
                 onValueChange={setSplitTotal}
                 placeholder="1200"
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
               />
             </div>
             <div>
@@ -503,15 +503,15 @@ export function DebtsView({
                 allowDecimal={false}
                 value={splitPeople}
                 onValueChange={setSplitPeople}
-                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
               />
             </div>
           </div>
           <div className="rounded-2xl amanah-card-emerald border p-5 flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 classic:text-[#733419]">
+            <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 classic:text-[#9e3000]">
               {t.splitPerPerson}
             </span>
-            <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#58b594] classic:text-[#96411e]">
+            <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
               {money(Math.max(0, (Number(splitTotal) || 0) / Math.max(2, Number(splitPeople) || 2)))}
             </span>
           </div>
@@ -535,32 +535,32 @@ export function DebtsView({
               onToast?.(t.splitLoggedToast);
               window.setTimeout(() => setSplitSavedMsg(''), 2500);
             }}
-            className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100 dark:border-[#283442]"
+            className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100 dark:border-[#163948]"
           >
             <input
               type="text"
               value={splitFriend}
               onChange={(e) => setSplitFriend(e.target.value)}
               placeholder={t.splitFriendName}
-              className="flex-1 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+              className="flex-1 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
             />
             <button
               type="submit"
               disabled={!splitFriend.trim() || !(Number(splitTotal) > 0)}
-              className="min-h-[42px] px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="min-h-[42px] px-5 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
               {t.splitLogAsDebt}
             </button>
           </form>
           {splitSavedMsg && (
-            <p className="text-xs font-semibold text-emerald-700 dark:text-[#58b594]">
+            <p className="text-xs font-semibold text-emerald-700 dark:text-[#00ed64]">
               {splitSavedMsg}
             </p>
           )}
         </div>
       ) : (
         /* Zakat Calculator Tab */
-        <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] classic:border-[#e3ded5]/80 p-5 sm:p-6 space-y-5">
+        <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb]/80 p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.zakatTitle}
@@ -568,7 +568,7 @@ export function DebtsView({
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.zakatSub}</p>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-[#283442] text-sm">
+          <div className="divide-y divide-slate-100 dark:divide-[#163948] text-sm">
             <div className="flex items-center justify-between py-3">
               <span className="text-slate-600 dark:text-slate-300">{t.zakatCashBank}</span>
               <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
@@ -577,7 +577,7 @@ export function DebtsView({
             </div>
             <div className="flex items-center justify-between py-3">
               <span className="text-slate-600 dark:text-slate-300">{t.zakatReceivables}</span>
-              <span className="font-mono tabular-nums font-medium text-emerald-700 dark:text-[#58b594]">
+              <span className="font-mono tabular-nums font-medium text-emerald-700 dark:text-[#00ed64]">
                 +{money(zakatCalc.recv)}
               </span>
             </div>
@@ -590,7 +590,7 @@ export function DebtsView({
                 language={settings.language}
                 value={goldSilver}
                 onValueChange={setGoldSilver}
-                className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
               />
             </div>
             <div className="flex items-center justify-between py-3">
@@ -608,7 +608,7 @@ export function DebtsView({
                 language={settings.language}
                 value={nisab}
                 onValueChange={setNisab}
-                className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                className="w-36 px-3 py-1.5 text-right text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
               />
             </div>
           </div>
@@ -630,11 +630,11 @@ export function DebtsView({
               <span className="text-sm font-bold text-slate-900 dark:text-white">
                 {t.zakatPayableAmount}
               </span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#58b594] classic:text-[#96411e]">
+              <span className="font-display text-3xl font-extrabold tabular-nums text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]">
                 {money(zakatCalc.due)}
               </span>
             </div>
-            <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 classic:text-[#733419]">
+            <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 classic:text-[#9e3000]">
               {zakatCalc.eligible ? t.zakatEligible : t.zakatNotEligible}
             </p>
           </div>

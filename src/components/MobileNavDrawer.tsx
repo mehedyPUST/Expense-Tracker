@@ -326,7 +326,7 @@ export function MobileNavDrawer({
         style={{
           transform: 'translate3d(-100%, 0, 0)',
         }}
-        className="w-[300px] max-w-[86vw] h-full rounded-r-[26px] overflow-hidden bg-white dark:bg-[#121921] classic:bg-white border-r border-slate-200/80 dark:border-[#283442] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_64px_-12px_rgba(0,0,0,0.78)] touch-pan-y will-change-transform"
+        className="w-[300px] max-w-[86vw] h-full rounded-r-[26px] overflow-hidden bg-white dark:bg-[#001a24] classic:bg-white border-r border-slate-200/80 dark:border-[#163948] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.45)] dark:shadow-[0_28px_64px_-12px_rgba(0,0,0,0.78)] touch-pan-y will-change-transform"
       >
         {children}
       </aside>

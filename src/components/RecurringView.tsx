@@ -199,7 +199,7 @@ export function RecurringView({
     return {
       label: bn ? `${s.daysDiff} দিন পর` : `In ${s.daysDiff}d`,
       badgeCls:
-        'bg-slate-100/90 dark:bg-[#1c2630] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[#283442]',
+        'bg-slate-100/90 dark:bg-[#082b39] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[#163948]',
       icon: Clock,
     };
   };
@@ -354,7 +354,7 @@ export function RecurringView({
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#6bc2a3] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-[40px] px-4 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           {t.addRecurring}
@@ -374,7 +374,7 @@ export function RecurringView({
                 className={`text-xs font-medium ${
                   summary.overdueCount > 0
                     ? 'text-rose-900/80 dark:text-rose-200/80'
-                    : 'text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#733419]'
+                    : 'text-emerald-900/80 dark:text-emerald-200/80 classic:text-[#9e3000]'
                 }`}
               >
                 {bn ? 'এই চক্রে বাকি বিল' : 'Due this cycle'} ·{' '}
@@ -396,7 +396,7 @@ export function RecurringView({
                 className={`font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight ${
                   summary.overdueCount > 0
                     ? 'text-rose-700 dark:text-rose-400'
-                    : 'text-emerald-800 dark:text-[#58b594] classic:text-[#96411e]'
+                    : 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
                 }`}
               >
                 {money(summary.pendingTotal)}
@@ -416,7 +416,7 @@ export function RecurringView({
                   <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {bn ? 'নিয়মিত আয়' : 'Monthly income'}
                   </p>
-                  <p className={`text-sm sm:text-base font-bold text-emerald-700 dark:text-[#58b594] classic:text-[#96411e] ${numCls}`}>
+                  <p className={`text-sm sm:text-base font-bold text-emerald-700 dark:text-[#00ed64] classic:text-[#c43c00] ${numCls}`}>
                     {money(summary.monthlyIncome)}
                   </p>
                 </div>
@@ -432,12 +432,12 @@ export function RecurringView({
             </div>
           </div>
 
-          <div className="h-2.5 rounded-full bg-white/75 dark:bg-[#0e1318]/70 overflow-hidden">
+          <div className="h-2.5 rounded-full bg-white/75 dark:bg-[#001118]/70 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
                 summary.overdueCount > 0
                   ? 'bg-gradient-to-r from-emerald-500 to-amber-500'
-                  : 'bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a]'
+                  : 'bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606]'
               }`}
               style={{ width: `${paidPct}%` }}
             />
@@ -466,8 +466,8 @@ export function RecurringView({
               onClick={() => setStatusFilter(opt.key)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.key
-                  ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-[#58b594] dark:border-[#58b594] dark:text-[#0e1318] classic:bg-[#b4532a] classic:border-[#b4532a] classic:text-white'
-                  : 'bg-white/80 dark:bg-[#151c24] border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1c2630]'
+                  ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-[#00ed64] dark:border-[#00ed64] dark:text-[#001118] classic:bg-[#f85606] classic:border-[#f85606] classic:text-white'
+                  : 'bg-white/80 dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#082b39]'
               }`}
             >
               {opt.label}
@@ -479,7 +479,7 @@ export function RecurringView({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] p-5 space-y-4"
+          className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] p-5 space-y-4"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
@@ -492,7 +492,7 @@ export function RecurringView({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={bn ? 'যেমন: বাসা ভাড়া, ইন্টারনেট বিল' : 'e.g. Internet Bill'}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               />
             </div>
             <div>
@@ -507,7 +507,7 @@ export function RecurringView({
                   const list = next === 'expense' ? settings.expenseCategories : settings.incomeCategories;
                   setCategory(list[0] ?? 'Rent');
                 }}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 <option value="expense">{t.expense}</option>
                 <option value="income">{t.income}</option>
@@ -522,7 +522,7 @@ export function RecurringView({
                 required
                 value={amount}
                 onValueChange={setAmount}
-                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
+                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none ${numCls}`}
               />
             </div>
             <div>
@@ -532,7 +532,7 @@ export function RecurringView({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 {categoryList.map((c) => (
                   <option key={c} value={c}>
@@ -548,7 +548,7 @@ export function RecurringView({
               <select
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 {settings.accounts.map((a) => (
                   <option key={a} value={a}>
@@ -566,7 +566,7 @@ export function RecurringView({
                 required
                 ariaLabel={t.nextDue}
                 onChange={setNextDueDate}
-                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 ${numCls}`}
+                className={`w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 ${numCls}`}
               />
             </div>
             <div>
@@ -576,7 +576,7 @@ export function RecurringView({
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as RecurringFrequency)}
-                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none"
               >
                 <option value="weekly">{t.freqWeekly}</option>
                 <option value="monthly">{t.freqMonthly}</option>
@@ -618,14 +618,14 @@ export function RecurringView({
                   resetForm();
                   setShowForm(false);
                 }}
-                className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl cursor-pointer"
               >
                 {t.cancel}
               </button>
               <button
                 type="submit"
                 disabled={savingRule}
-                className="min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#0e1318] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl cursor-pointer disabled:opacity-60"
+                className="min-h-[40px] px-5 py-2 text-sm font-semibold text-white dark:text-[#001118] classic:text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl cursor-pointer disabled:opacity-60"
               >
                 {editingId
                   ? bn
@@ -651,10 +651,10 @@ export function RecurringView({
         </div>
       )}
 
-      <div className="rounded-2xl surface-card bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-[#283442] overflow-hidden">
+      <div className="rounded-2xl surface-card bg-white dark:bg-[#001e2b] border border-slate-200/80 dark:border-[#163948] overflow-hidden">
         {items.length === 0 ? (
           <div className="px-6 py-16 text-center space-y-2">
-            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#1c2630] text-slate-400 flex items-center justify-center mx-auto">
+            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#082b39] text-slate-400 flex items-center justify-center mx-auto">
               <Repeat className="w-5 h-5" />
             </div>
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -678,13 +678,13 @@ export function RecurringView({
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className="text-xs font-semibold text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] hover:underline cursor-pointer"
             >
               {bn ? 'সব নিয়ম দেখুন' : 'Show all rules'}
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-[#283442]/80">
+          <div className="divide-y divide-slate-100 dark:divide-[#163948]/80">
             {visibleStatuses.map((status) => {
               const { rule } = status;
               const meta = statusMeta(status);
@@ -698,8 +698,8 @@ export function RecurringView({
                   key={rule.id}
                   className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 px-5 sm:px-6 py-4 transition-colors ${
                     isPaid
-                      ? 'bg-slate-50/45 dark:bg-[#121820]/40'
-                      : 'hover:bg-slate-50/70 dark:hover:bg-[#1c2630]/35'
+                      ? 'bg-slate-50/45 dark:bg-[#001822]/40'
+                      : 'hover:bg-slate-50/70 dark:hover:bg-[#082b39]/35'
                   }`}
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
@@ -790,7 +790,7 @@ export function RecurringView({
                     <span
                       className={`text-sm font-bold whitespace-nowrap ${numCls} ${
                         rule.type === 'income'
-                          ? 'text-emerald-700 dark:text-[#58b594]'
+                          ? 'text-emerald-700 dark:text-[#00ed64]'
                           : isPaid
                             ? 'text-slate-500 dark:text-slate-400'
                             : 'text-slate-900 dark:text-slate-100'
@@ -818,7 +818,7 @@ export function RecurringView({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[36px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1c2630] cursor-pointer"
+                          className="min-h-[36px] px-2.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
                         >
                           {t.cancel}
                         </button>
@@ -830,10 +830,10 @@ export function RecurringView({
                           onClick={() => setRecordingRule(rule)}
                           className={`inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             isPaid
-                              ? 'text-slate-600 dark:text-slate-300 bg-white dark:bg-[#151c24] border-slate-200 dark:border-[#283442] hover:bg-slate-100 dark:hover:bg-[#1c2630]'
+                              ? 'text-slate-600 dark:text-slate-300 bg-white dark:bg-[#001e2b] border-slate-200 dark:border-[#163948] hover:bg-slate-100 dark:hover:bg-[#082b39]'
                               : status.state === 'overdue'
                                 ? 'text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60'
-                                : 'text-emerald-800 dark:text-[#89cbb3] bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                                : 'text-emerald-800 dark:text-[#71f6a8] bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
                           }`}
                         >
                           <Check className="w-3.5 h-3.5" />
@@ -848,7 +848,7 @@ export function RecurringView({
                           <button
                             type="button"
                             onClick={() => openEditForm(rule)}
-                            className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 dark:hover:text-[#58b594] hover:bg-emerald-50 dark:hover:bg-[#1c2630] cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] sm:min-h-[34px] sm:min-w-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 dark:hover:text-[#00ed64] hover:bg-emerald-50 dark:hover:bg-[#082b39] cursor-pointer"
                             aria-label={t.edit}
                             title={t.edit}
                           >

@@ -83,12 +83,12 @@ export function MobileSidebarContent({
   ];
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-white dark:bg-[#121921] classic:bg-white">
+    <div className="flex flex-col h-full min-h-0 bg-white dark:bg-[#001a24] classic:bg-white">
       {/* Atmospheric Brand & Profile Header */}
-      <div className="relative px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 shrink-0 surface-hero border-b border-slate-200/70 dark:border-[#283442]/80 classic:border-[#e5e7eb]">
+      <div className="relative px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 shrink-0 surface-hero border-b border-slate-200/70 dark:border-[#163948]/80 classic:border-[#e5e7eb]">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shrink-0 shadow-xs">
               <Wallet className="w-[18px] h-[18px]" />
             </div>
             <div className="min-w-0">
@@ -103,7 +103,7 @@ export function MobileSidebarContent({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-white/80 dark:bg-[#1c2630]/90 classic:bg-[#f5f5f5] border border-slate-200/80 dark:border-[#283442] classic:border-[#e5e7eb] text-slate-600 dark:text-slate-300 active:scale-95 transition-transform cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-white/80 dark:bg-[#082b39]/90 classic:bg-[#f5f5f5] border border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] text-slate-600 dark:text-slate-300 active:scale-95 transition-transform cursor-pointer shrink-0"
             aria-label={t.close}
           >
             <X className="w-4 h-4" />
@@ -113,7 +113,7 @@ export function MobileSidebarContent({
         <Link
           href={TAB_PATHS.settings}
           onClick={onClose}
-          className="mt-4 flex items-center gap-3 p-2.5 -mx-1 rounded-2xl bg-white/85 dark:bg-[#172029]/90 classic:bg-[#fafafa] border border-slate-200/70 dark:border-[#283442]/90 classic:border-[#e5e7eb] shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.99] transition-transform"
+          className="mt-4 flex items-center gap-3 p-2.5 -mx-1 rounded-2xl bg-white/85 dark:bg-[#002330]/90 classic:bg-[#fafafa] border border-slate-200/70 dark:border-[#163948]/90 classic:border-[#e5e7eb] shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.99] transition-transform"
         >
           {(googleUser?.photoURL || profileAvatar) && !avatarFailed ? (
             <img
@@ -121,10 +121,10 @@ export function MobileSidebarContent({
               alt={userName}
               referrerPolicy="no-referrer"
               onError={onAvatarError}
-              className="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500/20 dark:ring-emerald-400/25 classic:ring-[#b4532a]/25 shrink-0"
+              className="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500/20 dark:ring-emerald-400/25 classic:ring-[#f85606]/25 shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-emerald-700 dark:bg-emerald-500 classic:bg-[#b4532a] text-white dark:text-[#0e1318] text-sm font-bold flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-emerald-700 dark:bg-emerald-500 classic:bg-[#f85606] text-white dark:text-[#001118] text-sm font-bold flex items-center justify-center shrink-0">
               {userName.slice(0, 1).toUpperCase()}
             </div>
           )}
@@ -160,28 +160,28 @@ export function MobileSidebarContent({
                   aria-current={active ? 'page' : undefined}
                   className={`relative w-full min-h-[44px] flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[14px] active:scale-[0.985] transition-all whitespace-nowrap ${
                     active
-                      ? 'bg-emerald-600/12 dark:bg-[#58b594]/12 classic:bg-[#faf3ef] text-emerald-900 dark:text-[#89cbb3] classic:text-[#8c4020] font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100/80 dark:hover:bg-[#1c2630]/65 classic:hover:bg-[#f5f5f5]'
+                      ? 'bg-emerald-600/12 dark:bg-[#00ed64]/12 classic:bg-[#fff5ef] text-emerald-900 dark:text-[#71f6a8] classic:text-[#c43c00] font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100/80 dark:hover:bg-[#082b39]/65 classic:hover:bg-[#f5f5f5]'
                   }`}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a]"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606]"
                     />
                   )}
                   <span
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       active
-                        ? 'bg-emerald-600 text-white dark:bg-[#58b594] dark:text-[#0e1318] classic:bg-[#b4532a] classic:text-white shadow-xs'
-                        : 'bg-slate-100/90 dark:bg-[#1c2630] classic:bg-[#f3f4f6] text-slate-500 dark:text-slate-400'
+                        ? 'bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001118] classic:bg-[#f85606] classic:text-white shadow-xs'
+                        : 'bg-slate-100/90 dark:bg-[#082b39] classic:bg-[#f3f4f6] text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </span>
                   <span className="truncate flex-1">{label}</span>
                   {active && (
-                    <ChevronRight className="w-4 h-4 text-emerald-600/70 dark:text-[#58b594]/70 classic:text-[#b4532a]/70 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-emerald-600/70 dark:text-[#00ed64]/70 classic:text-[#f85606]/70 shrink-0" />
                   )}
                 </Link>
               );
@@ -189,16 +189,16 @@ export function MobileSidebarContent({
           </div>
         ))}
 
-        <div className="pt-2 border-t border-slate-200/70 dark:border-[#283442]/80 classic:border-[#e5e7eb]/80">
+        <div className="pt-2 border-t border-slate-200/70 dark:border-[#163948]/80 classic:border-[#e5e7eb]/80">
           <button
             type="button"
             onClick={() => {
               onClose();
               onOpenWalletManager();
             }}
-            className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[14px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-[#1c2630]/65 classic:hover:bg-[#f5f5f5] active:scale-[0.985] transition-all cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[14px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-[#082b39]/65 classic:hover:bg-[#f5f5f5] active:scale-[0.985] transition-all cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 dark:bg-emerald-950/50 classic:bg-[#faf3ef] text-emerald-700 dark:text-emerald-400 classic:text-[#b4532a]">
+            <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 dark:bg-emerald-950/50 classic:bg-[#fff5ef] text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]">
               <Wallet className="w-4 h-4" />
             </span>
             <span className="truncate flex-1 text-left">
@@ -210,7 +210,7 @@ export function MobileSidebarContent({
       </nav>
 
       {/* Clean Safe-Area Footer Utility Dock */}
-      <div className="px-3.5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/70 dark:border-[#283442]/80 classic:border-[#e5e7eb] bg-slate-50/75 dark:bg-[#0f151b]/90 classic:bg-[#fafafa] space-y-2.5 shrink-0">
+      <div className="px-3.5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/70 dark:border-[#163948]/80 classic:border-[#e5e7eb] bg-slate-50/75 dark:bg-[#00141c]/90 classic:bg-[#fafafa] space-y-2.5 shrink-0">
         <PWAInstallButton
           language={settings.language}
           variant="sidebar"
@@ -222,7 +222,7 @@ export function MobileSidebarContent({
         <div
           role="group"
           aria-label={bn ? 'থিম নির্বাচন' : 'Theme selector'}
-          className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-[#1c2630]/80 classic:bg-[#eff1f2]"
+          className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-[#082b39]/80 classic:bg-[#eff0f5]"
         >
           {themeOptions.map(({ key, label, icon: ThemeIcon }) => {
             const active = themeMode === key;
@@ -234,7 +234,7 @@ export function MobileSidebarContent({
                 aria-pressed={active}
                 className={`min-h-[34px] flex items-center justify-center gap-1.5 px-2 rounded-lg text-[11.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-white dark:bg-[#121921] classic:bg-white text-slate-900 dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#001a24] classic:bg-white text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -242,9 +242,9 @@ export function MobileSidebarContent({
                   className={`w-3.5 h-3.5 shrink-0 ${
                     active
                       ? key === 'dark'
-                        ? 'text-[#58b594]'
+                        ? 'text-[#00ed64]'
                         : key === 'classic'
-                          ? 'text-[#b4532a]'
+                          ? 'text-[#f85606]'
                           : 'text-emerald-600'
                       : ''
                   }`}
@@ -260,14 +260,14 @@ export function MobileSidebarContent({
           <button
             type="button"
             onClick={onToggleLanguage}
-            className="flex-1 min-h-[38px] px-3 text-xs font-semibold rounded-xl border border-slate-200/90 dark:border-[#283442] classic:border-[#e5e7eb] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
+            className="flex-1 min-h-[38px] px-3 text-xs font-semibold rounded-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
           >
             {bn ? 'English' : 'বাংলা'}
           </button>
           <button
             type="button"
             onClick={onTogglePrivacy}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#283442] classic:border-[#e5e7eb] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 active:scale-[0.98] transition-transform shrink-0 cursor-pointer"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 active:scale-[0.98] transition-transform shrink-0 cursor-pointer"
             aria-label={privacyMode ? t.privacyShow : t.privacyHide}
             title={privacyMode ? t.privacyShow : t.privacyHide}
           >
@@ -277,7 +277,7 @@ export function MobileSidebarContent({
             type="button"
             onClick={onManualRefresh}
             disabled={isRefreshing}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#283442] classic:border-[#e5e7eb] bg-white dark:bg-[#151c24] text-slate-700 dark:text-slate-200 disabled:opacity-50 active:scale-[0.98] transition-transform shrink-0 cursor-pointer"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] bg-white dark:bg-[#001e2b] text-slate-700 dark:text-slate-200 disabled:opacity-50 active:scale-[0.98] transition-transform shrink-0 cursor-pointer"
             aria-label={bn ? 'রিফ্রেশ করুন' : 'Refresh'}
             title={bn ? 'রিফ্রেশ করুন' : 'Refresh'}
           >

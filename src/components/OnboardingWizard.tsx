@@ -528,16 +528,16 @@ export function OnboardingWizard({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-[#121820]/75 backdrop-blur-[2px] p-0 sm:p-5 animate-backdrop-in"
+      className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-[#001822]/75 backdrop-blur-[2px] p-0 sm:p-5 animate-backdrop-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >
-      <div className="w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[90dvh] flex flex-col rounded-none sm:rounded-2xl bg-white dark:bg-[#151c24] classic:bg-white border-0 sm:border border-slate-200/90 dark:border-[#283442] classic:border-[#e5e7eb] surface-elevated overflow-hidden animate-sheet-up sm:animate-modal-in">
+      <div className="w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[90dvh] flex flex-col rounded-none sm:rounded-2xl bg-white dark:bg-[#001e2b] classic:bg-white border-0 sm:border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] surface-elevated overflow-hidden animate-sheet-up sm:animate-modal-in">
         {/* Top Bar: Brand, Language toggle, Skip / Close */}
-        <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-slate-200/80 dark:border-[#283442] classic:border-[#e5e7eb] shrink-0">
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-emerald-700 dark:bg-[#58b594] classic:bg-[#b4532a] text-white dark:text-[#0e1318] classic:text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-700 dark:bg-[#00ed64] classic:bg-[#f85606] text-white dark:text-[#001118] classic:text-white flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4" />
             </div>
             <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap truncate">
@@ -549,7 +549,7 @@ export function OnboardingWizard({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center rounded-lg bg-slate-100 dark:bg-[#1c2630] p-0.5">
+            <div className="flex items-center rounded-lg bg-slate-100 dark:bg-[#082b39] p-0.5">
               {(['bn', 'en'] as Language[]).map((langOption) => (
                 <button
                   key={langOption}
@@ -557,7 +557,7 @@ export function OnboardingWizard({
                   onClick={() => handleLanguageSwitch(langOption)}
                   className={`min-h-[30px] px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     language === langOption
-                      ? 'bg-white dark:bg-[#151c24] text-slate-900 dark:text-slate-100 shadow-xs'
+                      ? 'bg-white dark:bg-[#001e2b] text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
@@ -571,7 +571,7 @@ export function OnboardingWizard({
                 type="button"
                 disabled={saving}
                 onClick={onClose}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors cursor-pointer"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer"
                 aria-label={bn ? 'বন্ধ করুন' : 'Close'}
               >
                 <X className="w-4 h-4" />
@@ -581,7 +581,7 @@ export function OnboardingWizard({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSkipAllClick()}
-                className="min-h-[36px] px-3 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                className="min-h-[36px] px-3 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
               >
                 {bn ? 'সব এড়িয়ে যান' : 'Skip all'}
               </button>
@@ -590,7 +590,7 @@ export function OnboardingWizard({
         </div>
 
         {/* Clean 4-Step Progress Bar */}
-        <div className="px-5 sm:px-7 py-3 bg-slate-50/75 dark:bg-[#0e1318]/55 classic:bg-[#fafafa] border-b border-slate-200/70 dark:border-[#283442] classic:border-[#e5e7eb] shrink-0">
+        <div className="px-5 sm:px-7 py-3 bg-slate-50/75 dark:bg-[#001118]/55 classic:bg-[#fafafa] border-b border-slate-200/70 dark:border-[#163948] classic:border-[#e5e7eb] shrink-0">
           <ol className="grid grid-cols-4 gap-2 sm:gap-3" aria-label={bn ? 'সেটআপ ধাপ' : 'Setup steps'}>
             {stepsMeta.map((item, idx) => {
               const isCurrent = idx === step;
@@ -606,19 +606,19 @@ export function OnboardingWizard({
                     }}
                     className={`w-full flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 text-left rounded-xl px-2 py-1.5 transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'text-emerald-800 dark:text-[#58b594] classic:text-[#8c4020]'
+                        ? 'text-emerald-800 dark:text-[#00ed64] classic:text-[#c43c00]'
                         : isDone
-                          ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630]'
+                          ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39]'
                           : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono tabular-nums font-bold shrink-0 border transition-colors ${
                         isCurrent
-                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#58b594] dark:bg-[#58b594] dark:text-[#0e1318] classic:border-[#b4532a] classic:bg-[#b4532a] classic:text-white'
+                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#00ed64] dark:bg-[#00ed64] dark:text-[#001118] classic:border-[#f85606] classic:bg-[#f85606] classic:text-white'
                           : isDone
-                            ? 'border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-400 classic:border-[#b4532a]/40 classic:bg-[#faf3ef] classic:text-[#b4532a]'
-                            : 'border-slate-300 dark:border-[#314050] text-slate-400 dark:text-slate-500'
+                            ? 'border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-400 classic:border-[#f85606]/40 classic:bg-[#fff5ef] classic:text-[#f85606]'
+                            : 'border-slate-300 dark:border-[#1c4657] text-slate-400 dark:text-slate-500'
                       }`}
                     >
                       {isDone ? <Check className="w-3.5 h-3.5" /> : formatDigitsForLanguage(idx + 1, language)}
@@ -627,11 +627,11 @@ export function OnboardingWizard({
                       {bn ? item.shortBn : item.shortEn}
                     </span>
                   </button>
-                  <div className="h-0.5 mt-1 rounded-full bg-slate-200/80 dark:bg-[#283442] overflow-hidden">
+                  <div className="h-0.5 mt-1 rounded-full bg-slate-200/80 dark:bg-[#163948] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-opacity duration-200 ${
                         isCurrent || isDone
-                          ? 'bg-emerald-600 dark:bg-[#58b594] classic:bg-[#b4532a] opacity-100'
+                          ? 'bg-emerald-600 dark:bg-[#00ed64] classic:bg-[#f85606] opacity-100'
                           : 'opacity-0'
                       }`}
                     />
@@ -675,7 +675,7 @@ export function OnboardingWizard({
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
                     placeholder={bn ? 'যেমন: মেহেদী হাসান' : 'e.g. Mehedy Hasan'}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                 </div>
 
@@ -690,10 +690,10 @@ export function OnboardingWizard({
                     id="onb-currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   >
                     {CURRENCIES.map((c) => (
-                      <option key={c.code} value={c.code} className="bg-white dark:bg-[#151c24]">
+                      <option key={c.code} value={c.code} className="bg-white dark:bg-[#001e2b]">
                         {c.label}
                       </option>
                     ))}
@@ -721,7 +721,7 @@ export function OnboardingWizard({
                       ? 'যেমন: মিরপুর, ঢাকা বা চট্টগ্রাম'
                       : 'e.g. Mirpur, Dhaka or Chattogram'
                   }
-                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                 />
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <span className="text-xs text-slate-400 dark:text-slate-500 mr-1">
@@ -736,8 +736,8 @@ export function OnboardingWizard({
                         onClick={() => setBasicAddress(city)}
                         className={`min-h-[32px] px-3 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                           active
-                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-[#58b594] dark:bg-emerald-950/60 dark:text-[#58b594] classic:border-[#b4532a] classic:bg-[#faf3ef] classic:text-[#8c4020]'
-                            : 'border-slate-200 dark:border-[#283442] text-slate-600 dark:text-slate-300 hover:border-emerald-400 dark:hover:border-emerald-500/60'
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-[#00ed64] dark:bg-emerald-950/60 dark:text-[#00ed64] classic:border-[#f85606] classic:bg-[#fff5ef] classic:text-[#c43c00]'
+                            : 'border-slate-200 dark:border-[#163948] text-slate-600 dark:text-slate-300 hover:border-emerald-400 dark:hover:border-emerald-500/60'
                         }`}
                       >
                         {city}
@@ -747,8 +747,8 @@ export function OnboardingWizard({
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-slate-200/70 dark:border-[#283442] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 pt-4 border-t border-slate-200/70 dark:border-[#163948] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606] shrink-0 mt-0.5" />
                 <p>
                   {bn
                     ? 'আপনার গোপনীয়তা আমাদের অগ্রাধিকার। এখানে কখনোই বাসার পূর্ণ ঠিকানা, NID, পাসপোর্ট, ব্যাংক অ্যাকাউন্ট নম্বর বা কোনো গোপন তথ্য চাওয়া হবে না। পরে যে কোনো সময় সেটিংস থেকে পরিবর্তন করতে পারবেন।'
@@ -772,15 +772,15 @@ export function OnboardingWizard({
                       aria-pressed={selected}
                       className={`min-h-[60px] flex items-start justify-between gap-2.5 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                         selected
-                          ? 'border-emerald-600 bg-emerald-50/75 dark:border-[#58b594]/70 dark:bg-emerald-950/40 classic:border-[#b4532a] classic:bg-[#faf3ef]'
-                          : 'border-slate-200 dark:border-[#283442] bg-white dark:bg-[#0e1318]/45 hover:border-slate-300 dark:hover:border-[#354455]'
+                          ? 'border-emerald-600 bg-emerald-50/75 dark:border-[#00ed64]/70 dark:bg-emerald-950/40 classic:border-[#f85606] classic:bg-[#fff5ef]'
+                          : 'border-slate-200 dark:border-[#163948] bg-white dark:bg-[#001118]/45 hover:border-slate-300 dark:hover:border-[#2b586b]'
                       }`}
                     >
                       <div className="min-w-0">
                         <p
                           className={`text-sm font-semibold truncate ${
                             selected
-                              ? 'text-emerald-900 dark:text-[#58b594] classic:text-[#8c4020]'
+                              ? 'text-emerald-900 dark:text-[#00ed64] classic:text-[#c43c00]'
                               : 'text-slate-800 dark:text-slate-100'
                           }`}
                         >
@@ -793,8 +793,8 @@ export function OnboardingWizard({
                       <span
                         className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
                           selected
-                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#58b594] dark:bg-[#58b594] dark:text-[#0e1318] classic:border-[#b4532a] classic:bg-[#b4532a] classic:text-white'
-                            : 'border-slate-300 dark:border-[#314050]'
+                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#00ed64] dark:bg-[#00ed64] dark:text-[#001118] classic:border-[#f85606] classic:bg-[#f85606] classic:text-white'
+                            : 'border-slate-300 dark:border-[#1c4657]'
                         }`}
                       >
                         {selected && <Check className="w-3.5 h-3.5" />}
@@ -823,7 +823,7 @@ export function OnboardingWizard({
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-200/70 dark:border-[#283442]">
+              <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-200/70 dark:border-[#163948]">
                 <div className="flex-1 flex gap-2">
                   <input
                     type="text"
@@ -839,13 +839,13 @@ export function OnboardingWizard({
                     placeholder={
                       bn ? 'অন্য কোনো আয়ের উৎস লিখুন...' : 'Add a custom income source...'
                     }
-                    className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={addCustomIncomeSource}
                     disabled={!customIncomeInput.trim()}
-                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] disabled:opacity-45 cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] disabled:opacity-45 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     {bn ? 'যোগ' : 'Add'}
@@ -865,7 +865,7 @@ export function OnboardingWizard({
                     value={monthlyIncomeGoal}
                     onValueChange={setMonthlyIncomeGoal}
                     placeholder={bn ? 'মাসিক লক্ষ্য (ঐচ্ছিক)' : 'Monthly goal (optional)'}
-                    className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                 </div>
               </div>
@@ -881,7 +881,7 @@ export function OnboardingWizard({
           {/* STEP 3: Sources of Money & Current Balances */}
           {step === 2 && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#283442]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#163948]">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   {bn ? 'মোট বর্তমান ব্যালেন্স (হাতে ও অ্যাকাউন্টে)' : 'Total current balance across sources'}
                 </span>
@@ -889,7 +889,7 @@ export function OnboardingWizard({
                   className={`text-xl font-mono tabular-nums font-bold ${
                     totalLiquidPreview < 0
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-700 dark:text-[#58b594] classic:text-[#b4532a]'
+                      : 'text-emerald-700 dark:text-[#00ed64] classic:text-[#f85606]'
                   }`}
                 >
                   {formatMoney(totalLiquidPreview, currency, {
@@ -898,7 +898,7 @@ export function OnboardingWizard({
                 </span>
               </div>
 
-              <div className="divide-y divide-slate-100 dark:divide-[#283442] rounded-xl border border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#0e1318]/40 overflow-hidden">
+              <div className="divide-y divide-slate-100 dark:divide-[#163948] rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001118]/40 overflow-hidden">
                 {draftAccounts.map((acc) => {
                   const meta = getWalletMeta(acc);
                   const Icon = meta.icon;
@@ -932,7 +932,7 @@ export function OnboardingWizard({
                             }
                             ariaLabel={`${translateAccount(acc, language)} ${bn ? 'ব্যালেন্স' : 'balance'}`}
                             placeholder="0"
-                            className="w-full min-h-[40px] pl-7 pr-3 py-1.5 text-sm font-mono tabular-nums font-semibold text-right rounded-xl bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                            className="w-full min-h-[40px] pl-7 pr-3 py-1.5 text-sm font-mono tabular-nums font-semibold text-right rounded-xl bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                           />
                         </div>
                         {draftAccounts.length > 1 && (
@@ -970,7 +970,7 @@ export function OnboardingWizard({
                         ? 'নতুন সোর্স: যেমন হাতের মানিব্যাগ, ব্র্যাক ব্যাংক'
                         : 'New source: e.g. Hand Wallet, BRAC Bank'
                     }
-                    className="sm:col-span-6 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                    className="sm:col-span-6 min-h-[42px] px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                   />
                   <div className="relative sm:col-span-4">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
@@ -982,21 +982,21 @@ export function OnboardingWizard({
                       value={newWalletBalance}
                       onValueChange={setNewWalletBalance}
                       placeholder={bn ? 'বর্তমান টাকা' : 'Balance'}
-                      className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#0e1318]/75 border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] classic:focus:border-[#b4532a] focus:outline-none"
+                      className="w-full min-h-[42px] pl-7 pr-3 py-2 text-sm font-mono tabular-nums rounded-xl bg-slate-50 dark:bg-[#001118]/75 border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none"
                     />
                   </div>
                   <button
                     type="button"
                     disabled={!newWalletName.trim() || draftAccounts.length >= MAX_ACCOUNTS}
                     onClick={() => addWalletSource(newWalletName, newWalletBalance)}
-                    className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[42px] px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-600/40 dark:border-emerald-400/40 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-[#58b594] classic:border-[#b4532a]/40 classic:bg-[#faf3ef] classic:text-[#8c4020] hover:bg-emerald-100 dark:hover:bg-emerald-950/80 disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-1 min-h-[42px] px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-600/40 dark:border-emerald-400/40 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-[#00ed64] classic:border-[#f85606]/40 classic:bg-[#fff5ef] classic:text-[#c43c00] hover:bg-emerald-100 dark:hover:bg-emerald-950/80 disabled:opacity-40 cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" />
                     {bn ? 'যোগ' : 'Add'}
                   </button>
                 </div>
 
-                <div className="space-y-2.5 pt-2 border-t border-slate-200/70 dark:border-[#283442]">
+                <div className="space-y-2.5 pt-2 border-t border-slate-200/70 dark:border-[#163948]">
                   {WALLET_PRESET_GROUPS.map((group) => {
                     const available = group.items.filter(
                       (item) =>
@@ -1015,7 +1015,7 @@ export function OnboardingWizard({
                               type="button"
                               disabled={draftAccounts.length >= MAX_ACCOUNTS}
                               onClick={() => addWalletSource(preset)}
-                              className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60 dark:hover:border-[#58b594]/60 classic:hover:border-[#b4532a]/60 cursor-pointer disabled:opacity-40"
+                              className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:border-emerald-500/60 dark:hover:border-[#00ed64]/60 classic:hover:border-[#f85606]/60 cursor-pointer disabled:opacity-40"
                             >
                               <Plus className="w-3 h-3 shrink-0" />
                               <span>{translateAccount(preset, language)}</span>
@@ -1039,7 +1039,7 @@ export function OnboardingWizard({
           {/* STEP 4: Recurring Expenses */}
           {step === 3 && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#283442]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#163948]">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   {bn
                     ? 'আনুমানিক মাসিক নিয়মিত খরচ (নতুন যোগ করা)'
@@ -1071,7 +1071,7 @@ export function OnboardingWizard({
                       key={preset.key}
                       type="button"
                       onClick={() => addRecurringPreset(preset.key)}
-                      className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#283442] bg-slate-50/80 dark:bg-[#0e1318]/60 text-slate-700 dark:text-slate-200 hover:border-emerald-500/70 dark:hover:border-[#58b594]/60 classic:hover:border-[#b4532a]/60 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#163948] bg-slate-50/80 dark:bg-[#001118]/60 text-slate-700 dark:text-slate-200 hover:border-emerald-500/70 dark:hover:border-[#00ed64]/60 classic:hover:border-[#f85606]/60 cursor-pointer transition-colors"
                     >
                       <Plus className="w-3 h-3 shrink-0" />
                       <span>{bn ? preset.titleBn : preset.titleEn}</span>
@@ -1082,7 +1082,7 @@ export function OnboardingWizard({
 
               {/* Added recurring expense rows */}
               {recurringDrafts.length > 0 ? (
-                <div className="divide-y divide-slate-200/80 dark:divide-[#283442] rounded-xl border border-slate-200/80 dark:border-[#283442] bg-white dark:bg-[#0e1318]/40 overflow-hidden">
+                <div className="divide-y divide-slate-200/80 dark:divide-[#163948] rounded-xl border border-slate-200/80 dark:border-[#163948] bg-white dark:bg-[#001118]/40 overflow-hidden">
                   {recurringDrafts.map((row) => (
                     <div key={row.tempId} className="p-4 space-y-3">
                       <div className="flex items-start gap-2.5">
@@ -1094,7 +1094,7 @@ export function OnboardingWizard({
                             updateRecurringDraft(row.tempId, { title: e.target.value })
                           }
                           placeholder={bn ? 'খরচের নাম (যেমন: বাসা ভাড়া)' : 'Title (e.g. House Rent)'}
-                          className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] focus:outline-none"
+                          className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] focus:outline-none"
                         />
                         <div className="relative w-32 sm:w-36 shrink-0">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
@@ -1107,7 +1107,7 @@ export function OnboardingWizard({
                               updateRecurringDraft(row.tempId, { amount: next })
                             }
                             placeholder={bn ? 'পরিমাণ' : 'Amount'}
-                            className="w-full min-h-[40px] pl-7 pr-2.5 py-1.5 text-sm font-mono tabular-nums font-semibold text-right rounded-lg bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#58b594] focus:outline-none"
+                            className="w-full min-h-[40px] pl-7 pr-2.5 py-1.5 text-sm font-mono tabular-nums font-semibold text-right rounded-lg bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-900 dark:text-slate-100 focus:border-emerald-600 dark:focus:border-[#00ed64] focus:outline-none"
                           />
                         </div>
                         <button
@@ -1127,10 +1127,10 @@ export function OnboardingWizard({
                           onChange={(e) =>
                             updateRecurringDraft(row.tempId, { account: e.target.value })
                           }
-                          className="min-h-[38px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-800 dark:text-slate-200 focus:border-emerald-600 focus:outline-none"
+                          className="min-h-[38px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 focus:outline-none"
                         >
                           {draftAccounts.map((acc) => (
-                            <option key={acc} value={acc} className="bg-white dark:bg-[#151c24]">
+                            <option key={acc} value={acc} className="bg-white dark:bg-[#001e2b]">
                               {translateAccount(acc, language)}
                             </option>
                           ))}
@@ -1144,7 +1144,7 @@ export function OnboardingWizard({
                               frequency: e.target.value as RecurringFrequency,
                             })
                           }
-                          className="min-h-[38px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-800 dark:text-slate-200 focus:border-emerald-600 focus:outline-none"
+                          className="min-h-[38px] px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200 focus:border-emerald-600 focus:outline-none"
                         >
                           <option value="weekly">{bn ? 'সাপ্তাহিক' : 'Weekly'}</option>
                           <option value="monthly">{bn ? 'মাসিক' : 'Monthly'}</option>
@@ -1157,14 +1157,14 @@ export function OnboardingWizard({
                           onChange={(nextDate) =>
                             updateRecurringDraft(row.tempId, { nextDueDate: nextDate })
                           }
-                          className="w-full min-h-[38px] px-3 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-[#151c24] border border-slate-200 dark:border-[#283442] text-slate-800 dark:text-slate-200"
+                          className="w-full min-h-[38px] px-3 py-1.5 text-xs font-mono tabular-nums rounded-lg bg-slate-50 dark:bg-[#001e2b] border border-slate-200 dark:border-[#163948] text-slate-800 dark:text-slate-200"
                         />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#314050] py-8 px-4 text-center space-y-2">
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#1c4657] py-8 px-4 text-center space-y-2">
                   <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     {bn ? 'এখনো কোনো নিয়মিত খরচ যোগ করেননি' : 'No recurring expenses added yet'}
                   </p>
@@ -1179,7 +1179,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={addBlankRecurring}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 {bn ? 'কাস্টম নিয়মিত খরচ যোগ করুন' : 'Add Custom Recurring Expense'}
@@ -1198,14 +1198,14 @@ export function OnboardingWizard({
         </div>
 
         {/* Footer Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 border-t border-slate-200/80 dark:border-[#283442] classic:border-[#e5e7eb] bg-white dark:bg-[#151c24] classic:bg-white pb-safe shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 border-t border-slate-200/80 dark:border-[#163948] classic:border-[#e5e7eb] bg-white dark:bg-[#001e2b] classic:bg-white pb-safe shrink-0">
           <div className="flex items-center gap-2">
             {step > 0 && (
               <button
                 type="button"
                 disabled={saving}
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-[#283442] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1c2630] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-[#163948] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#082b39] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
               >
                 <ArrowLeft className="w-4 h-4" />
                 {bn ? 'পেছনে' : 'Back'}
@@ -1219,7 +1219,7 @@ export function OnboardingWizard({
                 type="button"
                 disabled={saving}
                 onClick={handleSkipStep}
-                className="min-h-[42px] px-3.5 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1c2630] rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                className="min-h-[42px] px-3.5 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#082b39] rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
               >
                 {bn ? 'এড়িয়ে যান' : 'Skip step'}
               </button>
@@ -1228,7 +1228,7 @@ export function OnboardingWizard({
               type="button"
               disabled={saving}
               onClick={handleNext}
-              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 text-sm font-bold text-white dark:text-[#0e1318] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#58b594] dark:hover:bg-[#64be9e] classic:bg-[#b4532a] classic:hover:bg-[#9e4621] rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-55"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 text-sm font-bold text-white dark:text-[#001118] classic:text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ed64] dark:hover:bg-[#16f576] classic:bg-[#f85606] classic:hover:bg-[#e04800] rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-55"
             >
               {saving ? (
                 <span>{bn ? 'সংরক্ষণ হচ্ছে...' : 'Saving...'}</span>

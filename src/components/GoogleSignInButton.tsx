@@ -22,11 +22,11 @@ export function GoogleSignInButton({
       disabled={disabled || loading}
       className={`${
         fullWidth ? 'w-full' : ''
-      } group inline-flex items-center justify-center gap-3 min-h-[48px] h-12 px-5 rounded-xl bg-white dark:bg-[#1c2630] border border-slate-300/90 dark:border-[#3a4a5b] classic:border-slate-300 text-slate-900 dark:text-[#eff1f2] text-[15px] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_6px_16px_-8px_rgba(0,0,0,0.55)] hover:bg-slate-50 dark:hover:bg-[#23303d] hover:border-slate-400/80 dark:hover:border-[#4a5c70] active:scale-[0.99] transition-all duration-150 cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed whitespace-nowrap`}
+      } group inline-flex items-center justify-center gap-3 min-h-[48px] h-12 px-5 rounded-xl bg-white dark:bg-[#082b39] border border-slate-300/90 dark:border-[#2b586b] classic:border-slate-300 text-slate-900 dark:text-[#eff0f5] text-[15px] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_6px_16px_-8px_rgba(0,0,0,0.55)] hover:bg-slate-50 dark:hover:bg-[#163948] hover:border-slate-400/80 dark:hover:border-[#2b586b] active:scale-[0.99] transition-all duration-150 cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed whitespace-nowrap`}
     >
       {loading ? (
         <span
-          className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-[#3a4a5b] border-t-emerald-600 dark:border-t-[#58b594] classic:border-t-[#b4532a] animate-spin shrink-0"
+          className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-[#2b586b] border-t-emerald-600 dark:border-t-[#00ed64] classic:border-t-[#f85606] animate-spin shrink-0"
           aria-hidden="true"
         />
       ) : (

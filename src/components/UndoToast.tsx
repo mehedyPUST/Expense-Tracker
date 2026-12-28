@@ -53,7 +53,7 @@ export function UndoToast({
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:left-auto sm:right-[max(1.5rem,env(safe-area-inset-right,0px))] sm:min-w-[300px] sm:max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto z-[90] rounded-xl bg-slate-900 dark:bg-[#eff1f2] classic:bg-[#212121] text-white dark:text-[#0e1318] classic:text-white surface-elevated border border-slate-800 dark:border-[#b2bcc6] classic:border-[#38332d] no-print animate-panel-in"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px)+var(--wafir-offline-offset,0px)+var(--wafir-kb-inset,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:left-auto sm:right-[max(1.5rem,env(safe-area-inset-right,0px))] sm:min-w-[300px] sm:max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto z-[90] rounded-xl bg-slate-900 dark:bg-[#eff0f5] classic:bg-[#212121] text-white dark:text-[#001118] classic:text-white surface-elevated border border-slate-800 dark:border-[#afc2ce] classic:border-[#424242] no-print animate-panel-in"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <span className="text-sm font-medium leading-snug break-words min-w-0">{message}</span>
@@ -62,7 +62,7 @@ export function UndoToast({
             <button
               type="button"
               onClick={onUndo}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 dark:bg-[#13503c]/15 dark:text-[#13503c] classic:bg-[#b4532a]/25 classic:text-[#c99276] hover:bg-emerald-500/30 dark:hover:bg-[#13503c]/25 classic:hover:bg-[#b4532a]/35 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 dark:bg-[#047857]/15 dark:text-[#047857] classic:bg-[#f85606]/25 classic:text-[#ff9f6d] hover:bg-emerald-500/30 dark:hover:bg-[#047857]/25 classic:hover:bg-[#f85606]/35 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               {undoLabel}
@@ -72,7 +72,7 @@ export function UndoToast({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss"
-            className="p-1 rounded-md text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-[#0e1318] classic:text-slate-300 classic:hover:text-white cursor-pointer"
+            className="p-1 rounded-md text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-[#001118] classic:text-slate-300 classic:hover:text-white cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -80,7 +80,7 @@ export function UndoToast({
       </div>
       <div className="h-0.5 w-full bg-white/10 dark:bg-black/10 overflow-hidden rounded-b-xl">
         <div
-          className="h-full bg-emerald-400 dark:bg-[#13503c] classic:bg-[#b4532a] transition-[width] duration-75 ease-linear"
+          className="h-full bg-emerald-400 dark:bg-[#047857] classic:bg-[#f85606] transition-[width] duration-75 ease-linear"
           style={{ width: `${pct}%` }}
         />
       </div>

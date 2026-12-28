@@ -181,10 +181,10 @@ export function getWalletMeta(account: string): WalletMeta {
     return {
       kind: 'cash',
       icon: Wallet,
-      accent: 'text-emerald-700 dark:text-emerald-400 classic:text-[#b4532a]',
+      accent: 'text-emerald-700 dark:text-emerald-400 classic:text-[#f85606]',
       bgSoft:
         'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/70 dark:border-emerald-800/60',
-      bar: 'bg-emerald-600/85 dark:bg-[#58b594]/85 classic:bg-[#b4532a]/85',
+      bar: 'bg-emerald-600/85 dark:bg-[#00ed64]/85 classic:bg-[#f85606]/85',
       labelBn: 'ক্যাশ',
       labelEn: 'Cash',
     };
