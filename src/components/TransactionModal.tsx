@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Trash2, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Copy, Receipt, Trash2, X } from 'lucide-react';
 import type { AppSettings, Transaction, TransactionType, WalletBalance } from '../types';
 import { COPY, translateAccount, translateCategory } from '../lib/i18n';
 import { DateInput } from './DateInput';
@@ -9,6 +9,7 @@ import {
   BALANCE_ADJUSTMENT_CATEGORY,
   buildBalanceMap,
   formatAccountOptionLabel,
+  getWalletMeta,
   OPENING_BALANCE_CATEGORY,
   TRANSFER_CHARGE_CATEGORY,
 } from '../lib/wallets';
@@ -361,6 +362,12 @@ export function TransactionModal({
     setAmountExpr(String(current > 0 ? current + delta : delta));
   };
 
+  const handleSwapAccounts = () => {
+    if (account === toAccount) return;
+    setAccount(toAccount);
+    setToAccount(account);
+  };
+
   const applyTemplate = (tpl: (typeof QUICK_TEMPLATES)[number]) => {
     setType(tpl.type);
     setTitle(settings.language === 'bn' ? tpl.titleBn : tpl.titleEn);
@@ -674,13 +681,23 @@ export function TransactionModal({
           )}
 
           {/* Amount input with safe inline calculator */}
-          <div>
+          <div
+            className={
+              type === 'transfer'
+                ? 'rounded-2xl border border-teal-200/80 dark:border-[#163948] classic:border-[#e5e7eb] bg-gradient-to-b from-teal-50/55 via-white to-white dark:from-[#082b39]/75 dark:via-[#001e2b] dark:to-[#001e2b] classic:from-[#fff5ef]/65 classic:via-white classic:to-white p-3.5 sm:p-4'
+                : ''
+            }
+          >
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="tx-amount"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-400"
               >
-                {t.fieldAmount}
+                {type === 'transfer'
+                  ? settings.language === 'bn'
+                    ? 'ট্রান্সফারের পরিমাণ'
+                    : 'Transfer Amount'
+                  : t.fieldAmount}
               </label>
               {hasOperator && parsedAmount !== null ? (
                 <span className="text-xs font-mono tabular-nums font-medium text-teal-700 dark:text-teal-400">
@@ -695,7 +712,13 @@ export function TransactionModal({
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-medium text-slate-400 dark:text-slate-500 font-mono">
+              <span
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 font-mono font-semibold ${
+                  type === 'transfer'
+                    ? 'text-2xl text-teal-600/80 dark:text-[#00ed64]/80 classic:text-[#f85606]/85'
+                    : 'text-xl text-slate-400 dark:text-slate-500'
+                }`}
+              >
                 {symbol}
               </span>
               <input
@@ -706,7 +729,11 @@ export function TransactionModal({
                 value={formatDigitsForLanguage(amountExpr, settings.language)}
                 onChange={(e) => setAmountExpr(normalizeMathExpression(e.target.value))}
                 placeholder="0"
-                className={`w-full pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl font-mono tabular-nums font-semibold rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:font-mono placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors`}
+                className={`w-full ${
+                  type === 'transfer'
+                    ? `pl-11 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-[28px] sm:text-3xl bg-white dark:bg-[#001118]/75 classic:bg-white border-teal-200/80 dark:border-[#163948] classic:border-[#e5e7eb]`
+                    : `pl-10 ${amountExpr ? 'pr-11' : 'pr-4'} py-3 text-2xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-700`
+                } font-mono tabular-nums font-semibold rounded-xl border text-slate-900 dark:text-slate-100 placeholder:font-mono placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/65 dark:placeholder:text-slate-500/80 focus:border-emerald-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:shadow-none transition-colors`}
               />
               {amountExpr && (
                 <button
@@ -719,13 +746,17 @@ export function TransactionModal({
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-2 mt-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-2.5">
               {QUICK_AMOUNTS.map((val) => (
                 <button
                   key={val}
                   type="button"
                   onClick={() => handleQuickAdd(val)}
-                  className="min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.97] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className={`min-h-[34px] px-2.5 py-1 text-xs font-mono tabular-nums font-medium rounded-lg border active:scale-[0.97] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    type === 'transfer'
+                      ? 'bg-white/90 dark:bg-[#001e2b] classic:bg-white border-teal-200/80 dark:border-[#163948] classic:border-[#e5e7eb] text-slate-700 dark:text-slate-200 hover:border-teal-400 dark:hover:border-[#00ed64]/60 classic:hover:border-[#f85606]/60'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
                 >
                   +{symbol}
                   {formatDigitsForLanguage(val.toLocaleString(), settings.language)}
@@ -733,6 +764,214 @@ export function TransactionModal({
               ))}
             </div>
           </div>
+
+          {/* Transfer Route Card (From → To + Swap) & Manual Charge */}
+          {type === 'transfer' && (() => {
+            const fromMeta = getWalletMeta(account);
+            const toMeta = getWalletMeta(toAccount);
+            const FromIcon = fromMeta.icon;
+            const ToIcon = toMeta.icon;
+            const sameAccount = account === toAccount;
+            const bn = settings.language === 'bn';
+
+            return (
+              <div className="space-y-3">
+                <div
+                  className={`relative rounded-2xl border overflow-hidden transition-colors ${
+                    sameAccount
+                      ? 'border-rose-300 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/20'
+                      : 'border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] bg-slate-50/80 dark:bg-[#082b39]/55 classic:bg-[#fafafa]'
+                  }`}
+                >
+                  {/* FROM wallet row */}
+                  <div className="relative px-3.5 sm:px-4 pt-3.5 pb-4 flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${fromMeta.bgSoft} ${fromMeta.accent}`}
+                    >
+                      <FromIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <label
+                        htmlFor="tx-from"
+                        className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5"
+                      >
+                        {t.fromAccount}
+                      </label>
+                      <div className="relative flex items-center">
+                        <select
+                          id="tx-from"
+                          value={account}
+                          onChange={(e) => setAccount(e.target.value)}
+                          className="w-full appearance-none bg-transparent pr-6 py-0.5 text-[15px] font-semibold text-slate-900 dark:text-slate-100 classic:text-[#212121] focus:outline-none cursor-pointer truncate"
+                        >
+                          {accountOptions.map((acc) => (
+                            <option
+                              key={acc}
+                              value={acc}
+                              className="bg-white dark:bg-[#001e2b] classic:bg-white text-slate-900 dark:text-slate-100"
+                            >
+                              {translateAccount(acc, settings.language)}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none shrink-0 absolute right-0" />
+                      </div>
+                    </div>
+                    {currentAccountBal !== null && (
+                      <div className="text-right shrink-0 pl-1">
+                        <p
+                          className={`text-xs font-mono tabular-nums font-medium ${
+                            currentAccountBal < 0
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {privacyMode ? '••••' : formatPreviewMoney(currentAccountBal)}
+                        </p>
+                        {effectiveEditDelta !== null && (
+                          <p
+                            className={`text-[11px] font-mono tabular-nums font-semibold ${
+                              effectiveEditDelta < 0
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : 'text-slate-800 dark:text-slate-100'
+                            }`}
+                          >
+                            → {privacyMode ? '••••' : formatPreviewMoney(effectiveEditDelta)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Connector divider with floating 1-tap swap button */}
+                  <div className="relative h-px bg-slate-200/90 dark:bg-[#163948] classic:bg-[#e5e7eb] mx-4">
+                    <button
+                      type="button"
+                      onClick={handleSwapAccounts}
+                      disabled={sameAccount}
+                      aria-label={bn ? 'উৎস ও গন্তব্য অদলবদল করুন' : 'Swap accounts'}
+                      title={bn ? 'অদলবদল করুন' : 'Swap accounts'}
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white dark:bg-[#001e2b] classic:bg-white border border-slate-200/95 dark:border-[#163948] classic:border-[#e5e7eb] text-slate-500 dark:text-slate-300 hover:text-teal-700 hover:border-teal-400 dark:hover:text-[#00ed64] dark:hover:border-[#00ed64]/60 classic:hover:text-[#f85606] classic:hover:border-[#f85606]/60 shadow-xs flex items-center justify-center active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed z-10"
+                    >
+                      <ArrowUpDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* TO wallet row */}
+                  <div className="relative px-3.5 sm:px-4 pt-4 pb-3.5 flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${toMeta.bgSoft} ${toMeta.accent}`}
+                    >
+                      <ToIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <label
+                        htmlFor="tx-to"
+                        className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5"
+                      >
+                        {t.toAccount}
+                      </label>
+                      <div className="relative flex items-center">
+                        <select
+                          id="tx-to"
+                          value={toAccount}
+                          onChange={(e) => setToAccount(e.target.value)}
+                          className="w-full appearance-none bg-transparent pr-6 py-0.5 text-[15px] font-semibold text-slate-900 dark:text-slate-100 classic:text-[#212121] focus:outline-none cursor-pointer truncate"
+                        >
+                          {toAccountOptions.map((acc) => (
+                            <option
+                              key={acc}
+                              value={acc}
+                              className="bg-white dark:bg-[#001e2b] classic:bg-white text-slate-900 dark:text-slate-100"
+                            >
+                              {translateAccount(acc, settings.language)}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none shrink-0 absolute right-0" />
+                      </div>
+                    </div>
+                    {currentToBal !== null && (
+                      <div className="text-right shrink-0 pl-1">
+                        <p className="text-xs font-mono tabular-nums font-medium text-slate-500 dark:text-slate-400">
+                          {privacyMode ? '••••' : formatPreviewMoney(currentToBal)}
+                        </p>
+                        {projectedToBal !== null && !sameAccount && (
+                          <p className="text-[11px] font-mono tabular-nums font-semibold text-emerald-700 dark:text-[#00ed64] classic:text-[#e04800]">
+                            → {privacyMode ? '••••' : formatPreviewMoney(projectedToBal)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {sameAccount && (
+                  <p className="text-xs text-rose-600 dark:text-rose-400 px-1">
+                    {bn
+                      ? 'উৎস এবং গন্তব্য ওয়ালেট ভিন্ন হতে হবে।'
+                      : 'Source and destination accounts must be different.'}
+                  </p>
+                )}
+
+                {/* Compact manual transfer charge row (new transfers only) */}
+                {!editing && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] bg-white dark:bg-[#001e2b] classic:bg-white px-3.5 py-2">
+                      <label
+                        htmlFor="tx-charge"
+                        className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap"
+                      >
+                        <span className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/45 text-amber-700 dark:text-amber-300 inline-flex items-center justify-center shrink-0">
+                          <Receipt className="w-3.5 h-3.5" />
+                        </span>
+                        <span>
+                          {bn ? 'চার্জ (ঐচ্ছিক)' : 'Charge (Optional)'}
+                        </span>
+                      </label>
+                      <div className="relative flex items-center w-32 sm:w-36 shrink-0">
+                        <span className="absolute left-3 text-sm font-medium font-mono text-slate-400 dark:text-slate-500 pointer-events-none">
+                          {symbol}
+                        </span>
+                        <input
+                          id="tx-charge"
+                          type="text"
+                          inputMode="decimal"
+                          value={formatDigitsForLanguage(chargeExpr, settings.language)}
+                          onChange={(e) => setChargeExpr(normalizeMathExpression(e.target.value))}
+                          placeholder="0"
+                          className={`w-full min-h-[38px] pl-7 ${chargeExpr ? 'pr-8' : 'pr-3'} py-1.5 text-right text-sm font-mono tabular-nums font-semibold rounded-lg bg-slate-50 dark:bg-[#001118]/75 classic:bg-[#f5f5f5] border border-slate-200/90 dark:border-[#163948] classic:border-[#e5e7eb] text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none`}
+                        />
+                        {chargeExpr && (
+                          <button
+                            type="button"
+                            onClick={() => setChargeExpr('')}
+                            aria-label={bn ? 'চার্জ মুছুন' : 'Clear charge'}
+                            className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {computedCharge > 0 && parsedAmount && parsedAmount > 0 && !sameAccount && (
+                      <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50/75 dark:bg-amber-950/30 classic:bg-[#fff5ef] border border-amber-200/70 dark:border-amber-800/50 classic:border-[#f85606]/25 text-[11px]">
+                        <span className="text-amber-900/90 dark:text-amber-200/90 classic:text-[#9e3000]">
+                          {bn
+                            ? `${translateAccount(account, 'bn')} থেকে মোট কাটা (চার্জ আলাদা খরচ হিসেবে যুক্ত)`
+                            : `Total debit from ${translateAccount(account, 'en')} (charge saved as expense)`}
+                        </span>
+                        <span className="font-mono tabular-nums font-bold text-amber-900 dark:text-amber-200 classic:text-[#c43c00] whitespace-nowrap shrink-0">
+                          {privacyMode ? '••••' : formatPreviewMoney(parsedAmount + computedCharge)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Title */}
           <div>
@@ -790,124 +1029,8 @@ export function TransactionModal({
             )}
           </div>
 
-          {/* Account / Category or From / To Transfer */}
-          {type === 'transfer' ? (
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="tx-from"
-                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                  >
-                    {t.fromAccount}
-                  </label>
-                  <select
-                    id="tx-from"
-                    value={account}
-                    onChange={(e) => setAccount(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-                  >
-                    {accountOptions.map((acc) => (
-                      <option key={acc} value={acc}>
-                        {optionLabel(acc)}
-                      </option>
-                    ))}
-                  </select>
-                  {currentAccountBal !== null && (
-                    <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
-                      <span className={currentAccountBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}>
-                        {privacyMode ? '••••' : formatPreviewMoney(currentAccountBal)}
-                      </span>
-                      {effectiveEditDelta !== null && (
-                        <span className={effectiveEditDelta < 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400 font-semibold'}>
-                          {' → '}{privacyMode ? '••••' : formatPreviewMoney(effectiveEditDelta)}
-                        </span>
-                      )}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label
-                    htmlFor="tx-to"
-                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                  >
-                    {t.toAccount}
-                  </label>
-                  <select
-                    id="tx-to"
-                    value={toAccount}
-                    onChange={(e) => setToAccount(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none"
-                  >
-                    {toAccountOptions.map((acc) => (
-                      <option key={acc} value={acc}>
-                        {optionLabel(acc)}
-                      </option>
-                    ))}
-                  </select>
-                  {currentToBal !== null && (
-                    <p className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      {settings.language === 'bn' ? 'আছে:' : 'Avail:'}{' '}
-                      <span className="text-slate-700 dark:text-slate-300">
-                        {privacyMode ? '••••' : formatPreviewMoney(currentToBal)}
-                      </span>
-                      {projectedToBal !== null && account !== toAccount && (
-                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                          {' → '}{privacyMode ? '••••' : formatPreviewMoney(projectedToBal)}
-                        </span>
-                      )}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Simple manual transfer charge input (new transfers only) */}
-              {!editing && (
-                <div className="pt-1">
-                  <label
-                    htmlFor="tx-charge"
-                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
-                  >
-                    {settings.language === 'bn'
-                      ? 'ট্রান্সফার চার্জ (ঐচ্ছিক)'
-                      : 'Transfer Charge (Optional)'}
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium font-mono text-slate-400 dark:text-slate-500">
-                      {symbol}
-                    </span>
-                    <input
-                      id="tx-charge"
-                      type="text"
-                      inputMode="decimal"
-                      value={formatDigitsForLanguage(chargeExpr, settings.language)}
-                      onChange={(e) => setChargeExpr(normalizeMathExpression(e.target.value))}
-                      placeholder="0"
-                      className={`w-full min-h-[42px] pl-8 ${chargeExpr ? 'pr-10' : 'pr-3.5'} py-2.5 text-sm font-mono tabular-nums rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-teal-600 dark:focus:border-[#00ed64] classic:focus:border-[#f85606] focus:outline-none`}
-                    />
-                    {chargeExpr && (
-                      <button
-                        type="button"
-                        onClick={() => setChargeExpr('')}
-                        aria-label={settings.language === 'bn' ? 'চার্জ মুছুন' : 'Clear charge'}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                  {computedCharge > 0 && parsedAmount && parsedAmount > 0 && (
-                    <p className="mt-1.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      {settings.language === 'bn'
-                        ? `${translateAccount(account, 'bn')} থেকে কাটা হবে ${privacyMode ? '••••' : formatPreviewMoney(parsedAmount + computedCharge)} (চার্জ ${privacyMode ? '••••' : formatPreviewMoney(computedCharge)} আলাদা খরচ হিসেবে যুক্ত হবে)`
-                        : `Debits ${privacyMode ? '••••' : formatPreviewMoney(parsedAmount + computedCharge)} from ${translateAccount(account, 'en')} (${privacyMode ? '••••' : formatPreviewMoney(computedCharge)} logged as expense)`}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
+          {/* Account / Category for Expense & Income */}
+          {type !== 'transfer' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
